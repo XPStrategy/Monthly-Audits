@@ -208,7 +208,7 @@ def main(acct):
                         for n in ("Top of Search", "Rest of Search", "Product Pages", "Off Amazon")])
 
     # ------------------------------------------------ strategy mix ---------
-    order = ["Branded Keywords", "Brand Defense (own ASINs)", "Generic Keywords", "Category Targeting",
+    order = ["Brand Defense (branded keywords)", "PDP Defense (own ASINs)", "Generic Keywords", "Category Targeting",
              "Competitor Keywords", "Competitor Conquest (ASINs)", "Auto Discovery"]
     sd = {r["strategy"]: r for r in strat_rows}
     tot_sp = sum(r["spend"] or 0 for r in strat_rows); tot_sl = sum(r["sales"] or 0 for r in strat_rows)
