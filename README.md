@@ -60,6 +60,8 @@ weeks, the last full month and the month before, and month to date (plus its pri
    daily Ad Spend / Ad Sales (SP + SB + SD, SP attribution set in `config_ads.json`, currently 7d) for every account in
    the budget bot config plus `config_ads.json` extras, merged into `C:\XP\xp_performance\history\ads_daily.json`.
    No Ads API profile: BingO1525, Sidekick/TrainedTo US, Nature Blends UK; Altun has only Zesty Snackz.
+   M-D Building Products is in `skip_clients` (its ads run on the Vendor Central store; the Seller profile the PC saw
+   returns $0), so it always comes from MerchantSpring per-store calls (Vendor + Seller stores).
 2. Claude, Tuesday 6:40 ET (scheduled task tied to the XP PC): stages `history\ads_daily.json`, runs
    `refresh_performance.py --plan` for the date windows and the stores that need MerchantSpring per-store calls, makes
    3 `getSalesByChannels` calls (Total Sales for every store: last week, last full month, month to date, each with its
