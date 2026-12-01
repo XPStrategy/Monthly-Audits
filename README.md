@@ -42,6 +42,17 @@ with the paths.
   The page appears under "Other Pages" on Home and in every page's Pages switcher. To reserve a new path
   for every account, add it to `RESERVED_PAGES` in the script and re-run `init`.
 
+## T12 Overview (hub/t12.html)
+
+Amazon's 12-day Black Friday / Cyber Monday event (Thursday a week before Thanksgiving through Cyber Monday), this year
+vs the two before, across the active hub accounts. Built once per season by `tools/build_t12.py` from a folder of
+aggregate JSON files (format in the script's docstring; raw pulls stay in Drive):
+
+    python3 tools/build_t12.py --repo . --data <folder> --year 2026 --report-date 2026-12-01
+
+Sources: Marketplace Ad Pros (day-level Seller Central sales, Amazon Ads SP+SB+SD) for the core accounts, MerchantSpring
+for the remaining hub accounts and for prior-year ad spend. The narrative bullets name accounts, so review them each season.
+
 ## Performance Overview (hub/performance.html)
 
 Opens on **Month to date** (1st of the month through yesterday vs the same days of the month before); a toggle switches the

@@ -267,7 +267,7 @@ def page(team_rows, today):
 </style></head><body>
 {H.hero_html("Weekly Changes", P.logo_b64(), "US", today, "Last 30 days of account changes")}
 <main>
-<div class="tabs-top"><a href="./">Account Hubs</a><a href="performance.html">Performance Overview</a><a class="on" href="changes.html">Weekly Changes</a></div>
+<div class="tabs-top"><a href="./">Account Hubs</a><a href="performance.html">Performance Overview</a><a class="on" href="changes.html">Weekly Changes</a><a href="t12.html">T12 Overview</a></div>
 <div id="gate" class="gate">
   <h2 style="margin:0;border:0;padding:0">Weekly Changes</h2>
   <p class="na" style="margin:0;font-size:13px">Internal. Enter the password to open.</p>
