@@ -3,7 +3,7 @@
   "client": "spring-mount-supply",
   "slug": "spring-mount-supply-329e5a10",
   "marketplace": "US",
-  "updated": "2026-12-02T19:33:36+00:00",
+  "updated": "2026-12-02T19:55:14+00:00",
   "updated_date": "2026-12-02",
   "items": [
     {
@@ -78,7 +78,7 @@
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
-      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
     },
@@ -146,7 +146,7 @@
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
-      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
     },

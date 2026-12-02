@@ -3,7 +3,7 @@
   "client": "bingo1525",
   "slug": "bingo1525-2b40878e",
   "marketplace": "US",
-  "updated": "2026-12-02T19:33:20+00:00",
+  "updated": "2026-12-02T19:54:57+00:00",
   "updated_date": "2026-12-02",
   "items": [
     {
@@ -82,7 +82,7 @@
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
-      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
     },
@@ -154,7 +154,7 @@
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
-      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
     },
