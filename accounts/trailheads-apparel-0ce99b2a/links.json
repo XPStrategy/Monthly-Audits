@@ -3,8 +3,8 @@
   "client": "trailheads-apparel",
   "slug": "trailheads-apparel-0ce99b2a",
   "marketplace": "US",
-  "updated": "2026-11-17T19:13:37+00:00",
-  "updated_date": "2026-11-17",
+  "updated": "2026-12-02T19:33:39+00:00",
+  "updated_date": "2026-12-02",
   "items": [
     {
       "key": "drive_folder",
@@ -82,6 +82,14 @@
       "section": "category"
     },
     {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "kind": "page",
+      "section": "inventory"
+    },
+    {
       "key": "listing-review",
       "file": "listing-review.html",
       "label": "Listing Review",
@@ -147,6 +155,14 @@
       "note": "Category Review",
       "kind": "page",
       "section": "category"
+    },
+    {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "kind": "page",
+      "section": "inventory"
     },
     {
       "key": "listing-review",

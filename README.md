@@ -144,3 +144,21 @@ counted separately. Amazon does not record which user made a change.
 - Data: `hub/changes-data.json`, an AES-256-GCM blob the page decrypts in the browser. Never commit unencrypted data.
 - Weekly refresh: run the script, copy `output\changes-data.json` into `hub/`, commit and push. The page does not change.
 - Page shell, filters and the budget-bot-name → hub-account map: `python3 tools/build_changes.py --repo .`
+
+## Inventory Forecast (accounts/<client>/inventory-forecast.html)
+
+Monthly, every account with a US Seller Central connection in Marketplace Ad Pros (19 as of Dec 2026; Vendor-only
+and not-in-MAP accounts are skipped). Top 10 child ASINs by sales in the last 91 days: expected units for the next
+3 months, available / inbound at FBA, days of cover, run-out and ship-by dates, units to send, Amazon's minimum level
+and ship-in recommendation, charts for the top 3 sellers, and a CSV of the top 100 SKUs by units sold (last 90 days).
+Lead time is a fixed 30 days for every account (we do not know each client's); method is in the page footer.
+
+1. Run the three queries in `tools/inventory_sql/` per account (`{TAG}` = client slug, `{PAD}` = filler length that
+   forces the result into a saved file: ~1500 for sales, 3000-6000 for inv/invhist; small accounts need more,
+   and a reply over ~0.95 MB fails, so lower it there). Scope each call with the account's US Seller Central account_id.
+   Collect the saved results into `<raw>/<slug>/{sales,inv,invhist}.json` (rows only).
+2. `python3 tools/inventory_assemble.py --repo . --client <slug> --raw <raw>/<slug> --run-date YYYY-MM-DD --sales-through YYYY-MM-DD`
+   writes `accounts/<client>/inventory/data-YYYY-MM.json`.
+3. `python3 tools/build_inventory_forecast.py accounts/<client>/inventory/data-YYYY-MM.json out.html --chrome-from accounts/advanced-bionutritionals-77c9bffa/repeat-purchase.html`
+4. `python3 tools/add_linkbar.py --repo . --client <slug> out.html`, then
+   `python3 tools/publish_monthly.py page --repo . --client <slug> --brand "<Brand>" --key inventory-forecast --label "Inventory Forecast" --file out.html --note "..."`

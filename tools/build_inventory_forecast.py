@@ -29,6 +29,7 @@ _A = _ap.parse_args()
 D = json.load(open(_A.data))
 OUT, CHROME_FROM, CSV_OUT = _A.out, _A.chrome_from, _A.csv
 LEAD, TARGET = D["lead_time_days"], D["target_cover_days"]
+CV_CAP = 0.4   # high case is at most ~1.5x expected demand
 RUN = dt.date.fromisoformat(D["inventory_snapshot"])
 FC_MONTHS = [("2026-12", 31), ("2027-01", 31), ("2027-02", 28)]
 LY_FOR = {"2026-12": "2025-12", "2027-01": "2026-01", "2027-02": "2026-02"}
@@ -37,7 +38,7 @@ MONTHS = D["months"]
 
 
 def mlabel(ym):
-    y, m = ym.split("-"); return dt.date(int(y), int(m), 1).strftime("%b %y")
+    y, m = ym.split("-"); return dt.date(int(y), int(m), 1).strftime("%b '%y")
 
 
 def seasonal(a):
@@ -58,13 +59,14 @@ def seasonal(a):
 rows = []
 for a in D["asins"]:
     w = a["weekly"]; inv = a["inv_weeks"][:len(w)]
-    ok = [x for x, i in zip(w, inv) if i >= x]  # constrained week: avg units available below that week's sales
+    # constrained week: average units available below half that week's sales (under ~3 days of stock on hand)
+    ok = [x for x, i in zip(w, inv) if i >= 0.5 * x]
     constrained = len(w) - len(ok)
-    last4 = [x for x, i in list(zip(w, inv))[-4:] if i >= x] or w[-4:]
+    last4 = [x for x, i in list(zip(w, inv))[-4:] if i >= 0.5 * x] or w[-4:]
     r4, r13 = sum(last4) / len(last4) / 7, sum(ok or w) / len(ok or w) / 7
     base = 0.6 * r4 + 0.4 * r13
     mean, sd = sum(w) / len(w), math.sqrt(sum((x - sum(w) / len(w)) ** 2 for x in w) / (len(w) - 1))
-    cv = sd / mean if mean else 0
+    cv = min(CV_CAP, sd / mean) if mean else 0   # capped: launches and event spikes inflate weekly swings
     seas = seasonal(a)
     onhand = a["inv"]["available"] + a["inv"]["inbound"]
     # day-by-day run-down for 120 days
@@ -91,13 +93,18 @@ for a in D["asins"]:
     elif cover_b <= 90: status, rank = "Plan reorder", 2
     elif cover_b > 180: status, rank = "Overstock watch", 4
     else: status, rank = "Healthy", 3
+    if not a.get("fba", True):   # no FBA Inventory Planning rows: merchant-fulfilled or stored outside FBA
+        status, rank, send, ship_by, out_b, out_h, cover_b, cover_h = "No FBA data", 5, 0, None, None, None, 0, 0
+    elif onhand == 0 and (a.get("fba_share_30d") if a.get("fba_share_30d") is not None else 1) < 0.25:
+        # FBA is empty and most recent orders were merchant-fulfilled: not an FBA stockout
+        status, rank, send, ship_by, out_b, out_h, cover_b, cover_h = "Selling FBM", 5, 0, None, None, None, 0, 0
     fc = []
     for fm, days in FC_MONTHS:
         r = seas[fm][0]
         fc.append({"month": fm, "base": round(base * r * days), "high": round(base * r * days * (1 + 1.28 * cv)),
                    "season": r, "season_used": seas[fm][1]})
     # revenue at risk: base demand days with no stock in the next 90 days if nothing is sent
-    gap = max(0, 90 - cover_b)
+    gap = max(0, 90 - cover_b) if rank != 5 else 0
     at_risk = sum(rate_on(RUN + dt.timedelta(days=k), False) for k in range(cover_b, 90)) * a["price"] if gap else 0
     db = [rate_on(RUN + dt.timedelta(days=k), False) for k in range(98)]
     dh = [rate_on(RUN + dt.timedelta(days=k), True) for k in range(98)]
@@ -108,14 +115,14 @@ for a in D["asins"]:
                  "eom_base": eom_b, "eom_high": eom_h, "send_units": send, "ship_by": ship_by.isoformat() if ship_by else None,
                  "status": status, "rank": rank, "forecast": fc, "rev_at_risk_90d": round(at_risk),
                  "below_min": onhand < a["inv"]["min_level"],
-                 "l30_units": a["monthly"][-1], "l30_sales": round(a["monthly"][-1] * a["price"])})
+                 "l30_units": a["monthly"][-1] or 0, "l30_sales": round((a["monthly"][-1] or 0) * a["price"])})
 
 if _A.calc:
     json.dump(rows, open(_A.calc, "w"), indent=1)
 
 # ---------- all-SKU CSV ----------
 top_by_asin = {r["asin"]: r for r in rows}
-csv_rows = [["SKU", "ASIN", "Product", "Top 10", "Status", "Units sold last 30 days", "Units sold last 90 days", "Expected units next 30 days",
+csv_rows = [["SKU", "ASIN", "Product", "Top seller", "Status", "Units sold last 30 days", "Units sold last 90 days", "Expected units next 30 days",
              "Available", "Inbound", "Reserved", "Amazon min level", "Days of cover", "Runs out", "Ship by", "Units to send",
              "Amazon rec ship-in qty", "Amazon rec ship-in date", "Amazon health status"]]
 all_skus = sorted(D.get("all_skus", []), key=lambda k: -(k["u90"] or 0))
@@ -155,25 +162,28 @@ crit = [r for r in rows if r["rank"] <= 1]
 plan = [r for r in rows if r["rank"] == 2]
 risk_total = sum(r["rev_at_risk_90d"] for r in rows)
 units_send = sum(r["send_units"] for r in rows if r["rank"] <= 2)
-status_cls = {"Critical": "st-crit", "Ship this month": "st-warn", "Plan reorder": "st-plan", "Healthy": "st-good", "Overstock watch": "st-over"}
-status_icon = {"Critical": "&#9888;", "Ship this month": "&#9650;", "Plan reorder": "&#9679;", "Healthy": "&#10003;", "Overstock watch": "&#9660;"}
+status_cls = {"Selling FBM": "st-none", "No FBA data": "st-none", "Critical": "st-crit", "Ship this month": "st-warn", "Plan reorder": "st-plan", "Healthy": "st-good", "Overstock watch": "st-over"}
+status_icon = {"Selling FBM": "&#8211;", "No FBA data": "&#8211;", "Critical": "&#9888;", "Ship this month": "&#9650;", "Plan reorder": "&#9679;", "Healthy": "&#10003;", "Overstock watch": "&#9660;"}
 def badge(s): return f'<span class="st {status_cls[s]}">{status_icon[s]} {s}</span>'
 today = D["inventory_snapshot"]
 
 def out_cell(r):
+    if r["rank"] == 5: return "&mdash;"
     if not r["stockout_base"]: return "after 12 months"
     days = r["cover_base"]
+    if days == 0: return '<span class="red">&#9888; Out of stock</span>'
     return f'<span class="red">&#9888; {fd(r["stockout_base"])}</span>' if days < 30 else fd(r["stockout_base"])
 def ship_cell(r):
     if not r["ship_by"] or r["rank"] >= 3 and r["cover_base"] > 120: return "&mdash;"
+    if r["cover_base"] == 0: return '<span class="red">Now</span>'
     if r["ship_by"] < today: return f'<span class="red">{fd(r["ship_by"])} &middot; late</span>'
     return fd(r["ship_by"])
 
 summary_rows = "".join(
     f'<tr><td><b>{esc(r["name"])}</b><div class="sub">{r["asin"]}</div></td><td>{badge(r["status"])}</td>'
-    f'<td class="num">{n(r["forecast"][0]["base"])}</td><td class="num">{n(r["inv"]["available"])}</td><td class="num">{n(r["inv"]["inbound"]) if r["inv"]["inbound"] else "&mdash;"}</td>'
-    f'<td class="num">{n(r["inv"]["min_level"])}</td>'
-    f'<td class="num{" red" if r["cover_base"] < 30 else ""}"><b>{cov(r["cover_base"])}</b></td>'
+    f'<td class="num">{n(r["forecast"][0]["base"])}</td><td class="num">{n(r["inv"]["available"]) if r["rank"] != 5 else "&mdash;"}</td><td class="num">{n(r["inv"]["inbound"]) if r["inv"]["inbound"] else "&mdash;"}</td>'
+    f'<td class="num">{n(r["inv"]["min_level"]) if r["rank"] != 5 else "&mdash;"}</td>'
+    f'<td class="num{" red" if r["cover_base"] < 30 and r["rank"] != 5 else ""}"><b>{cov(r["cover_base"]) if r["rank"] != 5 else "&mdash;"}</b></td>'
     f'<td>{out_cell(r)}</td><td>{ship_cell(r)}</td>'
     f'<td class="num">{n(r["send_units"]) if r["send_units"] else "&mdash;"}</td>'
     f'<td class="num">{(n(r["inv"]["amz_rec_qty"]) + "<div class=sub>by " + fd(r["inv"]["amz_rec_date"]) + "</div>") if r["inv"]["amz_rec_qty"] else "&mdash;"}</td></tr>'
@@ -186,7 +196,7 @@ month_rows = "".join(
     for r in rows)
 tot = [sum(r["forecast"][j]["base"] for r in rows) for j in range(3)]
 toth = [sum(r["forecast"][j]["high"] for r in rows) for j in range(3)]
-month_rows += ('<tr class="tot"><td><b>Top 10 total</b></td>' + "".join(f'<td class="num"><b>{n(a)}</b><div class="sub">high {n(b)}</div></td>' for a, b in zip(tot, toth)) +
+month_rows += (f'<tr class="tot"><td><b>Top {len(rows)} total</b></td>' + "".join(f'<td class="num"><b>{n(a)}</b><div class="sub">high {n(b)}</div></td>' for a, b in zip(tot, toth)) +
                f'<td class="num"><b>{n(sum(tot))}</b><div class="sub">high {n(sum(toth))}</div></td></tr>')
 
 def detail(i, r):
@@ -194,7 +204,7 @@ def detail(i, r):
                       f'<td class="num">{n(r["eom_base"].get(f["month"], 0))}</td><td class="num">{f["season"]:.2f}{"" if f["season_used"] else "*"}</td></tr>' for f in r["forecast"])
     notes = []
     if r["constrained_weeks"]:
-        notes.append(f'{r["constrained_weeks"]} of the last 13 weeks had less stock on hand than that week\'s sales; those weeks are left out of the demand rate.')
+        notes.append(f'{r["constrained_weeks"]} of the last 13 weeks averaged less stock on hand than half that week\'s sales; those weeks are left out of the demand rate.')
     if r["inv"]["available"] + r["inv"]["inbound"] < r["inv"]["min_level"]:
         notes.append(f'Available + inbound is below Amazon\'s minimum inventory level ({n(r["inv"]["min_level"])}): low-inventory-level fee risk.')
     if r["inv"]["amz_rec_qty"]:
@@ -212,7 +222,7 @@ def detail(i, r):
   <div class="kpi"><div class="kl">Expected units, next 30 days</div><div class="kv">{n(r["forecast"][0]["base"])}</div><div class="ks">high case {n(r["forecast"][0]["high"])}</div></div>
   <div class="kpi"><div class="kl">Available</div><div class="kv">{n(r["inv"]["available"])}</div><div class="ks">Amazon min level {n(r["inv"]["min_level"])}</div></div>
   <div class="kpi"><div class="kl">Inbound</div><div class="kv">{n(r["inv"]["inbound"])}</div><div class="ks">{n(r["inv"]["reserved"])} reserved, not counted</div></div>
-  <div class="kpi"><div class="kl">Days of cover</div><div class="kv{" red" if r["cover_base"] < 30 else ""}">{cov(r["cover_base"])}</div><div class="ks">runs out {fd(r["stockout_base"]) if r["stockout_base"] else "after 12 months"}</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv{" red" if r["cover_base"] < 30 else ""}">{cov(r["cover_base"])}</div><div class="ks">{"out of stock now" if r["cover_base"] == 0 else ("runs out " + (fd(r["stockout_base"]) if r["stockout_base"] else "after 12 months"))}</div></div>
   <div class="kpi"><div class="kl">Units to send</div><div class="kv">{n(r["send_units"])}</div><div class="ks">{("ship by " + fd(r["ship_by"])) if r["send_units"] and r["ship_by"] else "no shipment needed"}</div></div>
  </div>
  <div class="charts">
@@ -227,12 +237,13 @@ def detail(i, r):
 </section>'''
 
 TOP_N_DETAIL = 3
-details = "".join(detail(i, r) for i, r in enumerate(rows[:TOP_N_DETAIL], start=1))
+det = [(i, r) for i, r in enumerate(rows, start=1) if r["rank"] != 5][:TOP_N_DETAIL]
+details = "".join(detail(i, r).replace(f'data-i="{i-1}"', f'data-i="{k}"') for k, (i, r) in enumerate(det))
 run_lbl = RUN.strftime("%b %-d, %Y")
 chart_data = json.dumps([{"months": [mlabel(m) for m in MONTHS], "monthly": r["monthly"],
     "fc": [[mlabel(f["month"]), f["base"], f["high"]] for f in r["forecast"]],
     "inv_weeks": r["inv_weeks"], "inv_labels": [dt.date.fromisoformat(s).strftime("%b %-d") for s in D["inv_week_starts"]],
-    "proj": r["proj"], "min": r["inv"]["min_level"]} for r in rows[:TOP_N_DETAIL]])
+    "proj": r["proj"], "min": r["inv"]["min_level"]} for _, r in det])
 
 # header / footer chrome copied from an existing hub page of the account (logo + xph styles)
 import re
@@ -258,13 +269,13 @@ for pre, body in _blocks(ref_css):
         xph_css += f"{pre}{{{body}}}\n"
 logo = re.search(r'<header class="xph-hero">.*?(<img [^>]*>)', ref, re.S).group(1)
 hero = (f'<header class="xph-hero"><div class="xph-in"><div class="xph-brand">{logo}<div class="xph-title"><strong>Inventory Forecast</strong> &middot; '
-        f'{esc(D["brand"])} &middot; Top 10 Sellers</div></div><div class="xph-meta"><div>Marketplace: {D["marketplace"]}</div>'
+        f'{esc(D["brand"])} &middot; Top {len(rows)} Sellers</div></div><div class="xph-meta"><div>Marketplace: {D["marketplace"]}</div>'
         f'<div>Report Created: {D["run_date"]}</div></div></div></header>')
 sales_from = dt.date.fromisoformat(MONTHS[0] + "-01").strftime("%b %-d, %Y")
 footer = f'''<footer class="xph-foot"><div class="foot-dates">
 <div><b>Sales data:</b> {sales_from} &ndash; {dt.date.fromisoformat(D["sales_through"]).strftime("%b %-d, %Y")} (units ordered by child ASIN, Seller Central Sales &amp; Traffic) &middot; <b>FBA inventory snapshot:</b> {run_lbl} (FBA Inventory Planning report)</div>
-<div><b>Expected demand:</b> 60% last 4 weeks + 40% last 13 weeks, leaving out weeks the ASIN had less stock than it sold. <b>Season factor:</b> last year's Dec/Jan/Feb vs last year's Sep&ndash;Nov, half-weighted, capped 0.85&ndash;1.20 (1.00 without a clean year of history).
-<b>High case:</b> expected + 1.28 standard deviations of the last 13 weekly totals (about a 90th-percentile week).</div>
+<div><b>Expected demand:</b> 60% last 4 weeks + 40% last 13 weeks, leaving out weeks with less than half a week's sales in stock on average. <b>Season factor:</b> last year's Dec/Jan/Feb vs last year's Sep&ndash;Nov, half-weighted, capped 0.85&ndash;1.20 (1.00 without a clean year of history).
+<b>High case:</b> expected + 1.28 standard deviations of the last 13 weekly totals (about a 90th-percentile week), capped at 1.5&times; expected.</div>
 <div><b>Days of cover:</b> available + inbound at FBA drawn down day by day; reserved units and stock outside FBA (AWD, client warehouse) are not counted.
 <b>Ship by / units to send:</b> assumes {LEAD} days from warehouse to FBA check-in and sends enough for that trip plus {TARGET} days at the high case.
 <b>Sales at risk:</b> expected units with no stock in the next 90 days &times; current price, if nothing is sent. Amazon's minimum level and ship-in recommendations shown for comparison.</div>
@@ -317,6 +328,7 @@ table.data tr.tot td {{ border-top: 2px solid #e6e4de; background: #fafaf7; }}
 .st-warn {{ color: #8a4b00; background: #fff1dc; border-color: #f0b86a; }}
 .st-plan {{ color: #5c5200; background: #fbf7d9; border-color: #d9cd6b; }}
 .st-good {{ color: #1d6b3a; background: #e8f5ec; border-color: #9fd2b0; }}
+.st-none {{ color: #555; background: #f1f1f1; border-color: #ccc; }}
 .st-over {{ color: #34508a; background: #eaf0fb; border-color: #a9bde6; }}
 .tip {{ position: absolute; pointer-events: none; background: #111318; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 4px; display: none; white-space: nowrap; z-index: 5; }}
 @media (max-width: 900px) {{ .kpi-grid, .kpi-grid.k5 {{ grid-template-columns: repeat(2, 1fr); }} .charts {{ grid-template-columns: 1fr; }} }}
@@ -340,7 +352,7 @@ table.data tr.tot td {{ border-top: 2px solid #e6e4de; background: #fafaf7; }}
   <table class="data"><thead><tr><th>Product</th><th>Status</th><th class="num">Expected units<br>next 30 days</th><th class="num">Available</th><th class="num">Inbound</th><th class="num">Amazon min</th>
    <th class="num">Days of<br>cover</th><th>Runs out</th><th>Ship by</th><th class="num">Units to send</th><th class="num">Amazon rec qty</th></tr></thead>
    <tbody>{summary_rows}</tbody></table>
-  <p class="sub" style="margin-top:8px">Top 10 by sales, last 90 days. Red: runs out within 30 days, or the ship-by date has passed.</p>
+  <p class="sub" style="margin-top:8px">Top {len(rows)} by sales, last 90 days. Red: runs out within 30 days, or the ship-by date has passed.{" No FBA data: the ASIN has no rows in the FBA Inventory Planning report, so cover cannot be calculated." if any(r["status"] == "No FBA data" for r in rows) else ""}{" Selling FBM: FBA stock is at zero and under a quarter of last month's orders shipped from FBA, so the listing is selling merchant-fulfilled; FBA cover is not calculated." if any(r["status"] == "Selling FBM" for r in rows) else ""}</p>
  </section>
 
  <section class="card">

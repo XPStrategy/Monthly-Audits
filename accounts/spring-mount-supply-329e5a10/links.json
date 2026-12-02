@@ -3,8 +3,8 @@
   "client": "spring-mount-supply",
   "slug": "spring-mount-supply-329e5a10",
   "marketplace": "US",
-  "updated": "2026-11-10T12:32:16+00:00",
-  "updated_date": "2026-11-10",
+  "updated": "2026-12-02T19:33:36+00:00",
+  "updated_date": "2026-12-02",
   "items": [
     {
       "key": "drive_folder",
@@ -75,6 +75,14 @@
       "section": "category"
     },
     {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "kind": "page",
+      "section": "inventory"
+    },
+    {
       "key": "listing-review",
       "file": "listing-review.html",
       "label": "Listing Review",
@@ -133,6 +141,14 @@
       "note": "2026-11-10 \u00b7 Wholesale reseller across five core subcategories; seller-level view, buy box and reseller competition",
       "kind": "page",
       "section": "category"
+    },
+    {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "kind": "page",
+      "section": "inventory"
     },
     {
       "key": "listing-review",

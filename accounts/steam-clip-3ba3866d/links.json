@@ -3,8 +3,8 @@
   "client": "steam-clip",
   "slug": "steam-clip-3ba3866d",
   "marketplace": "US",
-  "updated": "2026-10-29T18:15:15+00:00",
-  "updated_date": "2026-10-29",
+  "updated": "2026-12-02T19:33:38+00:00",
+  "updated_date": "2026-12-02",
   "items": [
     {
       "key": "drive_folder",
@@ -69,6 +69,14 @@
       "kind": "page",
       "status": "placeholder",
       "section": "amc"
+    },
+    {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "kind": "page",
+      "section": "inventory"
     }
   ],
   "names": {
@@ -117,6 +125,14 @@
       "kind": "page",
       "status": "placeholder",
       "section": "amc"
+    },
+    {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates \u00b7 SKU CSV",
+      "kind": "page",
+      "section": "inventory"
     }
   ]
 }
