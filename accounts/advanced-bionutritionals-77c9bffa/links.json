@@ -3,8 +3,8 @@
   "client": "advanced-bionutritionals",
   "slug": "advanced-bionutritionals-77c9bffa",
   "marketplace": "US",
-  "updated": "2026-11-25T15:22:26+00:00",
-  "updated_date": "2026-11-25",
+  "updated": "2026-12-02T18:47:35+00:00",
+  "updated_date": "2026-12-02",
   "items": [
     {
       "key": "drive_folder",
@@ -71,6 +71,14 @@
       "note": "Jan \u2013 Sep 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
       "section": "amc"
+    },
+    {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top 10 sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates",
+      "kind": "page",
+      "section": "inventory"
     }
   ],
   "names": {
@@ -121,6 +129,14 @@
       "note": "Jan \u2013 Sep 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
       "section": "amc"
+    },
+    {
+      "key": "inventory-forecast",
+      "file": "inventory-forecast.html",
+      "label": "Inventory Forecast",
+      "note": "Run Dec 2, 2026 \u00b7 Top 10 sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates",
+      "kind": "page",
+      "section": "inventory"
     }
   ]
 }

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Advanced Bionutritionals — Inventory Forecast</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #1a1d24; background: #fafaf7; line-height: 1.5; }
+.hero { background: #111318; color: #fff; padding: 28px 40px; }
+.hero-inner { display: flex; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; gap: 16px; }
+.hero-title { font-size: 22px; font-weight: 300; letter-spacing: .5px; } .hero-title strong { font-weight: 600; }
+.hero-meta { font-size: 13px; opacity: .75; text-align: right; }
+.btn { display: inline-block; font-size: 12px; font-weight: 700; color: #111318; background: #FF9900; border: 0; border-radius: 14px;
+       padding: 6px 14px; cursor: pointer; text-decoration: none; letter-spacing: .3px; }
+.btn.ghost { background: #fff; border: 1px solid #c9ccd2; }
+main { max-width: 1180px; margin: 0 auto; padding: 26px 40px 60px; }
+h2 { font-size: 24px; font-weight: 600; color: #111318; }
+h4 { font-size: 12px; font-weight: 600; margin-bottom: 8px; color: #666; text-transform: uppercase; letter-spacing: .4px; }
+h5 { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #111318; margin-bottom: 4px; }
+.sub { color: #666; font-size: 12.5px; }
+.eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #b36b00; font-weight: 700; margin-bottom: 4px; }
+.slide { background: #fff; border: 1px solid #e6e4de; border-radius: 8px; padding: 26px 28px; margin-bottom: 28px; scroll-margin-top: 70px; }
+.slide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.kpi { background: #fafaf7; border: 1px solid #e6e4de; border-radius: 6px; padding: 12px 14px; }
+.kl { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .4px; }
+.kv { font-size: 26px; font-weight: 600; color: #111318; margin: 2px 0; }
+.ks { font-size: 12px; color: #666; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.chart-card { border: 1px solid #e6e4de; border-radius: 6px; padding: 12px 14px; position: relative; }
+.chart svg { width: 100%; height: 220px; display: block; overflow: visible; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: #444; margin-top: 6px; }
+.sw { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.sw-act { background: #5b6373; } .sw-fc { background: #FF9900; }
+.sw-hi { background: repeating-linear-gradient(45deg,#FF9900 0 2px,#ffe2b3 2px 5px); }
+.sw-min { background: none; border-top: 2px dashed #c0392b; height: 0; width: 14px; vertical-align: 3px; }
+.odr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.odr > div { border-left: 3px solid #FF9900; padding: 4px 12px; font-size: 14px; }
+.odr > div:last-child { border-left-color: #111318; background: #fff7ea; }
+details.more { margin-top: 14px; font-size: 13px; } details.more summary { cursor: pointer; color: #b36b00; font-weight: 600; }
+details.more table { margin: 10px 0; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #666; border-bottom: 2px solid #e6e4de; padding: 7px 8px; font-weight: 600; }
+table.data td { border-bottom: 1px solid #eee; padding: 8px; vertical-align: top; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.sum tbody tr { cursor: pointer; } table.sum tbody tr:hover { background: #fff7ea; }
+.st { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 10px; padding: 2px 9px; white-space: nowrap; border: 1px solid; }
+.st-crit { color: #a3261b; background: #fdecea; border-color: #e5a29b; }
+.st-warn { color: #8a4b00; background: #fff1dc; border-color: #f0b86a; }
+.st-plan { color: #5c5200; background: #fbf7d9; border-color: #d9cd6b; }
+.st-good { color: #1d6b3a; background: #e8f5ec; border-color: #9fd2b0; }
+.st-over { color: #34508a; background: #eaf0fb; border-color: #a9bde6; }
+.late { font-size: 10.5px; font-weight: 700; color: #a3261b; text-transform: uppercase; }
+.cover-card .kpi-grid { margin-top: 6px; }
+.method li { margin: 0 0 8px 18px; font-size: 14px; }
+.tip { position: absolute; pointer-events: none; background: #111318; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 4px; display: none; white-space: nowrap; z-index: 5; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+/* presentation mode */
+body.present { background: #111318; overflow: hidden; }
+body.present .hero, body.present .stick, body.present .linkbar, body.present .toolbar, body.present footer { display: none !important; }
+body.present main { max-width: none; padding: 0; }
+body.present .slide { display: none; position: fixed; inset: 18px 24px 56px; margin: 0; overflow: auto; border-radius: 10px; }
+body.present .slide.on { display: block; }
+#pnav { display: none; position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; color: #fff; font-size: 13px; z-index: 50; }
+body.present #pnav { display: block; }
+#pnav button { margin: 0 8px; }
+footer { max-width: 1180px; margin: 0 auto; padding: 0 40px 40px; font-size: 12px; color: #666; }
+@media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .charts, .odr { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .hero { padding: 20px 16px; } .hero-inner { flex-direction: column; align-items: flex-start; } .hero-meta { text-align: left; }
+  main { padding: 18px 12px 40px; } .slide { padding: 18px 14px; } table.data { display: block; overflow-x: auto; white-space: nowrap; } footer { padding: 0 16px 30px; } }
+</style><style>
+.linkbar{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.linkbar{ background: #ffffff; border-bottom: 1px solid #e6e4de; }
+.linkbar-in{ max-width: 1180px; margin: 0 auto; padding: 9px 40px; display: flex;
+              flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.lb-h{ font-size: 10.5px; font-weight: 700; color: #111318; text-transform: uppercase;
+        letter-spacing: 0.8px; margin-right: 4px; }
+.lb-h2{ margin-left: 10px; padding-left: 12px; border-left: 1px solid #e6e4de; color: #666666; }
+.lb-client, .lb-team{ display: inline-flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.lb-team{ display: none; }
+body.team .lb-team{ display: inline-flex; }
+.lb-br{ display: none; }
+body.team .lb-br{ display: block; flex-basis: 100%; height: 0; }
+.lk{ display: inline-block; font-size: 12px; font-weight: 600; color: #111318;
+      background: #fff7ea; border: 1px solid #FF9900; border-radius: 14px;
+      padding: 4px 11px; text-decoration: none; white-space: nowrap; }
+a.lk:hover{ background: #FF9900; color: #fff; }
+.lk[data-group="team"]{ background: #f3f4f6; border-color: #c9ccd2; }
+.lk-off{ color: #b5b5b5; background: #fafafa; border: 1px dashed #d6d6d6; font-weight: 500; cursor: default; }
+.lb-pages{ display: none; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-left: auto; }
+.lk-page{ background: #fff; border-color: #111318; }
+a.lk-page:hover{ background: #111318; color: #fff; }
+.lk-here{ background: #111318; border-color: #111318; color: #fff; cursor: default; }
+@media (max-width:720px){.linkbar-in{padding:9px 16px}}
+</style></head>
+<body><div class="linkbar"><div class="linkbar-in"><span class="lb-h">Links</span><span class="lb-client"><a class="lk" data-key="drive_folder" data-group="client" href="https://drive.google.com/drive/folders/1fACA1G7xSAFvJNq8EL-YIELlRxoqMQhZ" target="_blank" rel="noopener">Drive folder</a><a class="lk" data-key="seller_central" data-group="client" href="https://sellercentral.amazon.com" target="_blank" rel="noopener">Seller Central</a><a class="lk" data-key="ads_console" data-group="client" href="https://advertising.amazon.com" target="_blank" rel="noopener">Ads console</a></span><span class="lb-br"></span><span class="lb-team"><span class="lb-h lb-h2">Team</span></span><span class="lb-pages"></span></div></div>
+<header class="hero"><div class="hero-inner">
+ <div class="hero-title"><strong>Advanced Bionutritionals</strong> &middot; Inventory Forecast &middot; Top 10 sellers</div>
+ <div class="hero-meta"><div>Amazon US &middot; FBA</div><div>Run Dec 2, 2026</div></div>
+</div></header>
+<main>
+ <div class="toolbar"><button class="btn" id="present">Present &#9654;</button>
+  <a class="btn ghost" id="csv" download="advanced-bionutritionals-inventory-forecast-2026-12-02.csv">Download CSV</a>
+  <span class="sub">Present opens one slide per product (arrow keys to move, Esc to exit).</span></div>
+
+ <section class="slide on" id="s0" data-i="0">
+  <div class="slide-head"><div><div class="eyebrow">Summary &middot; next 90 days</div><h2>Which top sellers need stock, and when</h2></div></div>
+  <div class="kpi-grid">
+   <div class="kpi"><div class="kl">Critical or ship this month</div><div class="kv">7</div><div class="ks">run out within 60 days</div></div>
+   <div class="kpi"><div class="kl">Plan a shipment this month</div><div class="kv">0</div><div class="ks">60&ndash;90 days of cover</div></div>
+   <div class="kpi"><div class="kl">Units to send (flagged ASINs)</div><div class="kv">11,060</div><div class="ks">lead time + 60 days, high case</div></div>
+   <div class="kpi"><div class="kl">Sales at risk, next 90 days</div><div class="kv">$402,276</div><div class="ks">if nothing is sent</div></div>
+  </div>
+  <div class="odr" style="margin-bottom:18px">
+   <div><h5>Observation</h5><p>7 of 10 top sellers run out within 60 days at current demand: Ultimate Bone Support (26 days), Advanced Mitochondrial Formula (29 days), Pep Tonic Mitochondrial Powder (35 days), Advanced Hydration Formula (37 days), Advanced Muscle Plus (57 days), Advanced Amino Formula (58 days), Advanced Memory Formula (60 days). Overstock watch: Advanced Vision Formula (353 days).</p></div>
+   <div><h5>Diagnosis</h5><p>Demand on the top 10 is steady; the risk is supply. None of the flagged ASINs has a meaningful shipment open to FBA (under 60 units inbound each), so the clock is the 30-day trip to FBA, not the forecast. Stock held in AWD or the client's warehouse is not visible here and shortens that clock if it exists.</p></div>
+   <div><h5>Recommendation</h5><p>Send the flagged shipments this week, in the order below. Hold ad budgets flat on any ASIN under 30 days of cover until its shipment checks in.</p></div>
+  </div>
+  <table class="data sum"><thead><tr><th>Product</th><th>Status</th><th class="num">Units / 30 days</th><th class="num">Avail + inbound</th><th class="num">Amazon min</th>
+   <th class="num">Days of cover<br>expected / high</th><th>Runs out</th><th>Ship by</th><th class="num">Units to send</th><th class="num">Amazon rec qty</th></tr></thead>
+   <tbody><tr data-slide="1"><td><b>Advanced Amino Formula (tablets, 150 ct)</b><div class="sub">B07SMBY41M</div></td><td><span class="st st-warn">&#9650; Ship this month</span></td><td class="num">2,418</td><td class="num">4,906</td><td class="num">2,280</td><td class="num"><b>58</b> / 48</td><td>Jan 29</td><td>Dec 30</td><td class="num">4,300</td><td class="num">&mdash;</td></tr><tr data-slide="2"><td><b>Advanced Hydration Formula (30 sticks)</b><div class="sub">B0FGZQNHWZ</div></td><td><span class="st st-warn">&#9650; Ship this month</span></td><td class="num">1,272</td><td class="num">1,591</td><td class="num">1,384</td><td class="num"><b>37</b> / 30</td><td>Jan 8</td><td>Dec 9</td><td class="num">3,160</td><td class="num">933</td></tr><tr data-slide="3"><td><b>Advanced Memory Formula (60 tabs)</b><div class="sub">B07TKBTW3J</div></td><td><span class="st st-warn">&#9650; Ship this month</span></td><td class="num">1,011</td><td class="num">2,060</td><td class="num">990</td><td class="num"><b>60</b> / 53</td><td>Jan 31</td><td>Jan 1</td><td class="num">1,290</td><td class="num">&mdash;</td></tr><tr data-slide="4"><td><b>Circ02 Nitric Oxide Lozenges (30 ct)</b><div class="sub">B0082ZGPMW</div></td><td><span class="st st-good">&#10003; Healthy</span></td><td class="num">474</td><td class="num">2,425</td><td class="num">453</td><td class="num"><b>164</b> / 137</td><td>May 15</td><td>Apr 15</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr><tr data-slide="5"><td><b>Advanced Mitochondrial Formula (60 tabs)</b><div class="sub">B0BBWJ82TJ</div></td><td><span class="st st-crit">&#9888; Critical</span></td><td class="num">189</td><td class="num">187</td><td class="num">205</td><td class="num"><b>29</b> / 23</td><td>Dec 31</td><td>Dec 1 <span class=late>late</span></td><td class="num">580</td><td class="num">219</td></tr><tr data-slide="6"><td><b>Ultimate Bone Support (60 tabs)</b><div class="sub">B07QYYFMBZ</div></td><td><span class="st st-crit">&#9888; Critical</span></td><td class="num">381</td><td class="num">314</td><td class="num">380</td><td class="num"><b>26</b> / 22</td><td>Dec 28</td><td>Nov 28 <span class=late>late</span></td><td class="num">1,070</td><td class="num">421</td></tr><tr data-slide="7"><td><b>Advanced Muscle Plus (30 servings)</b><div class="sub">B0FC4WN2NF</div></td><td><span class="st st-warn">&#9650; Ship this month</span></td><td class="num">117</td><td class="num">224</td><td class="num">106</td><td class="num"><b>57</b> / 45</td><td>Jan 28</td><td>Dec 29</td><td class="num">220</td><td class="num">&mdash;</td></tr><tr data-slide="8"><td><b>Pep Tonic Mitochondrial Powder (9.84 oz)</b><div class="sub">B0D9JNXM3T</div></td><td><span class="st st-warn">&#9650; Ship this month</span></td><td class="num">159</td><td class="num">185</td><td class="num">184</td><td class="num"><b>35</b> / 26</td><td>Jan 6</td><td>Dec 7</td><td class="num">440</td><td class="num">&mdash;</td></tr><tr data-slide="9"><td><b>Advanced Amino Powder, Berry (30 servings)</b><div class="sub">B0859MMFP6</div></td><td><span class="st st-good">&#10003; Healthy</span></td><td class="num">234</td><td class="num">1,066</td><td class="num">248</td><td class="num"><b>144</b> / 124</td><td>Apr 25</td><td>Mar 26</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr><tr data-slide="10"><td><b>Advanced Vision Formula (60 tabs)</b><div class="sub">B0BLF5MKCC</div></td><td><span class="st st-over">&#9660; Overstock watch</span></td><td class="num">69</td><td class="num">810</td><td class="num">79</td><td class="num"><b>353</b> / 251</td><td>Nov 20</td><td>Oct 21</td><td class="num">&mdash;</td><td class="num">&mdash;</td></tr></tbody></table>
+  <p class="sub" style="margin-top:8px">Ordered by sales, last 90 days. Click a row to jump to its slide.</p>
+ </section>
+ 
+<section class="slide" id="s1" data-i="1">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #1 &middot; B07SMBY41M</div><h2>Advanced Amino Formula (tablets, 150 ct)</h2></div><span class="st st-warn">&#9650; Ship this month</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">2,537</div><div class="ks">high case 3,084</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">4,906</div><div class="ks">Amazon min level 2,280</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">58</div><div class="ks">runs out Jan 29</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">4,300</div><div class="ks">ship by Dec 30</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="0"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="0"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 564 units a week (last 4 weeks +3% vs the 13-week pace). 4,906 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>Current stock covers 58 days at the expected pace (48 at the high case) against a 30-day replenishment window.</p></div>
+  <div><h5>Recommendation</h5><p>Send 4,300 units to FBA by Dec 30 to cover 30 days of transit plus 60 days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">2,537</td><td class="num">3,084</td><td class="num">2,451</td><td class="num">1.01</td></tr><tr><td>Jan 27</td><td class="num">2,622</td><td class="num">3,188</td><td class="num">0</td><td class="num">1.05</td></tr><tr><td>Feb 27</td><td class="num">2,414</td><td class="num">2,934</td><td class="num">0</td><td class="num">1.07</td></tr></tbody></table>
+  <p class="sub">Last December sold 2,357 units. </p>
+ </details>
+</section>
+<section class="slide" id="s2" data-i="2">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #2 &middot; B0FGZQNHWZ</div><h2>Advanced Hydration Formula (30 sticks)</h2></div><span class="st st-warn">&#9650; Ship this month</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">1,313</div><div class="ks">high case 1,635</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">1,591</div><div class="ks">Amazon min level 1,384</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">37</div><div class="ks">runs out Jan 8</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">3,160</div><div class="ks">ship by Dec 9</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="1"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="1"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 297 units a week (last 4 weeks -10% vs the 13-week pace). 1,591 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>Current stock covers 37 days at the expected pace (30 at the high case) against a 30-day replenishment window.</p></div>
+  <div><h5>Recommendation</h5><p>Send 3,160 units to FBA by Dec 9 to cover 30 days of transit plus 60 days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">1,313</td><td class="num">1,635</td><td class="num">320</td><td class="num">1.00*</td></tr><tr><td>Jan 27</td><td class="num">1,313</td><td class="num">1,635</td><td class="num">0</td><td class="num">1.00*</td></tr><tr><td>Feb 27</td><td class="num">1,186</td><td class="num">1,477</td><td class="num">0</td><td class="num">1.00*</td></tr></tbody></table>
+  <p class="sub">Last December sold 17 units. * no clean history for last year: factor held at 1.00. Amazon recommends sending 933 units by Dec 9.</p>
+ </details>
+</section>
+<section class="slide" id="s3" data-i="3">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #3 &middot; B07TKBTW3J</div><h2>Advanced Memory Formula (60 tabs)</h2></div><span class="st st-warn">&#9650; Ship this month</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">1,052</div><div class="ks">high case 1,180</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">2,060</div><div class="ks">Amazon min level 990</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">60</div><div class="ks">runs out Jan 31</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">1,290</div><div class="ks">ship by Jan 1</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="2"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="2"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 236 units a week (last 4 weeks +4% vs the 13-week pace). 2,060 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>Current stock covers 60 days at the expected pace (53 at the high case) against a 30-day replenishment window.</p></div>
+  <div><h5>Recommendation</h5><p>Send 1,290 units to FBA by Jan 1 to cover 30 days of transit plus 60 days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">1,052</td><td class="num">1,180</td><td class="num">1,042</td><td class="num">1.01</td></tr><tr><td>Jan 27</td><td class="num">1,060</td><td class="num">1,189</td><td class="num">0</td><td class="num">1.02</td></tr><tr><td>Feb 27</td><td class="num">866</td><td class="num">972</td><td class="num">0</td><td class="num">0.92</td></tr></tbody></table>
+  <p class="sub">Last December sold 1,338 units. </p>
+ </details>
+</section>
+<section class="slide" id="s4" data-i="4">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #4 &middot; B0082ZGPMW</div><h2>Circ02 Nitric Oxide Lozenges (30 ct)</h2></div><span class="st st-good">&#10003; Healthy</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">433</div><div class="ks">high case 524</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">2,425</div><div class="ks">Amazon min level 453</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">164</div><div class="ks">runs out May 15</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">0</div><div class="ks">covers lead time + 60 days</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="3"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="3"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 111 units a week (last 4 weeks +1% vs the 13-week pace). 2,425 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>164 days of cover at the expected pace (137 at the high case).</p></div>
+  <div><h5>Recommendation</h5><p>No shipment needed this month. Re-check next month; next shipment should leave by Apr 15.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">433</td><td class="num">524</td><td class="num">2,006</td><td class="num">0.89</td></tr><tr><td>Jan 27</td><td class="num">423</td><td class="num">511</td><td class="num">1,583</td><td class="num">0.86</td></tr><tr><td>Feb 27</td><td class="num">398</td><td class="num">481</td><td class="num">1,185</td><td class="num">0.90</td></tr></tbody></table>
+  <p class="sub">Last December sold 573 units. </p>
+ </details>
+</section>
+<section class="slide" id="s5" data-i="5">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #5 &middot; B0BBWJ82TJ</div><h2>Advanced Mitochondrial Formula (60 tabs)</h2></div><span class="st st-crit">&#9888; Critical</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">196</div><div class="ks">high case 245</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">187</div><div class="ks">Amazon min level 205</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">29</div><div class="ks">runs out Dec 31</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">580</div><div class="ks">ship by Dec 1</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="4"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="4"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 44 units a week (last 4 weeks +5% vs the 13-week pace). 187 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>Current stock covers 29 days at the expected pace (23 at the high case) against a 30-day replenishment window.</p></div>
+  <div><h5>Recommendation</h5><p>Send 580 units to FBA this week to cover 30 days of transit plus 60 days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">196</td><td class="num">245</td><td class="num">0</td><td class="num">1.01</td></tr><tr><td>Jan 27</td><td class="num">234</td><td class="num">292</td><td class="num">0</td><td class="num">1.20</td></tr><tr><td>Feb 27</td><td class="num">180</td><td class="num">225</td><td class="num">0</td><td class="num">1.02</td></tr></tbody></table>
+  <p class="sub">Last December sold 129 units. 2 of the last 13 weeks had less stock on hand than that week's sales; those weeks are left out of the demand rate. On-hand is below Amazon's minimum inventory level (205): low-inventory-level fee risk. Amazon recommends sending 219 units by Dec 9.</p>
+ </details>
+</section>
+<section class="slide" id="s6" data-i="6">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #6 &middot; B07QYYFMBZ</div><h2>Ultimate Bone Support (60 tabs)</h2></div><span class="st st-crit">&#9888; Critical</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">363</div><div class="ks">high case 442</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">314</div><div class="ks">Amazon min level 380</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">26</div><div class="ks">runs out Dec 28</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">1,070</div><div class="ks">ship by Nov 28</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="5"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="5"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 89 units a week (last 4 weeks +4% vs the 13-week pace). 314 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>Current stock covers 26 days at the expected pace (22 at the high case) against a 30-day replenishment window.</p></div>
+  <div><h5>Recommendation</h5><p>Send 1,070 units to FBA this week to cover 30 days of transit plus 60 days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">363</td><td class="num">442</td><td class="num">0</td><td class="num">0.92</td></tr><tr><td>Jan 27</td><td class="num">408</td><td class="num">497</td><td class="num">0</td><td class="num">1.04</td></tr><tr><td>Feb 27</td><td class="num">356</td><td class="num">435</td><td class="num">0</td><td class="num">1.00</td></tr></tbody></table>
+  <p class="sub">Last December sold 289 units. On-hand is below Amazon's minimum inventory level (380): low-inventory-level fee risk. Amazon recommends sending 421 units by Dec 9. 123 units are reserved (FC transfer / processing / customer orders) and not counted as available.</p>
+ </details>
+</section>
+<section class="slide" id="s7" data-i="7">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #7 &middot; B0FC4WN2NF</div><h2>Advanced Muscle Plus (30 servings)</h2></div><span class="st st-warn">&#9650; Ship this month</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">121</div><div class="ks">high case 152</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">224</div><div class="ks">Amazon min level 106</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">57</div><div class="ks">runs out Jan 28</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">220</div><div class="ks">ship by Dec 29</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="6"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="6"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 27 units a week (last 4 weeks +5% vs the 13-week pace). 224 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>Current stock covers 57 days at the expected pace (45 at the high case) against a 30-day replenishment window.</p></div>
+  <div><h5>Recommendation</h5><p>Send 220 units to FBA by Dec 29 to cover 30 days of transit plus 60 days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">121</td><td class="num">152</td><td class="num">107</td><td class="num">1.00*</td></tr><tr><td>Jan 27</td><td class="num">121</td><td class="num">152</td><td class="num">0</td><td class="num">1.00*</td></tr><tr><td>Feb 27</td><td class="num">109</td><td class="num">138</td><td class="num">0</td><td class="num">1.00*</td></tr></tbody></table>
+  <p class="sub">Last December sold 26 units. * no clean history for last year: factor held at 1.00. </p>
+ </details>
+</section>
+<section class="slide" id="s8" data-i="8">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #8 &middot; B0D9JNXM3T</div><h2>Pep Tonic Mitochondrial Powder (9.84 oz)</h2></div><span class="st st-warn">&#9650; Ship this month</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">163</div><div class="ks">high case 212</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">185</div><div class="ks">Amazon min level 184</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">35</div><div class="ks">runs out Jan 6</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">440</div><div class="ks">ship by Dec 7</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="7"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="7"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 37 units a week (last 4 weeks -11% vs the 13-week pace). 185 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>Current stock covers 35 days at the expected pace (26 at the high case) against a 30-day replenishment window.</p></div>
+  <div><h5>Recommendation</h5><p>Send 440 units to FBA by Dec 7 to cover 30 days of transit plus 60 days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">163</td><td class="num">212</td><td class="num">27</td><td class="num">1.00*</td></tr><tr><td>Jan 27</td><td class="num">163</td><td class="num">212</td><td class="num">0</td><td class="num">1.00*</td></tr><tr><td>Feb 27</td><td class="num">147</td><td class="num">192</td><td class="num">0</td><td class="num">1.00*</td></tr></tbody></table>
+  <p class="sub">Last December sold 69 units. * no clean history for last year: factor held at 1.00. 3 of the last 13 weeks had less stock on hand than that week's sales; those weeks are left out of the demand rate. 35 units are reserved (FC transfer / processing / customer orders) and not counted as available.</p>
+ </details>
+</section>
+<section class="slide" id="s9" data-i="9">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #9 &middot; B0859MMFP6</div><h2>Advanced Amino Powder, Berry (30 servings)</h2></div><span class="st st-good">&#10003; Healthy</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">210</div><div class="ks">high case 247</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">1,066</div><div class="ks">Amazon min level 248</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">144</div><div class="ks">runs out Apr 25</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">0</div><div class="ks">covers lead time + 60 days</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="8"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="8"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 55 units a week (last 4 weeks -4% vs the 13-week pace). 1,066 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>144 days of cover at the expected pace (124 at the high case).</p></div>
+  <div><h5>Recommendation</h5><p>No shipment needed this month. Re-check next month; next shipment should leave by Mar 26.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">210</td><td class="num">247</td><td class="num">863</td><td class="num">0.86</td></tr><tr><td>Jan 27</td><td class="num">229</td><td class="num">268</td><td class="num">634</td><td class="num">0.94</td></tr><tr><td>Feb 27</td><td class="num">199</td><td class="num">234</td><td class="num">435</td><td class="num">0.91</td></tr></tbody></table>
+  <p class="sub">Last December sold 244 units. </p>
+ </details>
+</section>
+<section class="slide" id="s10" data-i="10">
+ <div class="slide-head"><div><div class="eyebrow">Top seller #10 &middot; B0BLF5MKCC</div><h2>Advanced Vision Formula (60 tabs)</h2></div><span class="st st-over">&#9660; Overstock watch</span></div>
+ <div class="kpi-grid">
+  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">68</div><div class="ks">high case 95</div></div>
+  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">810</div><div class="ks">Amazon min level 79</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">353</div><div class="ks">runs out Nov 20</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">0</div><div class="ks">covers lead time + 60 days</div></div>
+ </div>
+ <div class="charts">
+  <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="9"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
+  <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="9"></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+ </div>
+ <div class="odr">
+  <div><h5>Observation</h5><p>Selling 16 units a week (last 4 weeks -16% vs the 13-week pace). 810 units available or inbound at FBA.</p></div>
+  <div><h5>Diagnosis</h5><p>353 days of cover at the current pace, well above Amazon's minimum level of 79.</p></div>
+  <div><h5>Recommendation</h5><p>No shipment needed. Stock supports more demand: this is the ASIN to push with ads or a promotion if the goal is sell-through.</p></div>
+ </div>
+ <details class="more"><summary>Forecast table and notes</summary>
+  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody><tr><td>Dec 26</td><td class="num">68</td><td class="num">95</td><td class="num">744</td><td class="num">0.97</td></tr><tr><td>Jan 27</td><td class="num">75</td><td class="num">105</td><td class="num">669</td><td class="num">1.07</td></tr><tr><td>Feb 27</td><td class="num">70</td><td class="num">98</td><td class="num">599</td><td class="num">1.11</td></tr></tbody></table>
+  <p class="sub">Last December sold 97 units. </p>
+ </details>
+</section>
+ <section class="slide" id="s11" data-i="11">
+  <div class="slide-head"><div><div class="eyebrow">How this is built</div><h2>Method and sources</h2></div></div>
+  <ul class="method">
+   <li><b>Expected demand</b>: 60% last 4 weeks + 40% last 13 weeks of units ordered, leaving out weeks the ASIN had less stock on hand than it sold.</li>
+   <li><b>Seasonality</b>: last year's December, January and February against last year's September&ndash;November, half-weighted and capped at 0.85&ndash;1.20. Held at 1.00 for products without a clean year of history (launch, stockouts or lost buy box last year).</li>
+   <li><b>High case</b>: expected demand plus 1.28 standard deviations of the last 13 weekly totals, about a 90th-percentile week, held for the whole month. Used to size shipments, so they still cover a strong month.</li>
+   <li><b>Days of cover</b>: units available plus inbound at FBA, drawn down day by day. Reserved units (FC transfers, processing, open orders) and stock outside FBA (AWD, own warehouse) are not counted.</li>
+   <li><b>Ship by and units to send</b>: assumes 30 days from the warehouse to FBA check-in, and sends enough for that trip plus 60 days at the high case. Confirm the lead time with the client; change it and the dates move.</li>
+   <li><b>Amazon's own numbers</b> (minimum inventory level, recommended ship-in quantity and date) are shown next to ours for comparison.</li>
+   <li><b>Sources</b>: Seller Central Sales &amp; Traffic (units ordered by child ASIN) and the FBA Inventory Planning report, through Marketplace Ad Pros. No downloads needed; rerun monthly.</li>
+  </ul>
+ </section>
+</main>
+<div id="pnav"><button class="btn ghost" id="prev">&#9664; Prev</button><span id="pcount"></span><button class="btn ghost" id="next">Next &#9654;</button><button class="btn ghost" id="exit">Exit</button></div>
+<footer>Sales data through Nov 30, 2026 (last 24 months) &middot; FBA inventory snapshot Dec 2, 2026 &middot; Amazon US marketplace.</footer>
+<script>
+var CD = [{"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [1425, 2312, 2074, 2574, 2727, 2310, 2750, 2812, 2777, 1960, 2154, 2598, 2357, 2511, 2350, 2258, 2299, 2464, 3023, 2260, 2561, 2518, 2227, 2468], "fc": [["Dec 26", 2537, 3084], ["Jan 27", 2622, 3188], ["Feb 27", 2414, 2934]], "inv_weeks": [1676, 2228, 2563, 2832, 2786, 3446, 3418, 3086, 2634, 3415, 5109, 5792, 5442, 4982], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 4906, 4906], ["Dec 9", 4333, 4210], ["Dec 16", 3760, 3513], ["Dec 23", 3187, 2817], ["Dec 30", 2614, 2120], ["Jan 6", 2028, 1407], ["Jan 13", 1436, 687], ["Jan 20", 844, 0], ["Jan 27", 251, 0], ["Feb 3", 0, 0], ["Feb 10", 0, 0], ["Feb 17", 0, 0], ["Feb 24", 0, 0], ["Mar 3", 0, 0]], "min": 2280}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [null, null, null, null, null, null, null, 0, 52, 9, 8, 10, 17, 285, 424, 552, 862, 999, 1466, 1641, 1812, 1461, 1426, 1220], "fc": [["Dec 26", 1313, 1635], ["Jan 27", 1313, 1635], ["Feb 27", 1186, 1477]], "inv_weeks": [895, 1365, 1948, 1948, 1759, 2088, 1889, 1617, 1472, 1945, 2192, 2114, 1842, 1620], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 1591, 1591], ["Dec 9", 1294, 1222], ["Dec 16", 998, 852], ["Dec 23", 701, 483], ["Dec 30", 405, 114], ["Jan 6", 108, 0], ["Jan 13", 0, 0], ["Jan 20", 0, 0], ["Jan 27", 0, 0], ["Feb 3", 0, 0], ["Feb 10", 0, 0], ["Feb 17", 0, 0], ["Feb 24", 0, 0], ["Mar 3", 0, 0]], "min": 1384}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [1769, 1638, 501, 1168, 1258, 1566, 1336, 1607, 1515, 1115, 1263, 1485, 1338, 1358, 997, 1276, 1128, 1187, 1290, 1142, 1124, 937, 1007, 1035], "fc": [["Dec 26", 1052, 1180], ["Jan 27", 1060, 1189], ["Feb 27", 866, 972]], "inv_weeks": [864, 739, 875, 1475, 1852, 1961, 1791, 1600, 1637, 2065, 2377, 2324, 2234, 2078], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 2060, 2060], ["Dec 9", 1823, 1794], ["Dec 16", 1585, 1527], ["Dec 23", 1348, 1261], ["Dec 30", 1110, 994], ["Jan 6", 871, 726], ["Jan 13", 632, 458], ["Jan 20", 392, 189], ["Jan 27", 153, 0], ["Feb 3", 0, 0], ["Feb 10", 0, 0], ["Feb 17", 0, 0], ["Feb 24", 0, 0], ["Mar 3", 0, 0]], "min": 990}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [774, 808, 652, 504, 693, 903, 970, 904, 693, 749, 720, 716, 573, 541, 536, 678, 570, 581, 486, 495, 488, 506, 451, 472], "fc": [["Dec 26", 433, 524], ["Jan 27", 423, 511], ["Feb 27", 398, 481]], "inv_weeks": [1366, 1277, 1607, 1922, 1930, 1979, 1843, 1835, 2033, 2282, 2440, 2615, 2535, 2448], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 2425, 2425], ["Dec 9", 2327, 2307], ["Dec 16", 2229, 2188], ["Dec 23", 2131, 2070], ["Dec 30", 2033, 1952], ["Jan 6", 1937, 1835], ["Jan 13", 1842, 1720], ["Jan 20", 1746, 1605], ["Jan 27", 1651, 1489], ["Feb 3", 1554, 1372], ["Feb 10", 1455, 1252], ["Feb 17", 1356, 1132], ["Feb 24", 1256, 1012], ["Mar 3", 1154, 888]], "min": 453}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [14, null, null, 12, 91, 90, 98, 104, 60, 99, 115, 160, 129, 180, 120, 173, 209, 200, 178, 156, 160, 171, 179, 204], "fc": [["Dec 26", 196, 245], ["Jan 27", 234, 292], ["Feb 27", 180, 225]], "inv_weeks": [0, 0, 69, 153, 172, 128, 92, 98, 244, 310, 317, 274, 226, 183], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 187, 187], ["Dec 9", 143, 132], ["Dec 16", 98, 76], ["Dec 23", 54, 21], ["Dec 30", 10, 0], ["Jan 6", 0, 0], ["Jan 13", 0, 0], ["Jan 20", 0, 0], ["Jan 27", 0, 0], ["Feb 3", 0, 0], ["Feb 10", 0, 0], ["Feb 17", 0, 0], ["Feb 24", 0, 0], ["Mar 3", 0, 0]], "min": 205}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [283, 141, 234, 246, 278, 329, 320, 348, 230, 319, 322, 364, 289, 367, 311, 327, 368, 383, 342, 394, 365, 353, 384, 391], "fc": [["Dec 26", 363, 442], ["Jan 27", 408, 497], ["Feb 27", 356, 435]], "inv_weeks": [513, 718, 835, 857, 836, 1033, 981, 821, 804, 690, 601, 479, 390, 325], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 314, 314], ["Dec 9", 232, 214], ["Dec 16", 150, 114], ["Dec 23", 68, 14], ["Dec 30", 0, 0], ["Jan 6", 0, 0], ["Jan 13", 0, 0], ["Jan 20", 0, 0], ["Jan 27", 0, 0], ["Feb 3", 0, 0], ["Feb 10", 0, 0], ["Feb 17", 0, 0], ["Feb 24", 0, 0], ["Mar 3", 0, 0]], "min": 380}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [null, null, null, null, null, null, null, 111, 32, 47, 11, 30, 26, 48, 58, 73, 46, 87, 84, 68, 74, 100, 127, 125], "fc": [["Dec 26", 121, 152], ["Jan 27", 121, 152], ["Feb 27", 109, 138]], "inv_weeks": [62, 183, 200, 193, 175, 158, 128, 107, 204, 277, 285, 267, 252, 228], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 224, 224], ["Dec 9", 197, 190], ["Dec 16", 169, 155], ["Dec 23", 142, 121], ["Dec 30", 115, 86], ["Jan 6", 87, 52], ["Jan 13", 60, 17], ["Jan 20", 33, 0], ["Jan 27", 5, 0], ["Feb 3", 0, 0], ["Feb 10", 0, 0], ["Feb 17", 0, 0], ["Feb 24", 0, 0], ["Mar 3", 0, 0]], "min": 106}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [46, 25, 20, 36, 38, 80, 62, 97, 59, 71, 64, 71, 69, 101, 81, 123, 139, 160, 136, 173, 215, 191, 180, 154], "fc": [["Dec 26", 163, 212], ["Jan 27", 163, 212], ["Feb 27", 147, 192]], "inv_weeks": [11, 105, 244, 300, 280, 242, 193, 153, 121, 92, 58, 12, 18, 130], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 185, 185], ["Dec 9", 148, 137], ["Dec 16", 111, 89], ["Dec 23", 75, 41], ["Dec 30", 38, 0], ["Jan 6", 1, 0], ["Jan 13", 0, 0], ["Jan 20", 0, 0], ["Jan 27", 0, 0], ["Feb 3", 0, 0], ["Feb 10", 0, 0], ["Feb 17", 0, 0], ["Feb 24", 0, 0], ["Mar 3", 0, 0]], "min": 184}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [253, 312, 354, 462, 398, 570, 471, 431, 395, 348, 296, 336, 244, 294, 246, 336, 254, 273, 257, 275, 261, 238, 256, 234], "fc": [["Dec 26", 210, 247], ["Jan 27", 229, 268], ["Feb 27", 199, 234]], "inv_weeks": [341, 444, 555, 679, 856, 982, 966, 945, 895, 845, 978, 1080, 1070, 1063], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 1066, 1066], ["Dec 9", 1019, 1010], ["Dec 16", 971, 955], ["Dec 23", 924, 899], ["Dec 30", 876, 843], ["Jan 6", 826, 784], ["Jan 13", 774, 724], ["Jan 20", 722, 663], ["Jan 27", 671, 602], ["Feb 3", 620, 542], ["Feb 10", 570, 484], ["Feb 17", 520, 426], ["Feb 24", 470, 367], ["Mar 3", 419, 307]], "min": 248}, {"months": ["Dec 24", "Jan 25", "Feb 25", "Mar 25", "Apr 25", "May 25", "Jun 25", "Jul 25", "Aug 25", "Sep 25", "Oct 25", "Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26", "Oct 26", "Nov 26"], "monthly": [140, 28, 33, 105, 104, 116, 88, 107, 52, 89, 102, 112, 97, 117, 113, 98, 88, 91, 107, 109, 80, 72, 85, 68], "fc": [["Dec 26", 68, 95], ["Jan 27", 75, 105], ["Feb 27", 70, 98]], "inv_weeks": [175, 327, 410, 465, 482, 590, 605, 543, 572, 585, 705, 797, 801, 804], "inv_labels": ["Aug 31", "Sep 7", "Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23", "Nov 30"], "proj": [["Dec 2", 810, 810], ["Dec 9", 795, 788], ["Dec 16", 779, 767], ["Dec 23", 764, 745], ["Dec 30", 748, 724], ["Jan 6", 732, 701], ["Jan 13", 715, 677], ["Jan 20", 698, 654], ["Jan 27", 681, 630], ["Feb 3", 664, 606], ["Feb 10", 647, 581], ["Feb 17", 629, 557], ["Feb 24", 611, 532], ["Mar 3", 594, 509]], "min": 79}];
+var CSV = "\"ASIN\",\"Product\",\"Status\",\"Expected units next 30d\",\"High case next 30d\",\"Available\",\"Inbound\",\"Reserved\",\"Amazon min level\",\"Days of cover (expected)\",\"Days of cover (high)\",\"Runs out (expected)\",\"Ship by\",\"Units to send\",\"Amazon rec ship-in qty\",\"Amazon rec ship-in date\"\n\"B07SMBY41M\",\"Advanced Amino Formula (tablets, 150 ct)\",\"Ship this month\",\"2537\",\"3084\",\"4903\",\"3\",\"581\",\"2280\",\"58\",\"48\",\"2027-01-29\",\"2026-12-30\",\"4300\",\"0\",\"\"\n\"B0FGZQNHWZ\",\"Advanced Hydration Formula (30 sticks)\",\"Ship this month\",\"1313\",\"1635\",\"1587\",\"4\",\"175\",\"1384\",\"37\",\"30\",\"2027-01-08\",\"2026-12-09\",\"3160\",\"933\",\"2026-12-09\"\n\"B07TKBTW3J\",\"Advanced Memory Formula (60 tabs)\",\"Ship this month\",\"1052\",\"1180\",\"2041\",\"19\",\"244\",\"990\",\"60\",\"53\",\"2027-01-31\",\"2027-01-01\",\"1290\",\"0\",\"\"\n\"B0082ZGPMW\",\"Circ02 Nitric Oxide Lozenges (30 ct)\",\"Healthy\",\"433\",\"524\",\"2425\",\"0\",\"121\",\"453\",\"164\",\"137\",\"2027-05-15\",\"2027-04-15\",\"0\",\"0\",\"\"\n\"B0BBWJ82TJ\",\"Advanced Mitochondrial Formula (60 tabs)\",\"Critical\",\"196\",\"245\",\"174\",\"13\",\"31\",\"205\",\"29\",\"23\",\"2026-12-31\",\"2026-12-01\",\"580\",\"219\",\"2026-12-09\"\n\"B07QYYFMBZ\",\"Ultimate Bone Support (60 tabs)\",\"Critical\",\"363\",\"442\",\"314\",\"0\",\"123\",\"380\",\"26\",\"22\",\"2026-12-28\",\"2026-11-28\",\"1070\",\"421\",\"2026-12-09\"\n\"B0FC4WN2NF\",\"Advanced Muscle Plus (30 servings)\",\"Ship this month\",\"121\",\"152\",\"224\",\"0\",\"12\",\"106\",\"57\",\"45\",\"2027-01-28\",\"2026-12-29\",\"220\",\"0\",\"\"\n\"B0D9JNXM3T\",\"Pep Tonic Mitochondrial Powder (9.84 oz)\",\"Ship this month\",\"163\",\"212\",\"133\",\"52\",\"35\",\"184\",\"35\",\"26\",\"2027-01-06\",\"2026-12-07\",\"440\",\"0\",\"\"\n\"B0859MMFP6\",\"Advanced Amino Powder, Berry (30 servings)\",\"Healthy\",\"210\",\"247\",\"1064\",\"2\",\"50\",\"248\",\"144\",\"124\",\"2027-04-25\",\"2027-03-26\",\"0\",\"0\",\"\"\n\"B0BLF5MKCC\",\"Advanced Vision Formula (60 tabs)\",\"Overstock watch\",\"68\",\"95\",\"808\",\"2\",\"131\",\"79\",\"353\",\"251\",\"2027-11-20\",\"2027-10-21\",\"0\",\"0\",\"\"";
+document.getElementById('csv').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(CSV);
+function el(t,a){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+function fmt(v){return Math.round(v).toLocaleString('en-US');}
+function nice(m){var p=Math.pow(10,Math.floor(Math.log10(m||1)));var s=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(var i=0;i<s.length;i++)if(s[i]*p>=m)return s[i]*p;return 10*p;}
+function frame(box,ymax,W,H,L,B){var svg=el('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none'});var top=nice(ymax*1.05);
+ for(var g=0;g<=4;g++){var y=H-B-(H-B-10)*g/4;svg.appendChild(el('line',{x1:L,x2:W,y1:y,y2:y,stroke:'#ecebe6','stroke-width':1}));
+  var t=el('text',{x:L-6,y:y+4,'text-anchor':'end','font-size':10,fill:'#888'});t.textContent=fmt(top*g/4);svg.appendChild(t);}
+ box.appendChild(svg);return {svg:svg,top:top};}
+function tipOn(box){var t=document.createElement('div');t.className='tip';box.parentNode.appendChild(t);return t;}
+function show(t,box,evt,html){t.innerHTML=html;t.style.display='block';var r=box.parentNode.getBoundingClientRect();
+ var x=evt.clientX-r.left+12,y=evt.clientY-r.top-34;if(x>r.width-170)x=evt.clientX-r.left-170;t.style.left=x+'px';t.style.top=y+'px';}
+function demand(box,d){var W=560,H=220,L=40,B=26;var n=d.monthly.length+d.fc.length;var mx=0;d.monthly.forEach(function(v){if(v>mx)mx=v;});d.fc.forEach(function(f){if(f[2]>mx)mx=f[2];});
+ var f=frame(box,mx,W,H,L,B),svg=f.svg,top=f.top,bw=(W-L)/n,tip=tipOn(box);
+ function Y(v){return H-B-(H-B-10)*v/top;}
+ var defs=el('defs',{});var pat=el('pattern',{id:'h'+box.dataset.i,width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
+ pat.appendChild(el('rect',{width:5,height:5,fill:'#ffe2b3'}));pat.appendChild(el('rect',{width:2,height:5,fill:'#FF9900'}));defs.appendChild(pat);svg.appendChild(defs);
+ function bar(i,v,fill,lab,html){if(v==null)return;var x=L+i*bw+1,w=Math.max(2,bw-2),y=Y(v);var r=el('path',{d:'M'+x+','+(H-B)+'V'+(y+3)+'q0,-3 3,-3h'+(w-6)+'q3,0 3,3V'+(H-B)+'Z',fill:fill});svg.appendChild(r);
+  var hit=el('rect',{x:L+i*bw,y:10,width:bw,height:H-B-10,fill:'transparent'});hit.addEventListener('mousemove',function(e){show(tip,box,e,html);});hit.addEventListener('mouseleave',function(){tip.style.display='none';});svg.appendChild(hit);
+  if(lab){var t=el('text',{x:L+i*bw+bw/2,y:H-B+14,'text-anchor':'middle','font-size':9.5,fill:'#888'});t.textContent=lab;svg.appendChild(t);}}
+ d.monthly.forEach(function(v,i){bar(i,v,'#5b6373',(i%3==0)?d.months[i]:'', '<b>'+d.months[i]+'</b><br>'+(v==null?'no sales':fmt(v)+' units sold'));});
+ d.fc.forEach(function(fc,j){var i=d.monthly.length+j;bar(i,fc[2],'url(#h'+box.dataset.i+')',null,'');bar(i,fc[1],'#FF9900',j==0?'Next 3':null,'<b>'+fc[0]+' forecast</b><br>Expected '+fmt(fc[1])+'<br>High case '+fmt(fc[2]));});
+ var xs=L+d.monthly.length*bw;svg.appendChild(el('line',{x1:xs,x2:xs,y1:10,y2:H-B,stroke:'#111318','stroke-dasharray':'3 3','stroke-width':1}));
+ svg.appendChild(el('line',{x1:L,x2:W,y1:H-B,y2:H-B,stroke:'#bbb','stroke-width':1}));}
+function stock(box,d){var W=560,H=220,L=44,B=26;var hist=d.inv_weeks,pr=d.proj,n=hist.length+pr.length-1;var mx=d.min;hist.forEach(function(v){if(v>mx)mx=v;});pr.forEach(function(p){if(p[1]>mx)mx=p[1];});
+ var f=frame(box,mx,W,H,L,B),svg=f.svg,top=f.top,dx=(W-L-8)/(n-1),tip=tipOn(box);function Y(v){return H-B-(H-B-10)*v/top;}function X(i){return L+4+i*dx;}
+ var y0=Y(d.min);svg.appendChild(el('line',{x1:L,x2:W,y1:y0,y2:y0,stroke:'#c0392b','stroke-dasharray':'5 4','stroke-width':1.5}));
+ function line(pts,col,dash){svg.appendChild(el('path',{d:pts.map(function(p,k){return (k?'L':'M')+p[0]+','+p[1];}).join(''),fill:'none',stroke:col,'stroke-width':2,'stroke-dasharray':dash||'','stroke-linejoin':'round'}));}
+ var h=hist.map(function(v,i){return [X(i),Y(v)];});line(h,'#5b6373');
+ var o=hist.length-1;line(pr.map(function(p,k){return [X(o+k),Y(p[2])];}),'#FF9900','4 3');line(pr.map(function(p,k){return [X(o+k),Y(p[1])];}),'#FF9900');
+ svg.appendChild(el('line',{x1:X(o),x2:X(o),y1:10,y2:H-B,stroke:'#111318','stroke-dasharray':'3 3','stroke-width':1}));
+ var labs=d.inv_labels.concat(pr.slice(1).map(function(p){return p[0];}));
+ labs.forEach(function(lb,i){if(i%3==0){var t=el('text',{x:X(i),y:H-B+14,'text-anchor':'middle','font-size':9.5,fill:'#888'});t.textContent=lb;svg.appendChild(t);}
+  var html=i<=o?'<b>Week of '+lb+'</b><br>'+fmt(hist[i])+' available'+(i==o?'<br><i>today</i>':''):'<b>'+lb+' (projected)</b><br>Expected '+fmt(pr[i-o][1])+'<br>High case '+fmt(pr[i-o][2]);
+  var hit=el('rect',{x:X(i)-dx/2,y:10,width:dx,height:H-B-10,fill:'transparent'});hit.addEventListener('mousemove',function(e){show(tip,box,e,html+'<br>Amazon min '+fmt(d.min));});hit.addEventListener('mouseleave',function(){tip.style.display='none';});svg.appendChild(hit);});
+ svg.appendChild(el('line',{x1:L,x2:W,y1:H-B,y2:H-B,stroke:'#bbb','stroke-width':1}));}
+document.querySelectorAll('.chart').forEach(function(b){var d=CD[+b.dataset.i];(b.dataset.kind=='demand'?demand:stock)(b,d);});
+document.querySelectorAll('table.sum tbody tr').forEach(function(tr){tr.addEventListener('click',function(){var s=+tr.dataset.slide;
+ if(document.body.classList.contains('present'))go(s);else document.getElementById('s'+s).scrollIntoView({behavior:'smooth'});});});
+var S=[].slice.call(document.querySelectorAll('.slide')),cur=0;
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach(function(s,k){s.classList.toggle('on',k==cur);});document.getElementById('pcount').textContent=(cur+1)+' / '+S.length;}
+document.getElementById('present').onclick=function(){document.body.classList.add('present');go(0);if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});};
+function exit(){document.body.classList.remove('present');S.forEach(function(s){s.classList.add('on');});if(document.fullscreenElement)document.exitFullscreen();}
+document.getElementById('exit').onclick=exit;document.getElementById('prev').onclick=function(){go(cur-1);};document.getElementById('next').onclick=function(){go(cur+1);};
+document.addEventListener('keydown',function(e){if(!document.body.classList.contains('present'))return;if(e.key=='ArrowRight'||e.key=='PageDown'||e.key==' ')go(cur+1);else if(e.key=='ArrowLeft'||e.key=='PageUp')go(cur-1);else if(e.key=='Escape')exit();});
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&document.body.classList.contains('present'))exit();});
+S.forEach(function(s){s.classList.add('on');});
+</script>
+<!--xp-site-enhance--><style>
+.xph-meta > div:last-child { display: none; }
+.xpg { position: relative; display: inline-block; }
+.xpg > summary { list-style: none; cursor: pointer; }
+.xpg > summary::-webkit-details-marker { display: none; }
+.xpg > summary::after { content: " \25BE"; font-size: 10px; }
+.xpg-m { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; min-width: 210px; background: #fff;
+  border: 1px solid #d9dbe0; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: 6px; }
+.xpg-m a, .xpg-m span { display: block; padding: 7px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+  color: #111318; text-decoration: none; white-space: nowrap; }
+.xpg-m a:hover { background: #fff3e0; }
+.xpg-m span.cur { background: #111318; color: #fff; }
+.xpg-m .off { color: #9aa0a6; font-weight: 500; }
+.xp-act { display: inline-flex; gap: 8px; margin-left: 6px; padding-left: 12px; border-left: 1px solid #d9dbe0; }
+.xp-act a, .xp-act button { font: inherit; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 14px;
+  border: 1px solid #FF9900; background: #FF9900; color: #111318; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.xp-act a.hub { background: #111318; border-color: #111318; color: #fff; }
+@media print { .linkbar, .xp-act, .xpg, nav.tabs { display: none !important; } .xph-hero { position: static !important; } }
+</style><script>
+(function(){
+  var CFG = {"pages": [{"key": "2026-11", "file": "2026-11.html", "label": "November 2026", "note": "Run Nov 25, 2026 \u00b7 L30 Oct 24 \u2013 Nov 22", "kind": "review"}, {"key": "2026-10", "file": "2026-10.html", "label": "October 2026", "note": "Run Oct 28, 2026 \u00b7 L30 Sep 26 \u2013 Oct 25"}, {"key": "new-to-brand", "file": "new-to-brand.html", "label": "New-to-Brand", "note": "Jan \u2013 Sep 2026 \u00b7 NTB customers and orders by month and ad type, and the search terms that bring them", "kind": "page", "section": "amc"}, {"key": "repeat-purchase", "file": "repeat-purchase.html", "label": "Repeat Purchase", "note": "Jan \u2013 Sep 2026 \u00b7 Subscribe & Save, repeat and one-time buyers by month and by ASIN", "kind": "page", "section": "amc"}, {"key": "path-to-conversion", "file": "path-to-conversion.html", "label": "Path to Conversion", "note": "Jan \u2013 Sep 2026 \u00b7 Ad types buyers saw in the 30 days before purchase, month by month", "kind": "page", "section": "amc"}, {"key": "time-to-conversion", "file": "time-to-conversion.html", "label": "Time to Conversion", "note": "Jan \u2013 Sep 2026 \u00b7 Time from ad click to purchase by ad type", "kind": "page", "section": "amc"}, {"key": "inventory-forecast", "file": "inventory-forecast.html", "label": "Inventory Forecast", "note": "Run Dec 2, 2026 \u00b7 Top 10 sellers \u00b7 demand Dec\u2013Feb, days of cover, ship-by dates", "kind": "page", "section": "inventory"}], "sections": [["amc", "AMC Reviews"], ["inventory", "Inventory Forecast"], ["category", "Category & SEO Reviews"], ["other", "Other Reports"]], "nav_months": 3, "pdf": "inventory-forecast.pdf", "printable": true, "hub": "../../hub/", "markets": null};
+  var here = location.pathname.split('/').pop() || 'index.html';
+  function e(t){ var d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
+  function group(label, items){
+    if (!items.length) return '';
+    var cur = items.some(function(p){ return p.file === here; });
+    var m = items.map(function(p){
+      if (p.file === here) return '<span class="cur">' + e(p.label) + '</span>';
+      return '<a href="' + e(p.file) + '"' + (p.status === 'placeholder' ? ' class="off"' : '') + '>' + e(p.label) + '</a>';
+    }).join('');
+    return '<details class="xpg"><summary class="lk ' + (cur ? 'lk-here' : 'lk-page') + '">' + e(label) + '</summary><div class="xpg-m">' + m + '</div></details>';
+  }
+  function render(pages){
+    var box = document.querySelector('.lb-pages'); if (!box) return;
+    var months = pages.filter(function(p){ return p.kind !== 'page'; }).slice(0, CFG.nav_months);
+    var h = '<span class="lb-h lb-h2">Pages</span>' + (here === 'index.html' ? '<span class="lk lk-here">Home</span>' : '<a class="lk lk-page" href="./">&larr; Home</a>');
+    h += group('Monthly Reviews', months);
+    CFG.sections.forEach(function(s){
+      h += group(s[1], pages.filter(function(p){ return p.kind === 'page' && (p.section || 'other') === s[0]; }));
+    });
+    var pdf = CFG.pdf ? '<a href="' + e(CFG.pdf) + '" download>Download PDF</a>' : (CFG.printable ? '<button type="button" class="xp-print">Download PDF</button>' : '');
+    h += '<span class="xp-act">' + pdf + '<a class="hub" href="' + e(CFG.hub) + '">All accounts</a></span>';
+    box.setAttribute('data-xp', '1'); box.innerHTML = h; box.style.display = 'inline-flex';
+    var b = box.querySelector('.xp-print'); if (b) b.addEventListener('click', function(){ window.print(); });
+  }
+  var PAGES = CFG.pages;
+  function draw(){ render(PAGES); }
+  function markets(){
+    var M = CFG.markets; if (!M || !M.ads) return;
+    document.querySelectorAll('.xph-meta > div').forEach(function(d){
+      if (/^Marketplace:/.test(d.textContent.trim())) {
+        var t = 'Marketplaces: ' + M.ads.map(function(c, i){ return i ? c : c + ' (main)'; }).join(' \u00b7 ');
+        if (M.seller && M.seller.length) { t += ' \u00b7 +' + M.seller.length + ' Seller Central only'; d.title = 'Seller Central only (no ads in MAP): ' + M.seller.join(', '); }
+        d.textContent = t;
+      }
+    });
+  }
+  function boot(){
+    draw(); markets();
+    var box = document.querySelector('.lb-pages');
+    if (box && window.MutationObserver) new MutationObserver(function(){ if (!box.querySelector('.xpg') && box.getAttribute('data-xp') !== '2') { box.setAttribute('data-xp','2'); draw(); box.setAttribute('data-xp','1'); } }).observe(box, {childList: true});
+    document.addEventListener('click', function(ev){
+      document.querySelectorAll('details.xpg[open]').forEach(function(d){ if (!d.contains(ev.target)) d.removeAttribute('open'); });
+    });
+    if (location.protocol.indexOf('http') === 0) {
+      fetch('links.json', {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+        if (j && (j.all_pages || j.pages)) { PAGES = j.all_pages || j.pages; draw(); }
+      }).catch(function(){});
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script><!--/xp-site-enhance--></body></html>
