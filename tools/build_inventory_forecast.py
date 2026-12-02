@@ -3,7 +3,9 @@
 
 Usage: python3 build_inventory_forecast.py data.json out.html --chrome-from accounts/<slug>/<any page>.html [--csv all_skus.csv] [--calc calc.json]
 
-data.json also carries "all_skus" (latest FBA Inventory Planning row per SKU) for the all-SKU CSV download.
+data.json also carries "all_skus" (latest FBA Inventory Planning row per SKU) for the CSV download, capped at the top 100 SKUs
+by units sold in the last 90 days (--max-skus). Pull it ordered by units-shipped-t90 DESC with LIMIT 100.
+Lead time is a fixed 30 days for every account (data.json lead_time_days), since it differs by client and is not known.
 
 data.json comes from three Marketplace Ad Pros queries (no Seller Central downloads):
   1. sp_sales_traffic  - top 10 child ASINs by last-90-day sales, 24 months of monthly units, 13 weeks of weekly units
@@ -22,6 +24,7 @@ _ap = argparse.ArgumentParser()
 _ap.add_argument("data"); _ap.add_argument("out")
 _ap.add_argument("--chrome-from", required=True, help="an existing hub page of the account (header logo and styles are copied from it)")
 _ap.add_argument("--calc"); _ap.add_argument("--csv")
+_ap.add_argument("--max-skus", type=int, default=100, help="CSV cap: top N SKUs by units sold, last 90 days (default 100)")
 _A = _ap.parse_args()
 D = json.load(open(_A.data))
 OUT, CHROME_FROM, CSV_OUT = _A.out, _A.chrome_from, _A.csv
@@ -115,7 +118,9 @@ top_by_asin = {r["asin"]: r for r in rows}
 csv_rows = [["SKU", "ASIN", "Product", "Top 10", "Status", "Units sold last 30 days", "Units sold last 90 days", "Expected units next 30 days",
              "Available", "Inbound", "Reserved", "Amazon min level", "Days of cover", "Runs out", "Ship by", "Units to send",
              "Amazon rec ship-in qty", "Amazon rec ship-in date", "Amazon health status"]]
-for k in D.get("all_skus", []):
+all_skus = sorted(D.get("all_skus", []), key=lambda k: -(k["u90"] or 0))
+n_total_skus = len(all_skus)
+for k in all_skus[:_A.max_skus]:
     u30, u90 = k["u30"] or 0, k["u90"] or 0
     on = (k["available"] or 0) + (k["inbound"] or 0)
     t = top_by_asin.get(k["asin"])
@@ -321,8 +326,8 @@ table.data tr.tot td {{ border-top: 2px solid #e6e4de; background: #fafaf7; }}
 <body>
 {hero}
 <main>
- <div class="toolbar"><a class="btn" id="csv" download="{D["client"]}-inventory-forecast-all-skus-{D["inventory_snapshot"]}.csv">Download CSV &middot; all {n_skus} SKUs</a>
-  <span class="sub">Every FBA SKU on the account, with the same columns as the table below.</span></div>
+ <div class="toolbar"><a class="btn" id="csv" download="{D["client"]}-inventory-forecast-all-skus-{D["inventory_snapshot"]}.csv">Download CSV &middot; {("all " + str(n_skus)) if n_skus == n_total_skus else ("top " + str(n_skus))} SKUs</a>
+  <span class="sub">{"Every FBA SKU on the account" if n_skus == n_total_skus else f"Top {n_skus} of {n_total_skus} FBA SKUs by units sold, last 90 days"}, with the same columns as the table below.</span></div>
 
  <section class="card">
   <div class="card-head"><div><div class="eyebrow">Summary &middot; next 90 days</div><h2>Which top sellers need stock, and when</h2></div></div>
