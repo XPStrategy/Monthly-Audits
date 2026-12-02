@@ -406,7 +406,7 @@ def tab_strategy(f):
     return f"""
 <section id="strategy">
   <h2>Strategy Mix</h2>
-  <p class="note">Every Sponsored Products and Sponsored Brands target in the last 30 days, classified by what it targets: own brand terms, own ASINs, generic terms, categories, competitor terms or ASINs, and Auto.</p>
+  <p class="note">Every Sponsored Products and Sponsored Brands target in the last 30 days, classified by what it targets: own brand terms (Brand Defense), own product pages (PDP Defense: product cross-targeting on the brand's own ASINs), generic terms, categories, competitor terms or ASINs, and Auto.</p>
   <div class="card"><div class="donut-row single"><div class="donut-col">{d}</div><div>{t}</div></div></div>
   <div class="two-col">
     <div class="card"><h3>Spend share vs sales share</h3>

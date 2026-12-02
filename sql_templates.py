@@ -108,10 +108,10 @@ x AS (SELECT keywordType AS kt, lower(COALESCE(keyword, targeting)) AS t, keywor
  UNION ALL SELECT 'SB', lower(keywordText), keywordId, cost, sales, purchases, clicks, impressions FROM sponsored_brands_keywords WHERE date BETWEEN '{L0}' AND '{L1}'),
 y AS (SELECT *, regexp_extract(t, 'asin(-expanded)?="?([a-z0-9]{{10}})', 2) AS tasin FROM x)
 SELECT CASE WHEN kt='TARGETING_EXPRESSION_PREDEFINED' THEN 'Auto Discovery'
- WHEN kt='TARGETING_EXPRESSION' AND tasin <> '' AND tasin IN (SELECT a FROM own) THEN 'Brand Defense (own ASINs)'
+ WHEN kt='TARGETING_EXPRESSION' AND tasin <> '' AND tasin IN (SELECT a FROM own) THEN 'PDP Defense (own ASINs)'
  WHEN kt='TARGETING_EXPRESSION' AND tasin <> '' THEN 'Competitor Conquest (ASINs)'
  WHEN kt='TARGETING_EXPRESSION' THEN 'Category Targeting'
- WHEN regexp_matches(t, '{BRAND_RE}') THEN 'Branded Keywords'
+ WHEN regexp_matches(t, '{BRAND_RE}') THEN 'Brand Defense (branded keywords)'
  WHEN regexp_matches(t, '{COMP_RE}') THEN 'Competitor Keywords'
  ELSE 'Generic Keywords' END AS strategy,
  COUNT(DISTINCT keywordId) AS targets, SUM(cost) AS spend, SUM(s) AS sales, SUM(o) AS orders, SUM(c) AS clicks, SUM(i) AS impressions, repeat('x', 20000) AS pad
