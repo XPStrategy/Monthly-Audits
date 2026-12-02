@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """XP Strategy - Inventory Forecast page (top 10 ASINs) for the account hub.
 
-Usage: python3 build_inventory_forecast.py data.json out.html [out_calc.json]
+Usage: python3 build_inventory_forecast.py data.json out.html --chrome-from accounts/<slug>/<any page>.html [--csv all_skus.csv] [--calc calc.json]
+
+data.json also carries "all_skus" (latest FBA Inventory Planning row per SKU) for the all-SKU CSV download.
 
 data.json comes from three Marketplace Ad Pros queries (no Seller Central downloads):
   1. sp_sales_traffic  - top 10 child ASINs by last-90-day sales, 24 months of monthly units, 13 weeks of weekly units
@@ -15,8 +17,14 @@ Forecast (transparent, rerunnable each month):
 """
 import json, math, sys, datetime as dt, html
 
-D = json.load(open(sys.argv[1]))
-OUT = sys.argv[2]
+import argparse
+_ap = argparse.ArgumentParser()
+_ap.add_argument("data"); _ap.add_argument("out")
+_ap.add_argument("--chrome-from", required=True, help="an existing hub page of the account (header logo and styles are copied from it)")
+_ap.add_argument("--calc"); _ap.add_argument("--csv")
+_A = _ap.parse_args()
+D = json.load(open(_A.data))
+OUT, CHROME_FROM, CSV_OUT = _A.out, _A.chrome_from, _A.csv
 LEAD, TARGET = D["lead_time_days"], D["target_cover_days"]
 RUN = dt.date.fromisoformat(D["inventory_snapshot"])
 FC_MONTHS = [("2026-12", 31), ("2027-01", 31), ("2027-02", 28)]
@@ -99,149 +107,191 @@ for a in D["asins"]:
                  "below_min": onhand < a["inv"]["min_level"],
                  "l30_units": a["monthly"][-1], "l30_sales": round(a["monthly"][-1] * a["price"])})
 
-if len(sys.argv) > 3:
-    json.dump(rows, open(sys.argv[3], "w"), indent=1)
+if _A.calc:
+    json.dump(rows, open(_A.calc, "w"), indent=1)
+
+# ---------- all-SKU CSV ----------
+top_by_asin = {r["asin"]: r for r in rows}
+csv_rows = [["SKU", "ASIN", "Product", "Top 10", "Status", "Units sold last 30 days", "Units sold last 90 days", "Expected units next 30 days",
+             "Available", "Inbound", "Reserved", "Amazon min level", "Days of cover", "Runs out", "Ship by", "Units to send",
+             "Amazon rec ship-in qty", "Amazon rec ship-in date", "Amazon health status"]]
+for k in D.get("all_skus", []):
+    u30, u90 = k["u30"] or 0, k["u90"] or 0
+    on = (k["available"] or 0) + (k["inbound"] or 0)
+    t = top_by_asin.get(k["asin"])
+    if t and t["inv"]["primary_sku"] == k["sku"]:
+        exp30, cover, out_d, ship, send, st = t["forecast"][0]["base"], t["cover_base"], t["stockout_base"], t["ship_by"], t["send_units"], t["status"]
+    else:
+        base = 0.6 * u30 / 30 + 0.4 * u90 / 90
+        exp30 = round(base * 30)
+        if base <= 0:
+            cover, out_d, ship, send = "", "", "", 0
+            st = "No sales" if on == 0 else "No recent sales"
+        else:
+            cover = min(400, int(on / base)); od = RUN + dt.timedelta(days=cover)
+            out_d = od.isoformat() if cover < 400 else ""
+            ship = (od - dt.timedelta(days=LEAD)).isoformat() if cover < 400 else ""
+            send = max(0, math.ceil((base * 1.25 * (LEAD + TARGET) - on) / 10) * 10)
+            st = ("Critical" if cover <= LEAD else "Ship this month" if cover <= LEAD + 30 else "Plan reorder" if cover <= 90
+                  else "Overstock watch" if cover > 180 else "Healthy")
+    csv_rows.append([k["sku"], k["asin"], k["name"], "Yes" if t else "", st, u30, u90, exp30, k["available"], k["inbound"], k["reserved"],
+                     "" if k["min_level"] is None else k["min_level"], cover, out_d or "", ship or "", send,
+                     "" if k["amz_rec_qty"] is None else k["amz_rec_qty"], k["amz_rec_date"], k["health"]])
+csv = "\n".join(",".join('"' + str(c).replace('"', '""') + '"' for c in row) for row in csv_rows)
+n_skus = len(csv_rows) - 1
 
 # ---------- page ----------
 esc = html.escape
-def fd(s):
-    return dt.date.fromisoformat(s).strftime("%b %-d") if s else "after 12 months"
+def fd(s): return dt.date.fromisoformat(s).strftime("%b %-d") if s else "&mdash;"
 def n(x): return f"{x:,.0f}"
+def cov(x): return str(x) if x < 365 else "365+"
 
 crit = [r for r in rows if r["rank"] <= 1]
 plan = [r for r in rows if r["rank"] == 2]
-over = [r for r in rows if r["rank"] == 4]
 risk_total = sum(r["rev_at_risk_90d"] for r in rows)
 units_send = sum(r["send_units"] for r in rows if r["rank"] <= 2)
-by_status = sorted(rows, key=lambda r: (r["rank"], r["cover_base"]))
-
-def obs_text():
-    t = []
-    t.append(f"{len(crit)} of 10 top sellers run out within {LEAD + 30} days at current demand: " +
-             ", ".join(f"{esc(r['name'].split(' (')[0])} ({r['cover_base']} days)" for r in sorted(crit, key=lambda r: r['cover_base'])) + "." if crit else
-             f"None of the top 10 run out within {LEAD + 30} days at current demand.")
-    if plan:
-        t.append(f"{len(plan)} more need a shipment planned this month: " +
-                 ", ".join(f"{esc(r['name'].split(' (')[0])} ({r['cover_base']} days)" for r in plan) + ".")
-    if over:
-        t.append("Overstock watch: " + ", ".join(f"{esc(r['name'].split(' (')[0])} ({r['cover_base'] if r['cover_base'] < 365 else '365+'} days)" for r in over) + ".")
-    return " ".join(t)
-
 status_cls = {"Critical": "st-crit", "Ship this month": "st-warn", "Plan reorder": "st-plan", "Healthy": "st-good", "Overstock watch": "st-over"}
 status_icon = {"Critical": "&#9888;", "Ship this month": "&#9650;", "Plan reorder": "&#9679;", "Healthy": "&#10003;", "Overstock watch": "&#9660;"}
-
 def badge(s): return f'<span class="st {status_cls[s]}">{status_icon[s]} {s}</span>'
+today = D["inventory_snapshot"]
+
+def out_cell(r):
+    if not r["stockout_base"]: return "after 12 months"
+    days = r["cover_base"]
+    return f'<span class="red">&#9888; {fd(r["stockout_base"])}</span>' if days < 30 else fd(r["stockout_base"])
+def ship_cell(r):
+    if not r["ship_by"] or r["rank"] >= 3 and r["cover_base"] > 120: return "&mdash;"
+    if r["ship_by"] < today: return f'<span class="red">{fd(r["ship_by"])} &middot; late</span>'
+    return fd(r["ship_by"])
 
 summary_rows = "".join(
-    f'<tr data-slide="{i}"><td><b>{esc(r["name"])}</b><div class="sub">{r["asin"]}</div></td><td>{badge(r["status"])}</td>'
-    f'<td class="num">{n(r["base_daily"]*30)}</td><td class="num">{n(r["onhand"])}</td><td class="num">{n(r["inv"]["min_level"])}</td>'
-    f'<td class="num"><b>{r["cover_base"] if r["cover_base"]<365 else "365+"}</b> / {r["cover_high"] if r["cover_high"]<365 else "365+"}</td>'
-    f'<td>{fd(r["stockout_base"])}</td><td>{fd(r["ship_by"]) if r["ship_by"] else "&mdash;"}{" <span class=late>late</span>" if r["ship_by"] and r["ship_by"] < D["inventory_snapshot"] else ""}</td>'
+    f'<tr><td><b>{esc(r["name"])}</b><div class="sub">{r["asin"]}</div></td><td>{badge(r["status"])}</td>'
+    f'<td class="num">{n(r["forecast"][0]["base"])}</td><td class="num">{n(r["inv"]["available"])}</td><td class="num">{n(r["inv"]["inbound"]) if r["inv"]["inbound"] else "&mdash;"}</td>'
+    f'<td class="num">{n(r["inv"]["min_level"])}</td>'
+    f'<td class="num{" red" if r["cover_base"] < 30 else ""}"><b>{cov(r["cover_base"])}</b></td>'
+    f'<td>{out_cell(r)}</td><td>{ship_cell(r)}</td>'
     f'<td class="num">{n(r["send_units"]) if r["send_units"] else "&mdash;"}</td>'
-    f'<td class="num">{n(r["inv"]["amz_rec_qty"]) if r["inv"]["amz_rec_qty"] else "&mdash;"}</td></tr>'
-    for i, r in enumerate(rows, start=1))
+    f'<td class="num">{(n(r["inv"]["amz_rec_qty"]) + "<div class=sub>by " + fd(r["inv"]["amz_rec_date"]) + "</div>") if r["inv"]["amz_rec_qty"] else "&mdash;"}</td></tr>'
+    for r in rows)
 
-def slide(i, r):
-    fc = r["forecast"]
+fm = [f["month"] for f in rows[0]["forecast"]]
+month_rows = "".join(
+    f'<tr><td><b>{esc(r["name"])}</b></td>' + "".join(f'<td class="num">{n(f["base"])}<div class="sub">high {n(f["high"])}</div></td>' for f in r["forecast"]) +
+    f'<td class="num"><b>{n(sum(f["base"] for f in r["forecast"]))}</b><div class="sub">high {n(sum(f["high"] for f in r["forecast"]))}</div></td></tr>'
+    for r in rows)
+tot = [sum(r["forecast"][j]["base"] for r in rows) for j in range(3)]
+toth = [sum(r["forecast"][j]["high"] for r in rows) for j in range(3)]
+month_rows += ('<tr class="tot"><td><b>Top 10 total</b></td>' + "".join(f'<td class="num"><b>{n(a)}</b><div class="sub">high {n(b)}</div></td>' for a, b in zip(tot, toth)) +
+               f'<td class="num"><b>{n(sum(tot))}</b><div class="sub">high {n(sum(toth))}</div></td></tr>')
+
+def detail(i, r):
     fc_rows = "".join(f'<tr><td>{mlabel(f["month"])}</td><td class="num">{n(f["base"])}</td><td class="num">{n(f["high"])}</td>'
-                      f'<td class="num">{n(r["eom_base"].get(f["month"],0))}</td><td class="num">{f["season"]:.2f}{"" if f["season_used"] else "*"}</td></tr>' for f in fc)
-    yoy_ly = r["monthly"][-13] if r["monthly"][-13] else None
-    dec_ly = r["monthly"][12]
+                      f'<td class="num">{n(r["eom_base"].get(f["month"], 0))}</td><td class="num">{f["season"]:.2f}{"" if f["season_used"] else "*"}</td></tr>' for f in r["forecast"])
     notes = []
     if r["constrained_weeks"]:
         notes.append(f'{r["constrained_weeks"]} of the last 13 weeks had less stock on hand than that week\'s sales; those weeks are left out of the demand rate.')
-    if r["below_min"]:
-        notes.append(f'On-hand is below Amazon\'s minimum inventory level ({n(r["inv"]["min_level"])}): low-inventory-level fee risk.')
+    if r["inv"]["available"] + r["inv"]["inbound"] < r["inv"]["min_level"]:
+        notes.append(f'Available + inbound is below Amazon\'s minimum inventory level ({n(r["inv"]["min_level"])}): low-inventory-level fee risk.')
     if r["inv"]["amz_rec_qty"]:
         notes.append(f'Amazon recommends sending {n(r["inv"]["amz_rec_qty"])} units by {fd(r["inv"]["amz_rec_date"])}.')
     if r["inv"]["reserved"] > 0.2 * max(1, r["inv"]["available"]):
-        notes.append(f'{n(r["inv"]["reserved"])} units are reserved (FC transfer / processing / customer orders) and not counted as available.')
-    # O/D/R
-    if r["rank"] <= 1:
-        rec = (f'Send {n(r["send_units"])} units to FBA {("by " + fd(r["ship_by"])) if r["ship_by"] and r["ship_by"] >= D["inventory_snapshot"] else "this week"} '
-               f'to cover {LEAD} days of transit plus {TARGET} days at the high-demand pace. Until it checks in, hold ad budgets on this ASIN flat so the last units are not spent on paid traffic.')
-        diag = f'Current stock covers {r["cover_base"]} days at the expected pace ({r["cover_high"]} at the high case) against a {LEAD}-day replenishment window.'
-    elif r["rank"] == 2:
-        rec = f'Plan a shipment of about {n(r["send_units"])} units to leave the warehouse by {fd(r["ship_by"])}. No ad changes needed.'
-        diag = f'{r["cover_base"]} days of cover: enough for December, but runs out in {fd(r["stockout_base"])} if nothing is sent.'
-    elif r["rank"] == 4:
-        rec = 'No shipment needed. Stock supports more demand: this is the ASIN to push with ads or a promotion if the goal is sell-through.'
-        diag = f'{r["cover_base"] if r["cover_base"]<365 else "365+"} days of cover at the current pace, well above Amazon\'s minimum level of {n(r["inv"]["min_level"])}.'
-    else:
-        rec = f'No shipment needed this month. Re-check next month; next shipment should leave by {fd(r["ship_by"])}.'
-        diag = f'{r["cover_base"]} days of cover at the expected pace ({r["cover_high"]} at the high case).'
-    trend = r["rate4"] / r["rate13"] - 1 if r["rate13"] else 0
-    obs = (f'Selling {n(r["base_daily"]*7)} units a week (last 4 weeks {"+" if trend>=0 else ""}{trend*100:.0f}% vs the 13-week pace). '
-           f'{n(r["onhand"])} units available or inbound at FBA.')
+        notes.append(f'{n(r["inv"]["reserved"])} units are reserved (FC transfer, processing or open orders) and not counted as available.')
+    if not all(f["season_used"] for f in r["forecast"]):
+        notes.append('* No clean history for last year: season factor held at 1.00.')
+    dec_ly = r["monthly"][12]
+    notes.insert(0, f'Last December sold {n(dec_ly) if dec_ly else "n/a"} units.')
     return f'''
-<section class="slide" id="s{i}" data-i="{i}">
- <div class="slide-head"><div><div class="eyebrow">Top seller #{i} &middot; {r["asin"]}</div><h2>{esc(r["name"])}</h2></div>{badge(r["status"])}</div>
- <div class="kpi-grid">
-  <div class="kpi"><div class="kl">Expected demand, next 30 days</div><div class="kv">{n(r["forecast"][0]["base"])}</div><div class="ks">high case {n(r["forecast"][0]["high"])}</div></div>
-  <div class="kpi"><div class="kl">Available + inbound at FBA</div><div class="kv">{n(r["onhand"])}</div><div class="ks">Amazon min level {n(r["inv"]["min_level"])}</div></div>
-  <div class="kpi"><div class="kl">Days of cover</div><div class="kv">{r["cover_base"] if r["cover_base"]<365 else "365+"}</div><div class="ks">runs out {fd(r["stockout_base"])}</div></div>
-  <div class="kpi"><div class="kl">Units to send</div><div class="kv">{n(r["send_units"]) if r["send_units"] else "0"}</div><div class="ks">{"ship by " + fd(r["ship_by"]) if r["send_units"] and r["ship_by"] else "covers lead time + " + str(TARGET) + " days"}</div></div>
+<section class="card" id="p{i}">
+ <div class="card-head"><div><div class="eyebrow">Top seller #{i} &middot; {r["asin"]}</div><h2>{esc(r["name"])}</h2></div>{badge(r["status"])}</div>
+ <div class="kpi-grid k5">
+  <div class="kpi"><div class="kl">Expected units, next 30 days</div><div class="kv">{n(r["forecast"][0]["base"])}</div><div class="ks">high case {n(r["forecast"][0]["high"])}</div></div>
+  <div class="kpi"><div class="kl">Available</div><div class="kv">{n(r["inv"]["available"])}</div><div class="ks">Amazon min level {n(r["inv"]["min_level"])}</div></div>
+  <div class="kpi"><div class="kl">Inbound</div><div class="kv">{n(r["inv"]["inbound"])}</div><div class="ks">{n(r["inv"]["reserved"])} reserved, not counted</div></div>
+  <div class="kpi"><div class="kl">Days of cover</div><div class="kv{" red" if r["cover_base"] < 30 else ""}">{cov(r["cover_base"])}</div><div class="ks">runs out {fd(r["stockout_base"]) if r["stockout_base"] else "after 12 months"}</div></div>
+  <div class="kpi"><div class="kl">Units to send</div><div class="kv">{n(r["send_units"])}</div><div class="ks">{("ship by " + fd(r["ship_by"])) if r["send_units"] and r["ship_by"] else "no shipment needed"}</div></div>
  </div>
  <div class="charts">
   <div class="chart-card"><h4>Monthly units sold, last 24 months, and the next 3 months</h4><div class="chart" data-kind="demand" data-i="{i-1}"></div>
    <div class="legend"><span><i class="sw sw-act"></i>Units sold</span><span><i class="sw sw-fc"></i>Expected</span><span><i class="sw sw-hi"></i>High case</span></div></div>
   <div class="chart-card"><h4>Units available at FBA: last 14 weeks and projection</h4><div class="chart" data-kind="stock" data-i="{i-1}"></div>
-   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hi"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
+   <div class="legend"><span><i class="sw sw-act"></i>Available (weekly avg)</span><span><i class="sw sw-fc"></i>Expected run-down</span><span><i class="sw sw-hil"></i>High-case run-down</span><span><i class="sw sw-min"></i>Amazon min level</span></div></div>
  </div>
- <div class="odr">
-  <div><h5>Observation</h5><p>{obs}</p></div>
-  <div><h5>Diagnosis</h5><p>{diag}</p></div>
-  <div><h5>Recommendation</h5><p>{rec}</p></div>
- </div>
- <details class="more"><summary>Forecast table and notes</summary>
-  <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock (expected, no shipment)</th><th class="num">Season factor</th></tr></thead><tbody>{fc_rows}</tbody></table>
-  <p class="sub">Last December sold {n(dec_ly) if dec_ly else "n/a"} units. {"* no clean history for last year: factor held at 1.00. " if not all(f["season_used"] for f in fc) else ""}{" ".join(notes)}</p>
- </details>
+ <h4>Forecast table</h4>
+ <table class="data"><thead><tr><th>Month</th><th class="num">Expected units</th><th class="num">High case</th><th class="num">End-of-month stock if nothing is sent</th><th class="num">Season factor</th></tr></thead><tbody>{fc_rows}</tbody></table>
+ <p class="sub notes">{" ".join(notes)}</p>
 </section>'''
 
-slides = "".join(slide(i, r) for i, r in enumerate(rows, start=1))
-title = f'{D["brand"]} &mdash; Inventory Forecast'
+TOP_N_DETAIL = 3
+details = "".join(detail(i, r) for i, r in enumerate(rows[:TOP_N_DETAIL], start=1))
 run_lbl = RUN.strftime("%b %-d, %Y")
-chart_data = json.dumps([{ "months": [mlabel(m) for m in MONTHS], "monthly": r["monthly"],
+chart_data = json.dumps([{"months": [mlabel(m) for m in MONTHS], "monthly": r["monthly"],
     "fc": [[mlabel(f["month"]), f["base"], f["high"]] for f in r["forecast"]],
     "inv_weeks": r["inv_weeks"], "inv_labels": [dt.date.fromisoformat(s).strftime("%b %-d") for s in D["inv_week_starts"]],
-    "proj": r["proj"],
-    "min": r["inv"]["min_level"]} for r in rows])
-csv_rows = [["ASIN","Product","Status","Expected units next 30d","High case next 30d","Available","Inbound","Reserved","Amazon min level",
-             "Days of cover (expected)","Days of cover (high)","Runs out (expected)","Ship by","Units to send","Amazon rec ship-in qty","Amazon rec ship-in date"]]
-for r in rows:
-    csv_rows.append([r["asin"], r["name"], r["status"], r["forecast"][0]["base"], r["forecast"][0]["high"], r["inv"]["available"], r["inv"]["inbound"],
-                     r["inv"]["reserved"], r["inv"]["min_level"], r["cover_base"], r["cover_high"], r["stockout_base"] or "", r["ship_by"] or "",
-                     r["send_units"], r["inv"]["amz_rec_qty"], r["inv"]["amz_rec_date"]])
-csv = "\n".join(",".join('"' + str(c).replace('"', '""') + '"' for c in row) for row in csv_rows)
+    "proj": r["proj"], "min": r["inv"]["min_level"]} for r in rows[:TOP_N_DETAIL]])
+
+# header / footer chrome copied from an existing hub page of the account (logo + xph styles)
+import re
+ref = open(CHROME_FROM, encoding="utf-8").read()
+ref_css = " ".join(re.findall(r"<style>(.*?)</style>", ref, re.S))
+def _blocks(css):
+    """split CSS into (prelude, body) blocks, keeping @media bodies whole"""
+    out, k = [], 0
+    while True:
+        a = css.find("{", k)
+        if a < 0: break
+        d, b = 1, a + 1
+        while d and b < len(css):
+            d += (css[b] == "{") - (css[b] == "}"); b += 1
+        out.append((css[k:a].strip(), css[a+1:b-1])); k = b
+    return out
+xph_css = ""
+for pre, body in _blocks(ref_css):
+    if pre.startswith("@media"):
+        inner = "".join(f"{a}{{{b}}}" for a, b in _blocks(body) if "xph" in a)
+        if inner: xph_css += f"{pre}{{{inner}}}\n"
+    elif "xph" in pre:
+        xph_css += f"{pre}{{{body}}}\n"
+logo = re.search(r'<header class="xph-hero">.*?(<img [^>]*>)', ref, re.S).group(1)
+hero = (f'<header class="xph-hero"><div class="xph-in"><div class="xph-brand">{logo}<div class="xph-title"><strong>Inventory Forecast</strong> &middot; '
+        f'{esc(D["brand"])} &middot; Top 10 Sellers</div></div><div class="xph-meta"><div>Marketplace: {D["marketplace"]}</div>'
+        f'<div>Report Created: {D["run_date"]}</div></div></div></header>')
+sales_from = dt.date.fromisoformat(MONTHS[0] + "-01").strftime("%b %-d, %Y")
+footer = f'''<footer class="xph-foot"><div class="foot-dates">
+<div><b>Sales data:</b> {sales_from} &ndash; {dt.date.fromisoformat(D["sales_through"]).strftime("%b %-d, %Y")} (units ordered by child ASIN, Seller Central Sales &amp; Traffic) &middot; <b>FBA inventory snapshot:</b> {run_lbl} (FBA Inventory Planning report)</div>
+<div><b>Expected demand:</b> 60% last 4 weeks + 40% last 13 weeks, leaving out weeks the ASIN had less stock than it sold. <b>Season factor:</b> last year's Dec/Jan/Feb vs last year's Sep&ndash;Nov, half-weighted, capped 0.85&ndash;1.20 (1.00 without a clean year of history).
+<b>High case:</b> expected + 1.28 standard deviations of the last 13 weekly totals (about a 90th-percentile week).</div>
+<div><b>Days of cover:</b> available + inbound at FBA drawn down day by day; reserved units and stock outside FBA (AWD, client warehouse) are not counted.
+<b>Ship by / units to send:</b> assumes {LEAD} days from warehouse to FBA check-in and sends enough for that trip plus {TARGET} days at the high case.
+<b>Sales at risk:</b> expected units with no stock in the next 90 days &times; current price, if nothing is sent. Amazon's minimum level and ship-in recommendations shown for comparison.</div>
+</div><div class="disclaimer" style="margin-top:10px">This analysis is XP Strategy proprietary methodology. Figures reflect the account state at report creation.</div>
+<div class="xph-window">XP Strategy &middot; {esc(D["brand"])} &middot; Inventory Forecast &middot; {D["run_date"]}</div></footer>'''
 
 page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>{D["brand"]} — Inventory Forecast</title>
+<title>{esc(D["brand"])} — Inventory Forecast</title>
 <style>
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 body {{ font-family: 'Helvetica Neue', Arial, sans-serif; color: #1a1d24; background: #fafaf7; line-height: 1.5; }}
-.hero {{ background: #111318; color: #fff; padding: 28px 40px; }}
-.hero-inner {{ display: flex; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; gap: 16px; }}
-.hero-title {{ font-size: 22px; font-weight: 300; letter-spacing: .5px; }} .hero-title strong {{ font-weight: 600; }}
-.hero-meta {{ font-size: 13px; opacity: .75; text-align: right; }}
-.btn {{ display: inline-block; font-size: 12px; font-weight: 700; color: #111318; background: #FF9900; border: 0; border-radius: 14px;
-       padding: 6px 14px; cursor: pointer; text-decoration: none; letter-spacing: .3px; }}
-.btn.ghost {{ background: #fff; border: 1px solid #c9ccd2; }}
-main {{ max-width: 1180px; margin: 0 auto; padding: 26px 40px 60px; }}
-h2 {{ font-size: 24px; font-weight: 600; color: #111318; }}
-h4 {{ font-size: 12px; font-weight: 600; margin-bottom: 8px; color: #666; text-transform: uppercase; letter-spacing: .4px; }}
-h5 {{ font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #111318; margin-bottom: 4px; }}
-.sub {{ color: #666; font-size: 12.5px; }}
+{xph_css}
+.foot-dates {{ max-width: 1000px; margin: 0 auto; text-align: left; }} .foot-dates div {{ margin-bottom: 6px; }} .foot-dates b {{ color: #fff; }}
+.btn {{ display: inline-block; font-size: 12px; font-weight: 700; color: #111318; background: #FF9900; border: 0; border-radius: 14px; padding: 6px 14px; cursor: pointer; text-decoration: none; }}
+main {{ max-width: 1180px; margin: 0 auto; padding: 26px 40px 20px; }}
+h2 {{ font-size: 22px; font-weight: 600; color: #111318; }}
+h4 {{ font-size: 12px; font-weight: 600; margin: 4px 0 8px; color: #666; text-transform: uppercase; letter-spacing: .4px; }}
+.sub {{ color: #777; font-size: 11.5px; }}
 .eyebrow {{ font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #b36b00; font-weight: 700; margin-bottom: 4px; }}
-.slide {{ background: #fff; border: 1px solid #e6e4de; border-radius: 8px; padding: 26px 28px; margin-bottom: 28px; scroll-margin-top: 70px; }}
-.slide-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }}
-.kpi-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }}
+.card {{ background: #fff; border: 1px solid #e6e4de; border-radius: 8px; padding: 24px 26px; margin-bottom: 26px; }}
+.card-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }}
+.toolbar {{ display: flex; gap: 10px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }}
+.kpi-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }}
+.kpi-grid.k5 {{ grid-template-columns: repeat(5, 1fr); }}
 .kpi {{ background: #fafaf7; border: 1px solid #e6e4de; border-radius: 6px; padding: 12px 14px; }}
 .kl {{ font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: .4px; }}
 .kv {{ font-size: 26px; font-weight: 600; color: #111318; margin: 2px 0; }}
 .ks {{ font-size: 12px; color: #666; }}
+.red, .kv.red {{ color: #b3261e; font-weight: 700; }}
+td.red b {{ color: #b3261e; }}
 .charts {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }}
 .chart-card {{ border: 1px solid #e6e4de; border-radius: 6px; padding: 12px 14px; position: relative; }}
 .chart svg {{ width: 100%; height: 220px; display: block; overflow: visible; }}
@@ -249,86 +299,54 @@ h5 {{ font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #
 .sw {{ display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }}
 .sw-act {{ background: #5b6373; }} .sw-fc {{ background: #FF9900; }}
 .sw-hi {{ background: repeating-linear-gradient(45deg,#FF9900 0 2px,#ffe2b3 2px 5px); }}
-.sw-min {{ background: none; border-top: 2px dashed #c0392b; height: 0; width: 14px; vertical-align: 3px; }}
-.odr {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }}
-.odr > div {{ border-left: 3px solid #FF9900; padding: 4px 12px; font-size: 14px; }}
-.odr > div:last-child {{ border-left-color: #111318; background: #fff7ea; }}
-details.more {{ margin-top: 14px; font-size: 13px; }} details.more summary {{ cursor: pointer; color: #b36b00; font-weight: 600; }}
-details.more table {{ margin: 10px 0; }}
+.sw-hil {{ background: none; border-top: 2px dashed #FF9900; height: 0; width: 14px; vertical-align: 3px; border-radius: 0; }}
+.sw-min {{ background: none; border-top: 2px dashed #c0392b; height: 0; width: 14px; vertical-align: 3px; border-radius: 0; }}
 table.data {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-table.data th {{ text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #666; border-bottom: 2px solid #e6e4de; padding: 7px 8px; font-weight: 600; }}
+table.data th {{ text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: #666; border-bottom: 2px solid #e6e4de; padding: 7px 8px; font-weight: 600; vertical-align: bottom; }}
 table.data td {{ border-bottom: 1px solid #eee; padding: 8px; vertical-align: top; }}
+table.data tr.tot td {{ border-top: 2px solid #e6e4de; background: #fafaf7; }}
 .num {{ text-align: right; font-variant-numeric: tabular-nums; }}
-table.sum tbody tr {{ cursor: pointer; }} table.sum tbody tr:hover {{ background: #fff7ea; }}
+.notes {{ margin-top: 10px; }}
 .st {{ display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 10px; padding: 2px 9px; white-space: nowrap; border: 1px solid; }}
 .st-crit {{ color: #a3261b; background: #fdecea; border-color: #e5a29b; }}
 .st-warn {{ color: #8a4b00; background: #fff1dc; border-color: #f0b86a; }}
 .st-plan {{ color: #5c5200; background: #fbf7d9; border-color: #d9cd6b; }}
 .st-good {{ color: #1d6b3a; background: #e8f5ec; border-color: #9fd2b0; }}
 .st-over {{ color: #34508a; background: #eaf0fb; border-color: #a9bde6; }}
-.late {{ font-size: 10.5px; font-weight: 700; color: #a3261b; text-transform: uppercase; }}
-.cover-card .kpi-grid {{ margin-top: 6px; }}
-.method li {{ margin: 0 0 8px 18px; font-size: 14px; }}
 .tip {{ position: absolute; pointer-events: none; background: #111318; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 4px; display: none; white-space: nowrap; z-index: 5; }}
-.toolbar {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }}
-/* presentation mode */
-body.present {{ background: #111318; overflow: hidden; }}
-body.present .hero, body.present .stick, body.present .linkbar, body.present .toolbar, body.present footer {{ display: none !important; }}
-body.present main {{ max-width: none; padding: 0; }}
-body.present .slide {{ display: none; position: fixed; inset: 18px 24px 56px; margin: 0; overflow: auto; border-radius: 10px; }}
-body.present .slide.on {{ display: block; }}
-#pnav {{ display: none; position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; color: #fff; font-size: 13px; z-index: 50; }}
-body.present #pnav {{ display: block; }}
-#pnav button {{ margin: 0 8px; }}
-footer {{ max-width: 1180px; margin: 0 auto; padding: 0 40px 40px; font-size: 12px; color: #666; }}
-@media (max-width: 900px) {{ .kpi-grid {{ grid-template-columns: repeat(2, 1fr); }} .charts, .odr {{ grid-template-columns: 1fr; }} }}
-@media (max-width: 720px) {{ .hero {{ padding: 20px 16px; }} .hero-inner {{ flex-direction: column; align-items: flex-start; }} .hero-meta {{ text-align: left; }}
-  main {{ padding: 18px 12px 40px; }} .slide {{ padding: 18px 14px; }} table.data {{ display: block; overflow-x: auto; white-space: nowrap; }} footer {{ padding: 0 16px 30px; }} }}
+@media (max-width: 900px) {{ .kpi-grid, .kpi-grid.k5 {{ grid-template-columns: repeat(2, 1fr); }} .charts {{ grid-template-columns: 1fr; }} }}
+@media (max-width: 720px) {{ main {{ padding: 18px 12px 20px; }} .card {{ padding: 18px 14px; }} table.data {{ display: block; overflow-x: auto; white-space: nowrap; }} }}
+@media print {{ .toolbar {{ display: none; }} .card {{ break-inside: avoid; }} }}
 </style></head>
 <body>
-<header class="hero"><div class="hero-inner">
- <div class="hero-title"><strong>{D["brand"]}</strong> &middot; Inventory Forecast &middot; Top 10 sellers</div>
- <div class="hero-meta"><div>Amazon US &middot; FBA</div><div>Run {run_lbl}</div></div>
-</div></header>
+{hero}
 <main>
- <div class="toolbar"><button class="btn" id="present">Present &#9654;</button>
-  <a class="btn ghost" id="csv" download="{D["client"]}-inventory-forecast-{D["inventory_snapshot"]}.csv">Download CSV</a>
-  <span class="sub">Present opens one slide per product (arrow keys to move, Esc to exit).</span></div>
+ <div class="toolbar"><a class="btn" id="csv" download="{D["client"]}-inventory-forecast-all-skus-{D["inventory_snapshot"]}.csv">Download CSV &middot; all {n_skus} SKUs</a>
+  <span class="sub">Every FBA SKU on the account, with the same columns as the table below.</span></div>
 
- <section class="slide on" id="s0" data-i="0">
-  <div class="slide-head"><div><div class="eyebrow">Summary &middot; next 90 days</div><h2>Which top sellers need stock, and when</h2></div></div>
+ <section class="card">
+  <div class="card-head"><div><div class="eyebrow">Summary &middot; next 90 days</div><h2>Which top sellers need stock, and when</h2></div></div>
   <div class="kpi-grid">
    <div class="kpi"><div class="kl">Critical or ship this month</div><div class="kv">{len(crit)}</div><div class="ks">run out within {LEAD+30} days</div></div>
    <div class="kpi"><div class="kl">Plan a shipment this month</div><div class="kv">{len(plan)}</div><div class="ks">{LEAD+30}&ndash;90 days of cover</div></div>
-   <div class="kpi"><div class="kl">Units to send (flagged ASINs)</div><div class="kv">{n(units_send)}</div><div class="ks">lead time + {TARGET} days, high case</div></div>
+   <div class="kpi"><div class="kl">Units to send</div><div class="kv">{n(units_send)}</div><div class="ks">across flagged ASINs</div></div>
    <div class="kpi"><div class="kl">Sales at risk, next 90 days</div><div class="kv">${n(risk_total)}</div><div class="ks">if nothing is sent</div></div>
   </div>
-  <div class="odr" style="margin-bottom:18px">
-   <div><h5>Observation</h5><p>{obs_text()}</p></div>
-   <div><h5>Diagnosis</h5><p>Demand on the top 10 is steady; the risk is supply. None of the flagged ASINs has a meaningful shipment open to FBA (under 60 units inbound each), so the clock is the {LEAD}-day trip to FBA, not the forecast. Stock held in AWD or the client's warehouse is not visible here and shortens that clock if it exists.</p></div>
-   <div><h5>Recommendation</h5><p>Send the flagged shipments this week, in the order below. Hold ad budgets flat on any ASIN under {LEAD} days of cover until its shipment checks in.</p></div>
-  </div>
-  <table class="data sum"><thead><tr><th>Product</th><th>Status</th><th class="num">Units / 30 days</th><th class="num">Avail + inbound</th><th class="num">Amazon min</th>
-   <th class="num">Days of cover<br>expected / high</th><th>Runs out</th><th>Ship by</th><th class="num">Units to send</th><th class="num">Amazon rec qty</th></tr></thead>
+  <table class="data"><thead><tr><th>Product</th><th>Status</th><th class="num">Expected units<br>next 30 days</th><th class="num">Available</th><th class="num">Inbound</th><th class="num">Amazon min</th>
+   <th class="num">Days of<br>cover</th><th>Runs out</th><th>Ship by</th><th class="num">Units to send</th><th class="num">Amazon rec qty</th></tr></thead>
    <tbody>{summary_rows}</tbody></table>
-  <p class="sub" style="margin-top:8px">Ordered by sales, last 90 days. Click a row to jump to its slide.</p>
+  <p class="sub" style="margin-top:8px">Top 10 by sales, last 90 days. Red: runs out within 30 days, or the ship-by date has passed.</p>
  </section>
- {slides}
- <section class="slide" id="s{len(rows)+1}" data-i="{len(rows)+1}">
-  <div class="slide-head"><div><div class="eyebrow">How this is built</div><h2>Method and sources</h2></div></div>
-  <ul class="method">
-   <li><b>Expected demand</b>: 60% last 4 weeks + 40% last 13 weeks of units ordered, leaving out weeks the ASIN had less stock on hand than it sold.</li>
-   <li><b>Seasonality</b>: last year's December, January and February against last year's September&ndash;November, half-weighted and capped at 0.85&ndash;1.20. Held at 1.00 for products without a clean year of history (launch, stockouts or lost buy box last year).</li>
-   <li><b>High case</b>: expected demand plus 1.28 standard deviations of the last 13 weekly totals, about a 90th-percentile week, held for the whole month. Used to size shipments, so they still cover a strong month.</li>
-   <li><b>Days of cover</b>: units available plus inbound at FBA, drawn down day by day. Reserved units (FC transfers, processing, open orders) and stock outside FBA (AWD, own warehouse) are not counted.</li>
-   <li><b>Ship by and units to send</b>: assumes {LEAD} days from the warehouse to FBA check-in, and sends enough for that trip plus {TARGET} days at the high case. Confirm the lead time with the client; change it and the dates move.</li>
-   <li><b>Amazon's own numbers</b> (minimum inventory level, recommended ship-in quantity and date) are shown next to ours for comparison.</li>
-   <li><b>Sources</b>: Seller Central Sales &amp; Traffic (units ordered by child ASIN) and the FBA Inventory Planning report, through Marketplace Ad Pros. No downloads needed; rerun monthly.</li>
-  </ul>
+
+ <section class="card">
+  <div class="card-head"><div><div class="eyebrow">Demand forecast</div><h2>Units needed each month</h2></div></div>
+  <table class="data"><thead><tr><th>Product</th>{"".join(f'<th class="num">{mlabel(m)}</th>' for m in fm)}<th class="num">3-month total</th></tr></thead><tbody>{month_rows}</tbody></table>
+  <p class="sub" style="margin-top:8px">Expected units, with the high case below each figure.</p>
  </section>
+
+ {details}
 </main>
-<div id="pnav"><button class="btn ghost" id="prev">&#9664; Prev</button><span id="pcount"></span><button class="btn ghost" id="next">Next &#9654;</button><button class="btn ghost" id="exit">Exit</button></div>
-<footer>Sales data through {dt.date.fromisoformat(D["sales_through"]).strftime("%b %-d, %Y")} (last 24 months) &middot; FBA inventory snapshot {run_lbl} &middot; Amazon US marketplace.</footer>
+{footer}
 <script>
 var CD = {chart_data};
 var CSV = {json.dumps(csv)};
@@ -368,17 +386,8 @@ function stock(box,d){{var W=560,H=220,L=44,B=26;var hist=d.inv_weeks,pr=d.proj,
   var hit=el('rect',{{x:X(i)-dx/2,y:10,width:dx,height:H-B-10,fill:'transparent'}});hit.addEventListener('mousemove',function(e){{show(tip,box,e,html+'<br>Amazon min '+fmt(d.min));}});hit.addEventListener('mouseleave',function(){{tip.style.display='none';}});svg.appendChild(hit);}});
  svg.appendChild(el('line',{{x1:L,x2:W,y1:H-B,y2:H-B,stroke:'#bbb','stroke-width':1}}));}}
 document.querySelectorAll('.chart').forEach(function(b){{var d=CD[+b.dataset.i];(b.dataset.kind=='demand'?demand:stock)(b,d);}});
-document.querySelectorAll('table.sum tbody tr').forEach(function(tr){{tr.addEventListener('click',function(){{var s=+tr.dataset.slide;
- if(document.body.classList.contains('present'))go(s);else document.getElementById('s'+s).scrollIntoView({{behavior:'smooth'}});}});}});
-var S=[].slice.call(document.querySelectorAll('.slide')),cur=0;
-function go(i){{cur=Math.max(0,Math.min(S.length-1,i));S.forEach(function(s,k){{s.classList.toggle('on',k==cur);}});document.getElementById('pcount').textContent=(cur+1)+' / '+S.length;}}
-document.getElementById('present').onclick=function(){{document.body.classList.add('present');go(0);if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){{}});}};
-function exit(){{document.body.classList.remove('present');S.forEach(function(s){{s.classList.add('on');}});if(document.fullscreenElement)document.exitFullscreen();}}
-document.getElementById('exit').onclick=exit;document.getElementById('prev').onclick=function(){{go(cur-1);}};document.getElementById('next').onclick=function(){{go(cur+1);}};
-document.addEventListener('keydown',function(e){{if(!document.body.classList.contains('present'))return;if(e.key=='ArrowRight'||e.key=='PageDown'||e.key==' ')go(cur+1);else if(e.key=='ArrowLeft'||e.key=='PageUp')go(cur-1);else if(e.key=='Escape')exit();}});
-document.addEventListener('fullscreenchange',function(){{if(!document.fullscreenElement&&document.body.classList.contains('present'))exit();}});
-S.forEach(function(s){{s.classList.add('on');}});
 </script>
 </body></html>'''
 open(OUT, "w", encoding="utf-8").write(page)
-print("wrote", OUT)
+open(CSV_OUT, "w", encoding="utf-8").write(csv) if CSV_OUT else None
+print("wrote", OUT, n_skus, "skus")
