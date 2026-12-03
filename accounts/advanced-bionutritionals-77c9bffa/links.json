@@ -3,8 +3,8 @@
   "client": "advanced-bionutritionals",
   "slug": "advanced-bionutritionals-77c9bffa",
   "marketplace": "US",
-  "updated": "2026-12-02T19:54:54+00:00",
-  "updated_date": "2026-12-02",
+  "updated": "2026-12-03T16:43:43+00:00",
+  "updated_date": "2026-12-03",
   "items": [
     {
       "key": "drive_folder",
@@ -73,12 +73,28 @@
       "section": "amc"
     },
     {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 3, 2026 \u00b7 Amino acid supplements: sales vs last year, category, peers and search page, buy box, pack sizes, FBA stock, listing summary",
+      "kind": "page",
+      "section": "category"
+    },
+    {
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
       "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 3, 2026 \u00b7 10 ASINs: content, retail readiness, search visibility, AI scorecard (text only, images not seen)",
+      "kind": "page",
+      "section": "category"
     }
   ],
   "names": {
@@ -131,12 +147,28 @@
       "section": "amc"
     },
     {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 3, 2026 \u00b7 Amino acid supplements: sales vs last year, category, peers and search page, buy box, pack sizes, FBA stock, listing summary",
+      "kind": "page",
+      "section": "category"
+    },
+    {
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
       "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 3, 2026 \u00b7 10 ASINs: content, retail readiness, search visibility, AI scorecard (text only, images not seen)",
+      "kind": "page",
+      "section": "category"
     }
   ]
 }
