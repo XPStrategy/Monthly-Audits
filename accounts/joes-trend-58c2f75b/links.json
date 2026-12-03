@@ -3,8 +3,8 @@
   "client": "joes-trend",
   "slug": "joes-trend-58c2f75b",
   "marketplace": "US",
-  "updated": "2026-10-29T12:26:53+00:00",
-  "updated_date": "2026-10-29",
+  "updated": "2026-12-03T16:47:41+00:00",
+  "updated_date": "2026-12-03",
   "items": [
     {
       "key": "drive_folder",
@@ -27,6 +27,13 @@
   ],
   "client_files": [],
   "pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "review"
+    },
     {
       "key": "2026-10",
       "file": "2026-10.html",
@@ -75,6 +82,13 @@
     "base": "Joe's Trends - Monthly Account Review"
   },
   "all_pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "review"
+    },
     {
       "key": "2026-10",
       "file": "2026-10.html",
