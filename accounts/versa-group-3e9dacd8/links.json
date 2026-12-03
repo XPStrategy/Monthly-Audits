@@ -3,8 +3,8 @@
   "client": "versa-group",
   "slug": "versa-group-3e9dacd8",
   "marketplace": "US",
-  "updated": "2026-12-02T19:55:19+00:00",
-  "updated_date": "2026-12-02",
+  "updated": "2026-12-03T16:45:14+00:00",
+  "updated_date": "2026-12-03",
   "items": [
     {
       "key": "drive_folder",
@@ -66,12 +66,28 @@
       "section": "amc"
     },
     {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 3, 2026 \u00b7 Men's Button-Down Shirts: sales vs last year, category, peers, buy box, pricing by brand, inventory",
+      "kind": "page",
+      "section": "category"
+    },
+    {
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
       "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 3, 2026 \u00b7 10 ASINs: content, retail readiness, search visibility, AI scorecard (images scored on 7)",
+      "kind": "page",
+      "section": "category"
     },
     {
       "key": "vc-new-to-brand",
@@ -149,12 +165,28 @@
       "section": "amc"
     },
     {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 3, 2026 \u00b7 Men's Button-Down Shirts: sales vs last year, category, peers, buy box, pricing by brand, inventory",
+      "kind": "page",
+      "section": "category"
+    },
+    {
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
       "note": "Run Dec 2, 2026 \u00b7 Top sellers \u00b7 what needs stock, why, and how much to send \u00b7 SKU CSV",
       "kind": "page",
       "section": "inventory"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 3, 2026 \u00b7 10 ASINs: content, retail readiness, search visibility, AI scorecard (images scored on 7)",
+      "kind": "page",
+      "section": "category"
     },
     {
       "key": "vc-new-to-brand",
