@@ -3,8 +3,8 @@
   "client": "displate",
   "slug": "displate-e6a7e140",
   "marketplace": "US",
-  "updated": "2026-12-03T16:43:41+00:00",
-  "updated_date": "2026-12-03",
+  "updated": "2026-12-04T09:50:39+00:00",
+  "updated_date": "2026-12-04",
   "items": [
     {
       "key": "drive_folder",
@@ -82,6 +82,22 @@
       "section": "category"
     },
     {
+      "key": "2026-12-fr",
+      "file": "2026-12-fr.html",
+      "label": "December 2026 \u00b7 France",
+      "note": "Partial review \u00b7 Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 no search-term data",
+      "kind": "page",
+      "section": "other"
+    },
+    {
+      "key": "2026-12-de",
+      "file": "2026-12-de.html",
+      "label": "December 2026 \u00b7 Germany",
+      "note": "Partial review \u00b7 Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 no search-term data",
+      "kind": "page",
+      "section": "other"
+    },
+    {
       "key": "inventory-forecast",
       "file": "inventory-forecast.html",
       "label": "Inventory Forecast",
@@ -155,6 +171,22 @@
       "note": "Dec 3, 2026 \u00b7 Picture hanging hardware: sales vs last year, category, peers and search page, buy box, pack sizes, FBA stock, listing summary",
       "kind": "page",
       "section": "category"
+    },
+    {
+      "key": "2026-12-fr",
+      "file": "2026-12-fr.html",
+      "label": "December 2026 \u00b7 France",
+      "note": "Partial review \u00b7 Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 no search-term data",
+      "kind": "page",
+      "section": "other"
+    },
+    {
+      "key": "2026-12-de",
+      "file": "2026-12-de.html",
+      "label": "December 2026 \u00b7 Germany",
+      "note": "Partial review \u00b7 Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 no search-term data",
+      "kind": "page",
+      "section": "other"
     },
     {
       "key": "inventory-forecast",

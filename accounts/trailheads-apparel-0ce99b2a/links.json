@@ -3,7 +3,7 @@
   "client": "trailheads-apparel",
   "slug": "trailheads-apparel-0ce99b2a",
   "marketplace": "US",
-  "updated": "2026-12-04T09:20:39+00:00",
+  "updated": "2026-12-04T09:50:41+00:00",
   "updated_date": "2026-12-04",
   "items": [
     {
@@ -94,6 +94,14 @@
       "file": "2026-12-ca.html",
       "label": "December 2026 \u00b7 Canada",
       "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 (ad data to Nov 18)",
+      "kind": "page",
+      "section": "other"
+    },
+    {
+      "key": "2026-12-de",
+      "file": "2026-12-de.html",
+      "label": "December 2026 \u00b7 Germany",
+      "note": "Partial review \u00b7 Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 no search-term data",
       "kind": "page",
       "section": "other"
     },
@@ -193,6 +201,14 @@
       "file": "2026-12-ca.html",
       "label": "December 2026 \u00b7 Canada",
       "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 (ad data to Nov 18)",
+      "kind": "page",
+      "section": "other"
+    },
+    {
+      "key": "2026-12-de",
+      "file": "2026-12-de.html",
+      "label": "December 2026 \u00b7 Germany",
+      "note": "Partial review \u00b7 Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 no search-term data",
       "kind": "page",
       "section": "other"
     },
