@@ -230,7 +230,7 @@ tr.sec td {{ background: #f4f5f7; font-weight: 700; font-size: 12.5px; letter-sp
 </div>
 <div class="wrap"><table><thead><tr><th>Account</th><th>Market</th><th>AM</th><th>PPC</th><th>Performance</th><th>Goal</th><th>Reports</th><th>Drive</th></tr></thead>
 <tbody>{''.join(trs)}</tbody></table></div>
-<p class="source" style="font-size:12px;color:{B.MUTED};margin-top:8px">One row per account and marketplace; an account managed in several markets appears in each section. Performance: {esc(mlab)} from the Performance Overview page (MerchantSpring, Badass Moto from MAP) for each account's main market; other markets show Amazon Ads spend and ACoS for the last 30 days ({esc(l30win)}) from Marketplace Ad Pros. Goals per market live in tools/markets.json (not set = no target agreed yet). Reports: latest monthly review, AMC, Category, Listing and Inventory pages; a dashed red pill means not published. AM and PPC from tools/account_team.json.</p>
+<p class="source" style="font-size:12px;color:{B.MUTED};margin-top:8px">One row per account and marketplace; an account managed in several markets appears in each section. Performance: {esc(mlab)} from the Performance Overview page (one row per account and marketplace, local currency; MerchantSpring, Badass Moto from MAP); markets not on that page show Amazon Ads spend and ACoS for the last 30 days ({esc(l30win)}) from Marketplace Ad Pros. Goals per market live in tools/markets.json (not set = no target agreed yet). Reports: latest monthly review, AMC, Category, Listing and Inventory pages; a dashed red pill means not published. AM and PPC from tools/account_team.json.</p>
 </main>
 {H.footer_html(B.DISCLAIMER, 'all account hubs', 'Account Hubs', today)}
 <script>

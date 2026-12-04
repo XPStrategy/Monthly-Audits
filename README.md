@@ -55,6 +55,17 @@ for the remaining hub accounts and for prior-year ad spend. The narrative bullet
 
 ## Performance Overview (hub/performance.html)
 
+**By marketplace (from Dec 4, 2026).** One row per account and marketplace (US, CA, UK, DE, FR, AU), grouped by
+marketplace like the Account Hubs page, each in local currency (no conversion). Non-US rows are listed in
+`tools/performance_markets.json` (row id `client|MKT`, MerchantSpring stores or a MAP brand + currency); US rows keep
+their ids. A new marketplace: add it there, pull its history (getSalesByPeriod per store: 25 weeks `_W`, 12 months
+`_M`, and `_MTD`) and run `tools/build_performance_markets.py`; the weekly refresh then keeps it current. Each week,
+non-US rows take local-currency sales (and ads, unless the PC pull covers the market) from the 3 per-store calls listed
+in `--plan`; the PC Ads API pull finds the non-US ads profiles by seller id (`market_profiles` in `config_ads.json`).
+MerchantSpring ad history for most non-US stores starts in late 2025; earlier periods show ads as &ndash;.
+`refresh_performance.py` also corrects a MerchantSpring quirk: getSalesByPeriod interval M returns the whole prior
+month's sales as the month-to-date prior, so those are scaled by the store's own ch_mtd / ch_month split.
+
 Opens on **Month to date** (1st of the month through yesterday vs the same days of the month before); a toggle switches the
 table to the last full month vs the month before. Columns: Total Sales, Ad Spend, Ad Sales, ACoS, TACoS.
 The Monthly view of each account also shows the month-to-date row on top.

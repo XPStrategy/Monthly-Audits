@@ -1,14 +1,57 @@
 {
-  "_note": "Optional. Credentials and the 23 US accounts come from C:\\XP\\xp_budget_bot\\config.json automatically. Copy to config_ads.json only to change settings or add accounts the budget bot does not have (fill profile_id from `run_ads.ps1 -Profiles`; rows with an empty profile_id are ignored). client = hub client key (MS_CHANNELS in tools/build_performance.py).",
+  "_note": "Optional. Credentials and the 23 US accounts come from C:\\XP\\xp_budget_bot\\config.json automatically. Copy to config_ads.json only to change settings or add accounts the budget bot does not have (fill profile_id from `run_ads.ps1 -Profiles`; rows with an empty profile_id are ignored). client = hub client key (MS_CHANNELS in tools/build_performance.py). market_profiles: non-US Performance Overview rows (client = row id from tools/performance_markets.json), found by seller id + country in every region on each run; output/<run date>/profiles.tsv lists what the credentials can see.",
   "budget_bot_config": "C:\\XP\\xp_budget_bot\\config.json",
   "timezone": "America/Los_Angeles",
   "attribution": "14d",
-  "lookback_days": 60,
-  "skip_clients": [],
+  "lookback_days": 14,
+  "skip_clients": [
+    "md-buildingproducts"
+  ],
   "accounts": [
-    {"name": "Bingo", "client": "bingo1525", "profile_id": "", "region": "NA", "currency": "USD"},
-    {"name": "Altun", "client": "altun", "profile_id": "", "region": "NA", "currency": "USD"},
-    {"name": "Sidekick", "client": "sidekick", "profile_id": "", "region": "NA", "currency": "USD"},
-    {"name": "Nature Blends UK", "client": "nature-blends", "profile_id": "", "region": "EU", "currency": "GBP"}
+    {
+      "name": "Bingo",
+      "client": "bingo1525",
+      "profile_id": "",
+      "region": "NA",
+      "currency": "USD"
+    },
+    {
+      "name": "Altun",
+      "client": "altun",
+      "profile_id": "",
+      "region": "NA",
+      "currency": "USD"
+    },
+    {
+      "name": "Sidekick",
+      "client": "sidekick",
+      "profile_id": "",
+      "region": "NA",
+      "currency": "USD"
+    },
+    {
+      "name": "Nature Blends UK",
+      "client": "nature-blends",
+      "profile_id": "",
+      "region": "EU",
+      "currency": "GBP"
+    }
+  ],
+  "market_profiles": [
+    {
+      "client": "trailheads-apparel|UK",
+      "seller_id": "A25AKRWN94RBUH",
+      "country": "UK"
+    },
+    {
+      "client": "displate|DE",
+      "seller_id": "A2G6BDDJCYWRM3",
+      "country": "DE"
+    },
+    {
+      "client": "smart-cookie|CA",
+      "seller_id": "A2CDQHKWKCD9Z",
+      "country": "CA"
+    }
   ]
 }

@@ -1,5 +1,5 @@
 {
- "_note": "Marketplaces per hub account, used by tools/build_master.py to group the Account Hubs page by market. One entry per account x market x channel. perf = row id on hub/performance.html (Nov figures come from there); map_profile = Amazon Ads profile id in Marketplace Ad Pros for markets that are not a Performance Overview row (L30 ad spend / ACoS); none of the two = market is managed but not connected in MAP or MerchantSpring. goal: per market targets, fraction (0.30 = 30%), null = not set. Edit goals here; the hub rebuilds on the next publish or with tools/build_master.py.",
+ "_note": "Marketplaces per hub account, used by tools/build_master.py to group the Account Hubs page by market. One entry per account x market x channel. perf = row id on hub/performance.html (latest full month comes from there; non-US rows are listed in tools/performance_markets.json); map_profile = Amazon Ads profile id in Marketplace Ad Pros for markets that are not a Performance Overview row (L30 ad spend / ACoS); none of the two = market is managed but not connected in MAP or MerchantSpring. goal: per market targets, fraction (0.30 = 30%), null = not set. Edit goals here; the hub rebuilds on the next publish or with tools/build_master.py.",
  "_ads_window": "2026-11-03 to 2026-12-02",
  "_ads_l30": {
   "3669640256423889": {
@@ -74,7 +74,8 @@
     "goal": {
      "acos": null,
      "tacos": null
-    }
+    },
+    "perf": "badass-moto|CA"
    },
    {
     "mkt": "UK",
@@ -149,7 +150,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Ads + sales in MerchantSpring; search terms error there; not in MAP or Amazon Ads MCP"
+    "note": "Ads + sales in MerchantSpring; search terms error there; not in MAP or Amazon Ads MCP",
+    "perf": "displate|DE"
    },
    {
     "mkt": "FR",
@@ -158,7 +160,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Ads + sales in MerchantSpring; search terms error there; not in MAP or Amazon Ads MCP"
+    "note": "Ads + sales in MerchantSpring; search terms error there; not in MAP or Amazon Ads MCP",
+    "perf": "displate|FR"
    }
   ],
   "dzg-products": [
@@ -289,7 +292,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "No ad data in MAP (TrainedTo brand off) or MerchantSpring"
+    "note": "No ad data in MAP (TrainedTo brand off) or MerchantSpring",
+    "perf": "sidekick|CA"
    }
   ],
   "skysailconsumer": [
@@ -321,7 +325,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Ads in MAP; sales in MerchantSpring"
+    "note": "Ads in MAP; sales in MerchantSpring",
+    "perf": "smart-cookie|CA"
    },
    {
     "mkt": "UK",
@@ -330,7 +335,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Sales, ads and search terms in MerchantSpring only"
+    "note": "Sales, ads and search terms in MerchantSpring only",
+    "perf": "smart-cookie|UK"
    }
   ],
   "southerndental": [
@@ -384,7 +390,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "MAP ad data ends Nov 18, 2026"
+    "note": "MAP ad data ends Nov 18, 2026",
+    "perf": "trailheads-apparel|CA"
    },
    {
     "mkt": "UK",
@@ -393,7 +400,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Sales in MAP; ads + search terms in MerchantSpring only"
+    "note": "Sales in MAP; ads + search terms in MerchantSpring only",
+    "perf": "trailheads-apparel|UK"
    },
    {
     "mkt": "DE",
@@ -402,7 +410,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Sales in MAP; ads in MerchantSpring (search terms error)"
+    "note": "Sales in MAP; ads in MerchantSpring (search terms error)",
+    "perf": "trailheads-apparel|DE"
    },
    {
     "mkt": "AU",
@@ -411,7 +420,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Sales in MAP; ads + search terms in MerchantSpring only"
+    "note": "Sales in MAP; ads + search terms in MerchantSpring only",
+    "perf": "trailheads-apparel|AU"
    }
   ],
   "turmskin": [
@@ -464,7 +474,8 @@
      "acos": null,
      "tacos": null
     },
-    "note": "Ads in MAP; sales in MerchantSpring"
+    "note": "Ads in MAP; sales in MerchantSpring",
+    "perf": "ultimate-washer|CA"
    }
   ],
   "versa-group": [

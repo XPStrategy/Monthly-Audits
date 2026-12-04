@@ -19,6 +19,13 @@ Output (output/<run date>/ads_daily.json and history/ads_daily.json):
         "days": {"2026-11-23": {"sp": 224.41, "asl": 1505.0, "SP": [cost, sales], "SB": [...], "SD": [...]}}}}}
 Accounts that share a hub client (e.g. Ultimate Footwear US + vendor profile) are added together.
 
+Marketplaces outside the US: the client key is the Performance Overview row id, "<hub client>|<market>" (e.g.
+"trailheads-apparel|UK", see tools/performance_markets.json in the repo). config_ads.json "market_profiles" lists them
+by seller id (the MerchantSpring merchant id before " @ ") and country; every run looks the profiles up in all three
+regions (NA, EU, FE) and pulls the ones it finds, in their own currency. A profile listed this way is taken out of a
+US client even if the budget bot lists it. Every run also writes output/<run date>/profiles.tsv (all profiles the
+credentials can see) so a market that is not found can be checked.
+
 Config: credentials and US accounts are read from the budget bot (C:\XP\xp_budget_bot\config.json: "amazon" block and
 "accounts" name -> profile ids). Optional config_ads.json for settings, extra accounts (UK, accounts not in the bot) and
 "skip_clients". Env vars ADS_CLIENT_ID / ADS_CLIENT_SECRET / ADS_REFRESH_TOKEN override. Never commit the output.
@@ -73,8 +80,8 @@ def load_config():
             for pid in (ids if isinstance(ids, list) else [ids]):
                 accts.append({"name": name, "client": client, "profile_id": str(pid),
                               "region": am.get("region", "NA"), "currency": "USD"})
-        have = {a["profile_id"] for a in accts}
-        cfg["accounts"] = accts + [a for a in extra if str(a.get("profile_id")) not in have]
+        mine = {str(a.get("profile_id")) for a in extra if a.get("profile_id")}
+        cfg["accounts"] = [a for a in accts if a["profile_id"] not in mine] + extra    # config_ads.json wins over the bot
     elif not extra:
         sys.exit(f"No budget bot config at {bot_path} and no accounts in config_ads.json")
     skip = set(cfg.get("skip_clients", []))
@@ -185,14 +192,50 @@ def wait_report(api, acct, rid, deadline, poll, verbose=False):
 
 
 # ---------- main ----------
-def list_profiles(api):
+def all_profiles(api):
+    """Every profile the credentials can see, in all regions -> [(region, profile dict)], plus per-region errors."""
+    out, errs = [], {}
     for region, host in HOSTS.items():
         code, r = api.req("GET", host + "/v2/profiles")
         if code != 200 or not isinstance(r, list):
-            print(f"{region}: HTTP {code}"); continue
-        for p in r:
+            errs[region] = f"HTTP {code}"; continue
+        out += [(region, p) for p in r]
+    return out, errs
+
+
+def list_profiles(api):
+    ps, errs = all_profiles(api)
+    for region, e in errs.items():
+        print(f"{region}: {e}")
+    for region, p in ps:
+        ai = p.get("accountInfo", {})
+        print(f"{region}\t{p.get('profileId')}\t{p.get('countryCode')}\t{p.get('currencyCode')}\t{ai.get('type')}\t{ai.get('id')}\t{ai.get('name')}")
+
+
+def add_market_profiles(api, cfg, out, log):
+    """config_ads.json "market_profiles": [{"client": "trailheads-apparel|UK", "seller_id": "A25AKRWN94RBUH", "country": "UK"}]
+    -> accounts found by seller id + country in any region. Writes profiles.tsv. Returns the clients not found."""
+    want = cfg.get("market_profiles") or []
+    ps, errs = all_profiles(api)
+    with open(os.path.join(out, "profiles.tsv"), "w", encoding="utf-8") as f:
+        f.write("region\tprofile_id\tcountry\tcurrency\ttype\tseller_or_entity_id\tname\n")
+        for region, p in ps:
             ai = p.get("accountInfo", {})
-            print(f"{region}\t{p.get('profileId')}\t{p.get('countryCode')}\t{p.get('currencyCode')}\t{ai.get('type')}\t{ai.get('name')}")
+            f.write(f"{region}\t{p.get('profileId')}\t{p.get('countryCode')}\t{p.get('currencyCode')}\t{ai.get('type')}\t{ai.get('id')}\t{ai.get('name')}\n")
+    for region, e in errs.items():
+        log(f"profiles {region}: {e}")
+    cc = lambda c: {"GB": "UK"}.get(str(c).upper(), str(c).upper())
+    missing = []
+    for w in want:
+        hit = [(region, p) for region, p in ps if str(p.get("accountInfo", {}).get("id")) == w["seller_id"] and cc(p.get("countryCode")) == cc(w["country"])]
+        if not hit:
+            missing.append(w["client"]); log(f"  market profile not found: {w['client']} (seller {w['seller_id']}, {w['country']})"); continue
+        region, p = hit[0]; pid = str(p.get("profileId"))
+        cfg["accounts"] = [a for a in cfg["accounts"] if str(a.get("profile_id")) != pid]   # never also counted in a US client
+        cfg["accounts"].append({"name": w["client"], "client": w["client"], "profile_id": pid, "region": region,
+                                "currency": p.get("currencyCode") or "USD"})
+        log(f"  market profile {w['client']}: {region} {pid} {p.get('currencyCode')}")
+    return missing
 
 
 def main():
@@ -211,7 +254,20 @@ def main():
 
     today = date.fromisoformat(a.today) if a.today else datetime.now(ZoneInfo(cfg["timezone"])).date()
     end = today - timedelta(days=1)
-    accts = [x for x in cfg["accounts"] if x.get("profile_id") and not x.get("skip")]
+    out = os.path.join(HERE, "output", today.isoformat())
+    os.makedirs(out, exist_ok=True)
+    logf = open(os.path.join(out, "ads_pull.log"), "a", encoding="utf-8")
+    def log(m):
+        line = f"{datetime.now():%H:%M:%S} {m}"; print(line); logf.write(line + "\n"); logf.flush()
+
+    not_found = []
+    if cfg.get("market_profiles") and not a.status:
+        try:
+            not_found = add_market_profiles(api, cfg, out, log)
+        except Exception as e:                                  # never let the lookup stop the US pull
+            log(f"market profile lookup failed: {e}")
+    skip = set(cfg.get("skip_clients", []))
+    accts = [x for x in cfg["accounts"] if x.get("profile_id") and not x.get("skip") and x["client"] not in skip]
     if a.status:
         acct = accts[0]
         code, r = api.req("GET", HOSTS[acct.get("region", "NA")] + f"/reporting/reports/{a.status}", acct["profile_id"])
@@ -240,12 +296,6 @@ def main():
         print(f"{acct['name']} SP {end - timedelta(days=2)}..{end}: {len(rows)} campaign-days, "
               f"cost {sum(r.get('cost') or 0 for r in rows):,.2f}, sales {sum(r.get(sc) or 0 for r in rows):,.2f}")
         return
-
-    out = os.path.join(HERE, "output", today.isoformat())
-    os.makedirs(out, exist_ok=True)
-    logf = open(os.path.join(out, "ads_pull.log"), "a", encoding="utf-8")
-    def log(m):
-        line = f"{datetime.now():%H:%M:%S} {m}"; print(line); logf.write(line + "\n"); logf.flush()
 
     lookback = a.days or cfg["lookback_days"]
     log(f"Ads pull {today}: {len(accts)} accounts, {lookback} days through {end}, SP attribution {cfg['attribution']}")
@@ -277,13 +327,21 @@ def main():
             d["sp"] += r.get("cost") or 0; d["asl"] += r.get(sc) or 0
             pr = d.setdefault(prod, [0.0, 0.0]); pr[0] += r.get("cost") or 0; pr[1] += r.get(sc) or 0
         log(f"  {acct['name']} {prod} {s}..{e}: done")
+    # a report that came back has every day of its range: days without campaign rows had no spend -> 0
+    for acct, prod, s, e, rid in jobs:
+        if acct["client"] in errors:
+            continue
+        c = res.setdefault(acct["client"], {"currency": acct.get("currency", "USD"), "days": {}})
+        dd = s
+        while dd <= e:
+            c["days"].setdefault(dd.isoformat(), {"sp": 0.0, "asl": 0.0}); dd += timedelta(days=1)
     for c in res.values():                                  # round once at the end
         for d in c["days"].values():
             for k, v in list(d.items()):
                 d[k] = round(v, 2) if isinstance(v, float) else [round(x, 2) for x in v]
 
     meta = {"run_date": today.isoformat(), "end": end.isoformat(), "lookback_days": lookback,
-            "attribution": cfg["attribution"], "errors": errors}
+            "attribution": cfg["attribution"], "errors": errors, "market_profiles_not_found": not_found}
     json.dump(dict(meta, accounts=res), open(os.path.join(out, "ads_daily.json"), "w", encoding="utf-8"))
     # merge into the local history (newer pull wins for the days it covers)
     hp = os.path.join(HERE, "history", "ads_daily.json")

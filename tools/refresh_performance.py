@@ -60,7 +60,21 @@ def page_data(repo):
 
 def stores():
     d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "performance_stores.json")))
-    return {s["channelId"]: s for s in d["stores"]}
+    out = {s["channelId"]: s for s in d["stores"]}
+    for m in BP.markets()["rows"]:
+        for s in m.get("ms", []):
+            out.setdefault(s["channelId"], s)
+    return out
+
+
+def row_stores():
+    """MerchantSpring channelId -> page row id. US rows: id = hub client (MS_CHANNELS); other markets:
+    tools/performance_markets.json (id = client|MKT)."""
+    out = dict(BP.MS_CHANNELS)
+    for m in BP.markets()["rows"]:
+        for s in m.get("ms", []):
+            out[s["channelId"]] = m["id"]
+    return out
 
 
 def pc_days(path):
@@ -81,18 +95,16 @@ def pc_sum(days, a, b):
     return round(sum(days[k][0] for k in ks), 2), round(sum(days[k][1] for k in ks), 2)
 
 
-def ms_clients(rows):
-    return {r["client"] for r in rows if r.get("src") == "MerchantSpring"}
-
-
 def period_clients(rows, pc):
-    """MerchantSpring accounts whose ads cannot come from the PC: no PC data, partial coverage, or not USD."""
+    """MerchantSpring rows (by row id) that need getSalesByPeriod calls: no PC ads, partial PC coverage, or not USD
+    (getSalesByChannels is in USD, so non-US rows take their local-currency sales from the period calls; their ads
+    still come from the PC when its pull covers that market, see main)."""
     out = set()
     for r in rows:
         if r.get("src") != "MerchantSpring":
             continue
-        if r["client"] not in pc or r["client"] in PARTIAL_PC or r["cur"] != "$":
-            out.add(r["client"])
+        if r["id"] not in pc or r["client"] in PARTIAL_PC or r["cur"] != "$":
+            out.add(r["id"])
     return out
 
 
@@ -151,6 +163,26 @@ def load_period(msdir, ch):
     return out
 
 
+def mtd_prior_fix(ch_id, ts, d, ch, W, notes, name):
+    """getSalesByPeriod interval M returns the WHOLE prior month's sales as priorSales even with a custom prior window
+    (ad spend and ad sales are windowed correctly). When the month-to-date prior sales equal that full month, scale them
+    by MerchantSpring's own USD split of the same store: ch_mtd prior (same days) / ch_month (whole month).
+    The ratio is currency-free, so it works for non-US stores too."""
+    ps, pe = W["mtd"]["prior"]
+    if pe.day == calendar.monthrange(pe.year, pe.month)[1]:
+        return ts                                             # prior window is the whole month: nothing to fix
+    mon = ps.strftime("%Y-%m"); full = ((d.get("M") or {}).get(mon) or {}).get("ts")
+    if not ts or not full or abs(ts / full - 1) > 0.001:
+        return ts                                             # already windowed (or no month file): leave it
+    lm = W["month"]["cur"][0].strftime("%Y-%m")
+    m_ = (ch.get("month") or {}).get(ch_id); p_ = (ch.get("mtd") or {}).get(ch_id)
+    usd_full = (m_[0] if mon == lm else m_[1]) if m_ else None
+    if not p_ or not usd_full:
+        notes.append(f"{name}: month-to-date prior sales are the whole of {mon} (no ch_*.json to correct them)")
+        return ts
+    return round(ts * p_[1] / usd_full, 2)
+
+
 def cell(k, ts, sp, asl):
     ts = round(ts, 2) if ts else None
     return {"k": k, "ts": ts, "sp": sp, "asl": asl,
@@ -182,14 +214,16 @@ def main():
         sys.exit("--data-end must be a Saturday")
     W = windows(data_end, mtd_end)
     P = page_data(a.repo)
-    rows = P["rows"]
+    rows = BP.tag_markets(P["rows"])
     pc = pc_days(a.ads)
     per = period_clients(rows, pc)
     S = stores()
 
     if a.plan:
         iso = lambda p: {k: [x.isoformat() for x in v] for k, v in p.items()}
-        need = [dict(S[ch], client=cl) for ch, cl in BP.MS_CHANNELS.items() if cl in per and ch in S]
+        RS = row_stores(); mk = {r["id"]: (r.get("mkt") or "US", r["cur"]) for r in rows}
+        need = [dict(S[ch], client=rid.split("|")[0], row=rid, market=mk.get(rid, ("US", "$"))[0])
+                for ch, rid in RS.items() if rid in per and ch in S]
         cover = {c: (min(d), max(d), len(d)) for c, d in pc.items() if d}
         print(json.dumps({"windows": {k: iso(v) for k, v in W.items()}, "period_stores": need,
                           "pc_clients": sorted(pc), "pc_coverage": cover}, indent=1, default=str))
@@ -197,9 +231,9 @@ def main():
 
     ch = load_channels(a.ms) if a.ms else {}
     fails, notes, changes = [], [], []
-    by_client_stores = defaultdict(list)
-    for c_, cl in BP.MS_CHANNELS.items():
-        by_client_stores[cl].append(c_)
+    by_row_stores = defaultdict(list)
+    for c_, rid in row_stores().items():
+        by_row_stores[rid].append(c_)
 
     # Badass Moto / other MAP rows
     acc, meta = BP.load(a.raw) if a.raw and os.path.isdir(a.raw) else ({}, {})
@@ -214,7 +248,8 @@ def main():
         if not s:
             continue
         s.setdefault("MTD", {})
-        client, src = r["client"], r.get("src")
+        client, src, rid = r["client"], r.get("src"), r["id"]
+        name = r["brand"] + ("" if (r.get("mkt") or "US") == "US" else " " + r["mkt"])
         old = {("W", x["k"]): x for x in s["W"]}
         old.update({("M", x["k"]): x for x in s["M"]})
         old.update({("MTD", k): v for k, v in (s.get("MTD") or {}).items() if v})
@@ -237,50 +272,61 @@ def main():
                     sp, asl = round(c["sp"], 2), round(c["asl"], 2)
                 else:
                     sp, asl = (prev or {}).get("sp"), (prev or {}).get("asl")
-            elif client in per:
+            elif rid in per:
                 agg = defaultdict(float); got = False
-                for c_ in by_client_stores[client]:
+                for c_ in by_row_stores[rid]:
                     if not os.path.exists(os.path.join(a.ms or "", f"{c_}_{'MTD' if g == 'MTD' else g}.json")):
                         continue
                     d = load_period(a.ms, c_)
                     v = (d.get("MTD") or {}).get(key) if g == "MTD" else (d.get(g) or {}).get(key)
                     if v:
                         got = True
+                        v = dict(v)
+                        if g == "MTD" and key == "prior":
+                            v["ts"] = mtd_prior_fix(c_, v["ts"], d, ch, W, notes, name)
                         for k, x in v.items():
                             agg[k] += x
                 if not got:
                     if g == "W" and key == wk:
-                        fails.append(f"{r['brand']}: no MerchantSpring period file for week {wk}")
+                        fails.append(f"{name}: no MerchantSpring period file for week {wk}")
                     continue
                 ts, sp, asl = agg["ts"], round(agg["sp"], 2), round(agg["asl"], 2)
+                if rid in pc and client not in PARTIAL_PC:        # non-US row whose ads the PC pulls: ads from the PC
+                    pcv = pc_sum(pc.get(rid), a_, b_)
+                    if pcv:
+                        if sp and abs(pcv[0] - sp) / sp > 0.02:
+                            notes.append(f"{name} {k_out}: PC ad spend {pcv[0]:,.2f} vs MerchantSpring {sp:,.2f} ({(pcv[0] - sp) / sp:+.1%})")
+                        sp, asl = pcv
+                if (prev or {}).get("sp") is None and not sp and not asl:
+                    sp = asl = None                                # no ad data for this row yet: keep showing -
             else:
                 cs = ch.get(win)
                 if cs is None:
                     fails.append(f"ch_{win}.json missing")
                     continue
-                vals = [cs[c_] for c_ in by_client_stores[client] if c_ in cs]
+                vals = [cs[c_] for c_ in by_row_stores[rid] if c_ in cs]
                 if not vals:
                     if g == "W" and key == wk:
-                        fails.append(f"{r['brand']}: no store in ch_{win}.json")
+                        fails.append(f"{name}: no store in ch_{win}.json")
                     continue
                 ts = sum(v[0] if side == "cur" else v[1] for v in vals)
-                pcv = pc_sum(pc.get(client), a_, b_)
+                pcv = pc_sum(pc.get(rid), a_, b_)
                 if pcv:
                     sp, asl = pcv
                     if prev and prev.get("sp"):
                         dif = (sp - prev["sp"]) / prev["sp"]
                         if abs(dif) > 0.02:
-                            notes.append(f"{r['brand']} {k_out}: PC ad spend {sp:,.2f} vs page {prev['sp']:,.2f} ({dif:+.1%})")
+                            notes.append(f"{name} {k_out}: PC ad spend {sp:,.2f} vs page {prev['sp']:,.2f} ({dif:+.1%})")
                 else:
                     sp, asl = (prev or {}).get("sp"), (prev or {}).get("asl")
                     if prev is None or prev.get("sp") is None:
-                        notes.append(f"{r['brand']} {k_out}: PC ads do not cover {a_}..{b_}; ad columns left empty")
+                        notes.append(f"{name} {k_out}: PC ads do not cover {a_}..{b_}; ad columns left empty")
             new = cell(k_out, ts, sp, asl)
             if g == "MTD":
                 s["MTD"][key] = new
             else:
                 upsert(s[g], new)
-            changes.append((r["brand"], k_out))
+            changes.append((rid, k_out))
         s["W"], s["M"] = s["W"][-25:], s["M"][-25:]
         s["Y"] = BP.annual(s["M"])
         if not s["MTD"]:
@@ -298,24 +344,29 @@ def main():
     for r in rows:
         if not r.get("s") or r.get("src") not in ("MerchantSpring", "Marketplace Ad Pros"):
             continue
-        s = r["s"]
-        if not s["W"] or s["W"][-1]["k"] != wk or s["W"][-1]["ts"] is None:
-            fails.append(f"{r['brand']}: latest week {s['W'][-1]['k'] if s['W'] else None} (expected {wk}) or no sales")
+        s = r["s"]; us = (r.get("mkt") or "US") == "US"
+        name = r["brand"] + ("" if us else " " + r["mkt"])
+        if not s["W"] or s["W"][-1]["k"] != wk:
+            fails.append(f"{name}: latest week {s['W'][-1]['k'] if s['W'] else None} (expected {wk})")
+        elif s["W"][-1]["ts"] is None:
+            (fails if us else notes).append(f"{name}: no sales in week {wk}")
         if r.get("src") == "MerchantSpring":
-            if not any(x["k"] == lm and x["ts"] is not None for x in s["M"]):
-                fails.append(f"{r['brand']}: no {lm} sales")
-            if not s.get("MTD") or s["MTD"].get("cur", {}).get("ts") is None:
-                fails.append(f"{r['brand']}: no month-to-date sales")
-            if r["client"] in pc and r["client"] not in per and s["W"] and s["W"][-1]["sp"] is None:
-                fails.append(f"{r['brand']}: no ad spend for week {wk} (PC file incomplete?)")
+            if not any(x["k"] == lm for x in s["M"]):
+                fails.append(f"{name}: no {lm} row")
+            elif not any(x["k"] == lm and x["ts"] is not None for x in s["M"]):
+                (fails if us else notes).append(f"{name}: no {lm} sales")
+            if not s.get("MTD") or "cur" not in s["MTD"]:
+                fails.append(f"{name}: no month to date")
+            if r["id"] in pc and r["id"] not in per and s["W"] and s["W"][-1]["sp"] is None:
+                fails.append(f"{name}: no ad spend for week {wk} (PC file incomplete?)")
 
     mtd = {"start": W["mtd"]["cur"][0].isoformat(), "end": mtd_end.isoformat(),
            "pstart": W["mtd"]["prior"][0].isoformat(), "pend": W["mtd"]["prior"][1].isoformat()}
     p = os.path.join(a.repo, "hub", "performance.html")
-    open(p, "w", encoding="utf-8").write(BP.page(rows, data_end, date.today().isoformat(), mtd))
+    open(p, "w", encoding="utf-8").write(BP.page(BP.tag_markets(rows), data_end, date.today().isoformat(), mtd))
     print(f"[done] {p}: weeks {wkp} and {wk}, months {pm} and {lm}, month to date {mtd['start']}..{mtd['end']}; "
-          f"{len({c[0] for c in changes})} accounts updated; ads from the PC for {len([c for c in pc if c not in per])} accounts, "
-          f"MerchantSpring period calls for {len(per)}")
+          f"{len({c[0] for c in changes})} rows updated (account x marketplace); PC ads for {len([r for r in rows if r['id'] in pc])} rows, "
+          f"MerchantSpring period calls for {len(per)} rows")
     for x in notes:
         print("NOTE:", x)
     if fails:

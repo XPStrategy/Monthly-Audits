@@ -21,7 +21,7 @@ Total Sales = Seller Central ordered product sales + Vendor Central ordered reve
 ACoS = Ad Spend / Ad Sales. TACoS = Ad Spend / Total Sales. % = change vs the period before (relative),
 the same way the tracker sheet shows it. Only complete weeks (Sun-Sat) and months are shown.
 """
-import argparse, calendar, glob, json, os, re, sys
+import argparse, calendar, glob, html, json, os, re, sys
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -61,21 +61,53 @@ BRANDS = {
     "Ultimate Washer®": ("ultimate-washer", None, "USD"),
     "VersaGroup": ("versa-group", None, "USD"),
 }
-SYM = {"USD": "$", "GBP": "£"}
+SYM = {"USD": "$", "GBP": "£", "CAD": "C$", "EUR": "€", "AUD": "A$", "MXN": "MX$"}
+MKT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "performance_markets.json")
+
+
+def markets():
+    """tools/performance_markets.json: market rows outside the US (id -> row config), market order and names."""
+    if not os.path.exists(MKT_FILE):
+        return {"order": ["US"], "names": {"US": "United States"}, "currency": {"US": "USD"}, "rows": []}
+    return json.load(open(MKT_FILE, encoding="utf-8"))
+
+
+def map_markets():
+    """(MAP brand, currency) -> (row id, hub client, currency) for market rows that come from Marketplace Ad Pros."""
+    return {tuple(r["map"]): (r["id"], r["client"], r["map"][1]) for r in markets()["rows"] if r.get("map")}
+
+
+def tag_markets(rows):
+    """Set mkt (US unless listed in performance_markets.json) on every row and sort by market, then account."""
+    cfg = markets(); by_id = {r["id"]: r for r in cfg["rows"]}; order = cfg["order"]
+    for r in rows:
+        m = by_id.get(r["id"])
+        r["mkt"] = m["mkt"] if m else r.get("mkt", "US")
+        if m:
+            r["cur"] = SYM.get(cfg["currency"][r["mkt"]], r.get("cur", "$"))
+            if m.get("note"):
+                r["mnote"] = m["note"]
+    rows.sort(key=lambda r: (order.index(r["mkt"]) if r["mkt"] in order else 99, r["brand"].lower()))
+    return rows
 
 
 def load(raw):
     """-> {row_key: {"W"|"M": {k: {ts, sp, asl, nd_ad, nd_ts, vc}}}}"""
     acc = defaultdict(lambda: {g: defaultdict(lambda: defaultdict(float)) for g in ("W", "M", "D")})
     meta = {}
+    MAPM = map_markets()
     for f in sorted(glob.glob(os.path.join(raw, "*.json"))):
         kind = os.path.basename(f).split("_")[0].split(".")[0]
         for r in json.load(open(f))["data"]:
-            m = BRANDS.get(r["b"])
-            if not m or r["c"] != m[2]:
-                continue
-            slug, label, cur = m
-            key = slug + ("|" + label if label else "")
+            mm = MAPM.get((r["b"], r["c"]))
+            if mm:
+                key, slug, cur = mm; label = None
+            else:
+                m = BRANDS.get(r["b"])
+                if not m or r["c"] != m[2]:
+                    continue
+                slug, label, cur = m
+                key = slug + ("|" + label if label else "")
             meta[key] = (slug, label, cur)
             cell = acc[key][r["g"]][r["k"]]
             if kind == "ads":
@@ -232,8 +264,9 @@ def annual(Mo):
             upto = ms[-1]["k"][5:]
             pm = [r for r in Mo if r["k"][:4] == str(int(y) - 1) and r["k"][5:] <= upto]
             if pm:
-                pts = sum(r["ts"] or 0 for r in pm); psp = sum(r["sp"] or 0 for r in pm) if sp is not None else None
-                pas = sum(r["asl"] or 0 for r in pm) if sp is not None else None
+                pad = sp is not None and any(r["sp"] is not None for r in pm)    # prior months with ad data
+                pts = sum(r["ts"] or 0 for r in pm); psp = sum(r["sp"] or 0 for r in pm) if pad else None
+                pas = sum(r["asl"] or 0 for r in pm) if pad else None
                 row["cmp"] = {"k": str(int(y) - 1), "ts": pts or None, "sp": psp, "asl": pas,
                               "acos": (psp / pas) if psp is not None and pas else None,
                               "tacos": (psp / pts) if psp is not None and pts else None}
@@ -299,7 +332,7 @@ def build_rows(repo, raw, data_end, msdir=None, mtd=None):
         if client not in seen:
             out.append({"id": client, "client": client, "slug": h["slug"], "brand": h["brand"], "cur": "$",
                         "am": h["am"], "ppc": h["ppc"], "status": h["status"], "note": h["note"], "s": None})
-    return sorted(out, key=lambda r: r["brand"].lower())
+    return tag_markets(out)
 
 
 CSS = """
@@ -346,6 +379,8 @@ tr.det > td { background: #fafaf7; padding: 14px 16px 18px; }
 .mini td, .mini th { padding: 7px 12px; font-size: 13px; }
 .mini td:first-child { font-weight: 600; }
 .mini tr.yr td { background: #f1f2f4; font-weight: 600; text-align:left; font-size: 12px; color: %(muted)s; }
+tr.sec td { background: #eef0f3; color: %(dark)s; font-weight: 700; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; text-align: left; padding: 8px 12px; }
+.mk { display:inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: %(dark)s; color: #fff; margin-right: 6px; vertical-align: 1px; }
 .flag { color: %(warn)s; font-weight: 600; margin-left: 2px; }
 .notes { font-size: 12px; color: %(muted)s; margin-top: 10px; line-height: 1.6; }
 @media (max-width: 720px) { th, td { padding: 7px 8px; font-size: 12.5px; } }
@@ -431,13 +466,13 @@ function csvAccount(a, g){
     out.push(row.concat([r.pa ? "yes" : "", r.pt ? "yes" : ""]));
   }
   var G = {W: "weekly", M: "monthly", Y: "annual"}[g];
-  save(a.brand.replace(/&#x27;|&amp;|[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") + "_performance_" + G + ".csv", out);
+  save(a.brand.replace(/&#x27;|&amp;|[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") + "_" + (a.mkt || "US") + "_performance_" + G + ".csv", out);
 }
 function csvSummary(){
   var curL = VIEW === "mtd" ? D.mtd.start + " to " + D.mtd.end : D.month, prevL = VIEW === "mtd" ? D.mtd.pstart + " to " + D.mtd.pend : D.prev;
-  var out = [["Account", "AM", "PPC", "Status", "Currency"].concat(HDR.map(function(h){ return h.indexOf("% chg") > 0 ? h + " vs " + prevL : h + " " + curL; }))];
+  var out = [["Account", "Market", "AM", "PPC", "Status", "Currency"].concat(HDR.map(function(h){ return h.indexOf("% chg") > 0 ? h + " vs " + prevL : h + " " + curL; }))];
   shown.forEach(function(a){
-    var row = [a.brand.replace(/&#x27;/g, "'").replace(/&amp;/g, "&"), a.am, a.ppc.join(", "), a.status, a.cur.trim()];
+    var row = [a.brand.replace(/&#x27;/g, "'").replace(/&amp;/g, "&"), a.mkt || "US", a.am, a.ppc.join(", "), a.status, a.cur.trim()];
     var cp = pick(a), cur = cp[0], prev = cp[1];
     MET.forEach(function(m){ row.push(cur ? num(cur[m[0]], m) : "", cur && prev ? pc(chg(cur[m[0]], prev[m[0]])) : ""); });
     out.push(row);
@@ -446,17 +481,19 @@ function csvSummary(){
 }
 var body = $("rows"), open = {}, shown = [];
 function render(){
-  var t = $("q").value.trim().toLowerCase(), am = $("am").value, ppc = $("ppc").value, st = $("st").value, n = 0, h = ""; shown = [];
+  var t = $("q").value.trim().toLowerCase(), am = $("am").value, ppc = $("ppc").value, st = $("st").value, mk = $("mk").value, n = 0, h = "", sec = null; shown = [];
   D.rows.forEach(function(a){
-    var s = a.status;
-    var ok = (!t || (a.brand + " " + a.note).toLowerCase().indexOf(t) >= 0) && (!am || a.am === am)
+    var s = a.status, M = a.mkt || "US";
+    var ok = (!t || (a.brand + " " + a.note).toLowerCase().indexOf(t) >= 0) && (!am || a.am === am) && (!mk || M === mk)
       && (!ppc || a.ppc.indexOf(ppc) >= 0) && (st === "" || (st === "current" ? s !== "inactive" : s === st));
     if (!ok) return; n++; shown.push(a);
-    var who = '<div class="who">' + [a.am, a.ppc.join(", ")].filter(Boolean).join(" · ") + '</div>';
+    if (M !== sec) { sec = M; h += '<tr class="sec"><td colspan="6">' + (D.mk[M] || M) + ' &middot; ' + (D.mc[M] || "") + '</td></tr>'; }
+    var who = '<div class="who">' + [a.am, a.ppc.join(", ")].filter(Boolean).join(" · ") + (a.mnote ? ' &middot; ' + a.mnote : '') + '</div>';
     var tag = s !== "active" ? '<span class="pill">' + s.charAt(0).toUpperCase() + s.slice(1) + '</span>' : "";
-    if (!a.s) { h += '<tr><td><span class="car"></span><b>' + a.brand + '</b>' + tag + who + '</td><td colspan="5" style="text-align:left" class="na">Not connected in MerchantSpring</td></tr>'; return; }
+    var mkb = '<span class="mk">' + M + '</span>';
+    if (!a.s) { h += '<tr><td><span class="car"></span>' + mkb + '<b>' + a.brand + '</b>' + tag + who + '</td><td colspan="5" style="text-align:left" class="na">Not connected in MerchantSpring</td></tr>'; return; }
     var cp = pick(a), cur = cp[0], prev = cp[1];
-    h += '<tr class="acc' + (open[a.id] ? " open" : "") + '" data-id="' + a.id + '"><td><span class="car">&#9656;</span><b>' + a.brand + '</b>' + tag + who + '</td>'
+    h += '<tr class="acc' + (open[a.id] ? " open" : "") + '" data-id="' + a.id + '"><td><span class="car">&#9656;</span>' + mkb + '<b>' + a.brand + '</b>' + tag + who + '</td>'
       + MET.map(function(m){ return cell(m, cur, prev, a.cur, false); }).join("") + "</tr>";
     if (open[a.id]) {
       var g = open[a.id];
@@ -470,7 +507,7 @@ function render(){
   $("ttl").innerHTML = "Performance Overview &middot; " + T[0]; $("cellnote").innerHTML = "Each cell: " + T[1];
   [].forEach.call(document.querySelectorAll("#view button"), function(b){ b.className = b.getAttribute("data-v") === VIEW ? "on" : ""; });
   body.innerHTML = h || '<tr><td colspan="6" class="na">No accounts match the filters.</td></tr>';
-  $("count").textContent = n + " account" + (n === 1 ? "" : "s");
+  $("count").textContent = n + " row" + (n === 1 ? "" : "s") + " (account x marketplace)";
   try { localStorage.setItem("xp-hub-f", JSON.stringify({am: am, ppc: ppc, st: st})); } catch (e) {}
 }
 body.addEventListener("click", function(e){
@@ -485,7 +522,7 @@ body.addEventListener("click", function(e){
 try { var f = JSON.parse(localStorage.getItem("xp-hub-f") || "{}"); ["am","ppc","st"].forEach(function(k){ if (f[k] !== undefined) $(k).value = f[k]; }); } catch (e) {}
 $("dl-all").addEventListener("click", csvSummary);
 $("view").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) { VIEW = b.getAttribute("data-v"); render(); } });
-["am","ppc","st"].forEach(function(k){ $(k).addEventListener("change", render); }); $("q").addEventListener("input", render);
+["am","ppc","st","mk"].forEach(function(k){ $(k).addEventListener("change", render); }); $("q").addEventListener("input", render);
 render();
 })();
 """
@@ -501,7 +538,8 @@ def page(rows, data_end, today, mtd=None):
     md = lambda iso: date.fromisoformat(iso)
     hero = (f"Month to date {md(mtd['start']).strftime('%b %-d')}\u2013{md(mtd['end']).day} vs {md(mtd['pstart']).strftime('%b %-d')}\u2013{md(mtd['pend']).day}"
             if mtd else f"{mlab(month)} vs {mlab(prev)}")
-    data = json.dumps({"month": month, "prev": prev, "mtd": mtd, "rows": [{k: (esc(v) if k in ("brand", "note") else v) for k, v in r.items()} for r in rows]},
+    cfg = markets(); used = [m for m in cfg["order"] if any((r.get("mkt") or "US") == m for r in rows)]
+    data = json.dumps({"month": month, "prev": prev, "mtd": mtd, "mk": cfg["names"], "mc": cfg["currency"], "rows": [{k: (esc(html.unescape(html.unescape(v))) if k in ("brand", "note", "mnote") and isinstance(v, str) else v) for k, v in r.items()} for r in rows]},
                       separators=(",", ":")).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -510,7 +548,7 @@ def page(rows, data_end, today, mtd=None):
 <style>{P.HUB_CSS}{H.HEADER_CSS}{CSS}
 .xph-meta > div:last-child {{ display: none; }}
 </style></head><body>
-{H.hero_html("Performance Overview", P.logo_b64(), "US", today, hero)}
+{H.hero_html("Performance Overview", P.logo_b64(), "All markets", today, hero)}
 <main>
 <div class="tabs-top"><a href="./">Account Hubs</a><a class="on" href="performance.html">Performance Overview</a><a href="changes.html">Weekly Changes</a><a href="t12.html">T12 Overview</a></div>
 <div class="h2row"><div><h2 id="ttl">Performance Overview &middot; {mlab(month)} vs {mlab(prev)}</h2>
@@ -518,6 +556,7 @@ def page(rows, data_end, today, mtd=None):
 {('<div class="seg" id="view" style="margin:0 0 12px"><button data-v="mtd">Month to date</button><button data-v="month">Last full month &middot; ' + mlab(month) + '</button></div>') if mtd else '<div id="view"></div>'}
 <div class="tools">
   {sel("am", "AM", ams)}{sel("ppc", "PPC", ppcs)}
+  <select id="mk" aria-label="Market"><option value="">Market: all</option>{"".join(f'<option value="{m}">Market: {esc(cfg["names"].get(m, m))}</option>' for m in used)}</select>
   <select id="st" aria-label="Status"><option value="current">Current accounts</option><option value="inactive">Inactive</option><option value="">All accounts</option></select>
   <input id="q" type="search" placeholder="Filter accounts" aria-label="Filter accounts">
   <span class="count" id="count"></span>
@@ -526,9 +565,10 @@ def page(rows, data_end, today, mtd=None):
 <tbody id="rows"></tbody></table></div>
 <p class="notes"><span id="cellnote">Each cell: {mlab(month)} value, and the change vs {mlab(prev)}.</span> Green = better, red = worse (higher ACoS and TACoS are worse); Ad Spend change is neutral.
 Source: MerchantSpring, the same numbers clients see (Badass Moto from Marketplace Ad Pros, as it is not connected in MerchantSpring). Total Sales = MerchantSpring sales excluding tax, Seller Central plus Vendor Central where an account has both.
-Ad Spend and Ad Sales = MerchantSpring advertising. ACoS = Ad Spend / Ad Sales. TACoS = Ad Spend / Total Sales. US marketplace only (UK for Nature Blends and Badass Moto Europe).
+Ad Spend and Ad Sales = MerchantSpring advertising, or the Amazon Ads API pull on the XP PC where it covers every day of the period. ACoS = Ad Spend / Ad Sales. TACoS = Ad Spend / Total Sales.
+One row per account and marketplace, grouped by marketplace, each in its local currency (no conversion); US rows add Seller and Vendor Central where an account has both. Ads show &ndash; for periods before the source has ad data (MerchantSpring ad history starts late 2025 for most non-US stores).
 Month to date is refreshed with the weekly run, so the most recent days (Vendor Central and late ad attribution) can still move. History: last 24 full weeks (Sun&ndash;Sat) and last 24 full months; the current year is compared with the same months of the year before. &ndash; = not connected for that period.</p>
-<p class="source" style="font-size:12px;color:{B.MUTED};margin-top:6px">Source: MerchantSpring (sales and advertising by store), weeks through {data_end.strftime("%b %-d, %Y")}, months through {mlab(month)}. AM and PPC from tools/account_team.json.</p>
+<p class="source" style="font-size:12px;color:{B.MUTED};margin-top:6px">Source: MerchantSpring (sales and advertising by store, all marketplaces), weeks through {data_end.strftime("%b %-d, %Y")}, months through {mlab(month)}. AM and PPC from tools/account_team.json.</p>
 </main>
 {H.footer_html(B.DISCLAIMER, f"data through {data_end.strftime('%b %-d, %Y')}", "Performance Overview", today)}
 <script>window.PERF = {data};</script>

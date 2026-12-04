@@ -1,0 +1,21 @@
+{
+ "_note": "Performance Overview rows outside the US, one per account x marketplace, in local currency. id = row id on hub/performance.html (also the 'perf' key in tools/markets.json and the client key in the PC's ads_daily.json). ms = MerchantSpring stores (channelId) summed into the row; map = [MAP brand, currency] for accounts not in MerchantSpring. US rows keep their old ids (the client slug) and come from MS_CHANNELS in tools/build_performance.py. Add a row here when an account opens a marketplace, then pull its history with tools/build_performance_markets.py.",
+ "order": ["US", "CA", "UK", "DE", "FR", "AU"],
+ "names": {"US": "United States", "CA": "Canada", "UK": "United Kingdom", "DE": "Germany", "FR": "France", "AU": "Australia"},
+ "currency": {"US": "USD", "CA": "CAD", "UK": "GBP", "DE": "EUR", "FR": "EUR", "AU": "AUD"},
+ "rows": [
+  {"id": "badass-moto|CA", "client": "badass-moto", "mkt": "CA", "map": ["Badass Moto", "CAD"], "note": "Not in MerchantSpring: Marketplace Ad Pros (ads from Aug 2026)"},
+  {"id": "badass-moto|Badass Moto Europe (UK)", "client": "badass-moto", "mkt": "UK", "map": ["Badass Moto Europe", "GBP"], "note": "Badass Moto Europe brand in Marketplace Ad Pros"},
+  {"id": "displate|DE", "client": "displate", "mkt": "DE", "ms": [{"channelId": "93575195", "merchantId": "A2G6BDDJCYWRM3 @ A1PA6795UKMFR9", "type": "seller"}]},
+  {"id": "displate|FR", "client": "displate", "mkt": "FR", "ms": [{"channelId": "93575424", "merchantId": "A2G6BDDJCYWRM3 @ A13V1IB3VIYZZH", "type": "seller"}]},
+  {"id": "nature-blends", "client": "nature-blends", "mkt": "UK", "ms": [{"channelId": "100722276", "merchantId": "A28ZTIM37FTWLR @ A1F83G8C2ARO7P", "type": "seller"}]},
+  {"id": "sidekick|CA", "client": "sidekick", "mkt": "CA", "ms": [{"channelId": "118854022", "merchantId": "A10QF9OYFMSYRO @ A2EUQ1WTGCTBG2", "type": "seller"}], "note": "No ad data in MerchantSpring or Marketplace Ad Pros"},
+  {"id": "smart-cookie|CA", "client": "smart-cookie", "mkt": "CA", "ms": [{"channelId": "118710280", "merchantId": "A2CDQHKWKCD9Z @ A2EUQ1WTGCTBG2", "type": "seller"}]},
+  {"id": "smart-cookie|UK", "client": "smart-cookie", "mkt": "UK", "ms": [{"channelId": "118806711", "merchantId": "ASIYR4PTVEWGQ @ A1F83G8C2ARO7P", "type": "seller"}]},
+  {"id": "trailheads-apparel|CA", "client": "trailheads-apparel", "mkt": "CA", "ms": [{"channelId": "101314722", "merchantId": "A3OEHKBKBLOD9V @ A2EUQ1WTGCTBG2", "type": "seller"}]},
+  {"id": "trailheads-apparel|UK", "client": "trailheads-apparel", "mkt": "UK", "ms": [{"channelId": "101316755", "merchantId": "A25AKRWN94RBUH @ A1F83G8C2ARO7P", "type": "seller"}]},
+  {"id": "trailheads-apparel|DE", "client": "trailheads-apparel", "mkt": "DE", "ms": [{"channelId": "101316280", "merchantId": "A25AKRWN94RBUH @ A1PA6795UKMFR9", "type": "seller"}]},
+  {"id": "trailheads-apparel|AU", "client": "trailheads-apparel", "mkt": "AU", "ms": [{"channelId": "101316996", "merchantId": "A3LDH8TIWDBBNJ @ A39IBJ37TRP1C6", "type": "seller"}]},
+  {"id": "ultimate-washer|CA", "client": "ultimate-washer", "mkt": "CA", "ms": [{"channelId": "114883738", "merchantId": "A1ULD1V62BBF6C @ A2EUQ1WTGCTBG2", "type": "seller"}]}
+ ]
+}
