@@ -1,10 +1,10 @@
 {
-  "brand": "Smart Cookie (Gout and You)",
+  "brand": "Smart Cookie",
   "client": "smart-cookie",
   "slug": "smart-cookie-f769d7eb",
   "marketplace": "US",
-  "updated": "2026-11-13T22:01:50+00:00",
-  "updated_date": "2026-11-13",
+  "updated": "2026-12-04T09:13:37+00:00",
+  "updated_date": "2026-12-04",
   "items": [
     {
       "key": "drive_folder",
@@ -65,10 +65,18 @@
       "note": "Jan \u2013 Sep 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
       "section": "amc"
+    },
+    {
+      "key": "2026-12-ca",
+      "file": "2026-12-ca.html",
+      "label": "December 2026 \u00b7 Canada",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "page",
+      "section": "other"
     }
   ],
   "names": {
-    "base": "Smart Cookie (Gout and You) - Monthly Account Review"
+    "base": "Smart Cookie - Monthly Account Review"
   },
   "all_pages": [
     {
@@ -109,6 +117,14 @@
       "note": "Jan \u2013 Sep 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
       "section": "amc"
+    },
+    {
+      "key": "2026-12-ca",
+      "file": "2026-12-ca.html",
+      "label": "December 2026 \u00b7 Canada",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "page",
+      "section": "other"
     }
   ]
 }

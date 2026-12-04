@@ -3,8 +3,8 @@
   "client": "ultimate-washer",
   "slug": "ultimate-washer-1fbdd20a",
   "marketplace": "US",
-  "updated": "2026-12-03T16:01:51+00:00",
-  "updated_date": "2026-12-03",
+  "updated": "2026-12-04T09:13:38+00:00",
+  "updated_date": "2026-12-04",
   "items": [
     {
       "key": "drive_folder",
@@ -76,6 +76,14 @@
       "kind": "page",
       "status": "placeholder",
       "section": "amc"
+    },
+    {
+      "key": "2026-12-ca",
+      "file": "2026-12-ca.html",
+      "label": "December 2026 \u00b7 Canada",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "page",
+      "section": "other"
     }
   ],
   "names": {
@@ -131,6 +139,14 @@
       "kind": "page",
       "status": "placeholder",
       "section": "amc"
+    },
+    {
+      "key": "2026-12-ca",
+      "file": "2026-12-ca.html",
+      "label": "December 2026 \u00b7 Canada",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "page",
+      "section": "other"
     }
   ]
 }
