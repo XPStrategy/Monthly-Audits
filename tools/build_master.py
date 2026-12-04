@@ -64,7 +64,7 @@ def rows(repo):
         keys = {p.get("key"): p for p in pages if p.get("status") != "placeholder"}
         out.append({"brand": m["brand"], "slug": slug, "client": client, "mkt0": m.get("marketplace") or "US",
                     "cat": keys.get("category-review") or keys.get("category-review-atv"), "lst": keys.get("listing-review"),
-                    "inv": keys.get("inventory-forecast"), 
+                    "inv": keys.get("inventory-forecast"), "allkeys": keys, 
                     "latest": reviews[0] if reviews else None, "n_reviews": len(reviews),
                     "amc_live": sum(1 for p in amc if p.get("status") != "placeholder"), "amc_total": len(amc),
                     "amc_first": next((p["file"] for p in amc), None),
@@ -183,7 +183,13 @@ def page(rs, today, repo="."):
                        if r["amc_live"] else '<span class="pill miss">AMC</span>')
                 rep = f'<div style="margin-bottom:4px">{lat}</div>{amc} {cov(r["cat"], "Category")} {cov(r["lst"], "Listing")} {cov(r["inv"], "Inventory")}'
             else:
-                rep = '<span class="na" style="font-size:12px">Hub pages built on the main market</span>'
+                mk_l = r["mkt"].lower() + ("-vc" if r["ch"] == "VC" else "")
+                mpg = sorted([k for k in r.get("allkeys", {}) if re.fullmatch(r"\d{4}-\d{2}-" + re.escape(mk_l), k or "")])
+                if mpg:
+                    pg = r["allkeys"][mpg[-1]]
+                    rep = f'<a href="{h}{esc(pg["file"])}">{esc(pg.get("label", mpg[-1]))}</a><div class="na" style="font-size:12px">AMC, Category, Listing on the main market</div>'
+                else:
+                    rep = '<span class="pill miss">No market review</span>'
             trs.append(f'<tr data-slug="{esc(r["slug"])}" data-sec="{sk}" data-q="{esc((r["brand"] + " " + r["note"] + " " + r["mkt"]).lower())}" data-am="{esc(r["am"])}"'
                        f' data-ppc="|{esc("|".join(r["ppc"]))}|" data-st="{r["status"]}" data-mk="{r["mkt"]}">'
                        f'<td data-l="Account"><a class="hubl" href="{h}">{esc(r["brand"])}</a>{st}{note}</td>'
