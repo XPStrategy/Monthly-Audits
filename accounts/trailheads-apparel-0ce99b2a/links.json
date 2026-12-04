@@ -3,7 +3,7 @@
   "client": "trailheads-apparel",
   "slug": "trailheads-apparel-0ce99b2a",
   "marketplace": "US",
-  "updated": "2026-12-04T09:17:20+00:00",
+  "updated": "2026-12-04T09:20:39+00:00",
   "updated_date": "2026-12-04",
   "items": [
     {
@@ -82,10 +82,26 @@
       "section": "category"
     },
     {
+      "key": "2026-12-au",
+      "file": "2026-12-au.html",
+      "label": "December 2026 \u00b7 Australia",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "page",
+      "section": "other"
+    },
+    {
       "key": "2026-12-ca",
       "file": "2026-12-ca.html",
       "label": "December 2026 \u00b7 Canada",
       "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 (ad data to Nov 18)",
+      "kind": "page",
+      "section": "other"
+    },
+    {
+      "key": "2026-12-uk",
+      "file": "2026-12-uk.html",
+      "label": "December 2026 \u00b7 United Kingdom",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
       "kind": "page",
       "section": "other"
     },
@@ -165,10 +181,26 @@
       "section": "category"
     },
     {
+      "key": "2026-12-au",
+      "file": "2026-12-au.html",
+      "label": "December 2026 \u00b7 Australia",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
+      "kind": "page",
+      "section": "other"
+    },
+    {
       "key": "2026-12-ca",
       "file": "2026-12-ca.html",
       "label": "December 2026 \u00b7 Canada",
       "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 (ad data to Nov 18)",
+      "kind": "page",
+      "section": "other"
+    },
+    {
+      "key": "2026-12-uk",
+      "file": "2026-12-uk.html",
+      "label": "December 2026 \u00b7 United Kingdom",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30",
       "kind": "page",
       "section": "other"
     },
