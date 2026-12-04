@@ -98,6 +98,13 @@ SECTION_SOURCES = {
 NO_SC_SOURCES = {"overview": "Amazon Ads campaign reports", "trends": "Amazon Ads campaign reports",
                  "harvest": "Amazon Ads search term reports, conversion-complete window",
                  "products": "Amazon Ads advertised product reports", "budgets": "Amazon Ads budget recommendations"}
+# Total sales from Amazon order data outside Seller Central reports (no Brand Analytics / FBA inventory).
+ORDERS_SOURCES = {"overview": "Amazon order data (total sales) and Amazon Ads campaign reports",
+                  "trends": "Amazon order data (total sales) and Amazon Ads campaign reports",
+                  "harvest": "Amazon Ads search term reports, conversion-complete window",
+                  "products": "Amazon Ads advertised product reports",
+                  "budgets": "Amazon Ads budget recommendations; Amazon order data (total sales)"}
+SOURCE_MODE = None
 _BOUND = re.compile(r'<table|<h2|<h3|<h4|</section>')
 
 
@@ -107,7 +114,7 @@ def add_source_captions(section_html, has_sc=True):
     if not m:
         return section_html
     sid = m.group(1)
-    src = SECTION_SOURCES.get(sid, "Amazon Ads reports") if has_sc else NO_SC_SOURCES.get(sid, SECTION_SOURCES.get(sid, "Amazon Ads reports"))
+    src = ORDERS_SOURCES.get(sid, SECTION_SOURCES.get(sid, "Amazon Ads reports")) if SOURCE_MODE == "orders" else SECTION_SOURCES.get(sid, "Amazon Ads reports") if has_sc else NO_SC_SOURCES.get(sid, SECTION_SOURCES.get(sid, "Amazon Ads reports"))
     cap = f'<p class="src">Source: {esc(src)}</p>'
     out, pos = [], 0
     for t in re.finditer(r'</table>|<!--chart-end-->', section_html):
@@ -131,8 +138,11 @@ def short_range(a, b):
 
 
 # ---------------------------------------------------------------- format --
+SYM = "$"
+
+
 def money(v, d=0):
-    return "—" if v is None else f"${v:,.{d}f}"
+    return "—" if v is None else f"{SYM}{v:,.{d}f}"
 
 
 def pct(v, d=1):
@@ -174,11 +184,11 @@ def combo_chart(labels, bars, lines=(), w=780, h=280, left_fmt="money", right_fm
         y = pt + ph * gy / 4
         o.append(f'<line x1="{pl}" y1="{y:.0f}" x2="{w-pr}" y2="{y:.0f}" stroke="#eee"/>')
         lv = bmax * (1 - gy / 4)
-        ltxt = (f"${lv/1000:,.0f}K" if bmax >= 5000 else f"${lv:,.0f}") if left_fmt == "money" else (f"{lv/1000:,.0f}K" if bmax >= 5000 else f"{lv:,.0f}")
+        ltxt = (f"{SYM}{lv/1000:,.0f}K" if bmax >= 5000 else f"{SYM}{lv:,.0f}") if left_fmt == "money" else (f"{lv/1000:,.0f}K" if bmax >= 5000 else f"{lv:,.0f}")
         o.append(f'<text x="{pl-6}" y="{y+3:.0f}" font-size="10" fill="#999" text-anchor="end">{ltxt}</text>')
         if lines:
             rv = lmax * (1 - gy / 4)
-            rtxt = f"{rv*100:.0f}%" if right_fmt == "pct" else f"${rv:.2f}"
+            rtxt = f"{rv*100:.0f}%" if right_fmt == "pct" else f"{SYM}{rv:.2f}"
             o.append(f'<text x="{w-pr+6}" y="{y+3:.0f}" font-size="10" fill="#999">{rtxt}</text>')
     nb = len(bars); grp = pw / n * 0.72; bw = grp / max(nb, 1)
     xs = [pl + pw * (i + 0.5) / n for i in range(n)]
@@ -422,7 +432,7 @@ def tab_campaigns(f):
       <div class="stat info"><div class="kc-label">Campaigns with spend (L30)</div><div class="v">{cs['with_spend_l30']}</div>
         <div class="s">{cs['enabled_now']} enabled at the end of the window · top 10 take {pct(cs['top10_share'])} of spend</div></div>
       <div class="stat warn"><div class="kc-label">Campaigns above 100% ACoS</div><div class="v">{cs['acos_over_100_n']}</div>
-        <div class="s">{money(cs['acos_over_100_spend'])} spend · plus {cs['no_order_n']} with $100+ spend and no orders ({money(cs['no_order_spend'])})</div></div>
+        <div class="s">{money(cs['acos_over_100_spend'])} spend · plus {cs['no_order_n']} with {SYM}100+ spend and no orders ({money(cs['no_order_spend'])})</div></div>
       <div class="stat"><div class="kc-label">Spend in campaigns now paused</div><div class="v">{money(cs['paused_now_spend'])}</div>
         <div class="s">{cs['paused_now_n']} campaigns spent in the window and are paused now ({pct(cs['paused_now_spend']/spend if spend else None)} of spend)</div></div></div>"""
     d = donut([(c["type"], c["spend"]) for c in ct])
@@ -451,7 +461,7 @@ def tab_campaigns(f):
   <div class="card"><h3>By Campaign Type (Last 30 Days)</h3><div class="donut-row single"><div class="donut-col">{d}</div><div>{tt}</div></div>
   <p class="sub">Type = the targeting that holds 80%+ of a campaign's spend; otherwise Mixed.</p></div>
   <div class="card"><h3>Campaigns with Spend in the Last 30 Days</h3>{t}
-  <p class="sub">{shown}. Status and budget as of the last report date. Flags: no orders on $100+ spend, ACoS above 100%, and time in budget below 100% (Amazon, last 7 days).</p>
+  <p class="sub">{shown}. Status and budget as of the last report date. Flags: no orders on {SYM}100+ spend, ACoS above 100%, and time in budget below 100% (Amazon, last 7 days).</p>
   {f'<details><summary>{cs["prior_only_n"]} campaigns spent only in the prior 30 days ({money(cs["prior_only_spend"])}) &mdash; show</summary>{po}</details>' if prior_only else ''}</div>
 </section>"""
 
@@ -469,7 +479,7 @@ def tab_wasted(f):
       <div class="stat"><div class="kc-label">Long-tail zero-order spend</div><div class="v">{money(w['longtail'])}</div>
         <div class="s">{pct(w['longtail_pct'])} of SP spend · {num(w['longtail_n'])} terms with 1–4 clicks. Too thin to negate one by one; controlled with bids and match type.</div></div>
       <div class="stat warn"><div class="kc-label">Zero-order targets</div><div class="v">{money(w['target_actionable'])}</div>
-        <div class="s">{pct(w['target_actionable_pct'])} of SP spend · {num(w['target_actionable_n'])} of {num(w['target_count'])} keywords and targets with 5+ clicks or $5+ and zero orders. Pause candidates.</div></div></div>"""
+        <div class="s">{pct(w['target_actionable_pct'])} of SP spend · {num(w['target_actionable_n'])} of {num(w['target_count'])} keywords and targets with 5+ clicks or {SYM}5+ and zero orders. Pause candidates.</div></div></div>"""
     lab = {"AUTO": "Auto", "BROAD": "Broad", "PHRASE": "Phrase", "EXACT": "Exact", "PT": "Product targeting"}
     d1 = donut([(lab[k], v) for k, v in sorted(w["by_source"].items(), key=lambda x: -x[1])])
     d2 = donut(sorted([(k, v["spend"]) for k, v in w["by_class"].items()], key=lambda x: -x[1]))
@@ -601,6 +611,10 @@ def tab_budgets(f):
 
 def build(findings, out, logo):
     f = json.load(open(findings)); m = f["meta"]
+    global SYM
+    SYM = m.get("currency_symbol", "$")
+    global SOURCE_MODE
+    SOURCE_MODE = m.get("sales_source")
     lb = load_logo_b64(logo)
     logo_html = f'<img src="data:image/png;base64,{lb}" alt="{B.LOGO_ALT}"/>' if lb else ""
     nav = "".join(f'<li><a href="#{k}">{v}</a></li>' for k, v in NAV)
@@ -614,7 +628,9 @@ def build(findings, out, logo):
     dates = "".join(f"<div><b>{esc(k)}:</b> {esc(v)}</div>" for k, v in dl)
     # Links bar, same keys as the account's links.json (publish_monthly.py); the hosted page
     # fills the Drive pill and the Pages switcher from links.json on load.
-    sc = "https://sellercentral.amazon.com" if (m["has_sc"] and m["marketplace"] == "US") else None
+    sc = {"US": "https://sellercentral.amazon.com", "CA": "https://sellercentral.amazon.ca", "MX": "https://sellercentral.amazon.com.mx",
+          "UK": "https://sellercentral.amazon.co.uk", "GB": "https://sellercentral.amazon.co.uk", "DE": "https://sellercentral.amazon.de",
+          "FR": "https://sellercentral.amazon.fr", "AU": "https://sellercentral.amazon.com.au"}.get(str(m["marketplace"])[:2].upper()) if m["has_sc"] else None
     links = {"items": [{"key": "drive_folder", "label": "Drive folder", "group": "client", "url": None},
                        {"key": "seller_central", "label": "Seller Central", "group": "client", "url": sc},
                        {"key": "ads_console", "label": "Ads console", "group": "client", "url": "https://advertising.amazon.com"}],
@@ -635,6 +651,7 @@ def build(findings, out, logo):
         import bulk_render as BR
         bulk = json.load(open(bj))
         BR.LINK_BASE = f"bulk/{bulk['month']}"
+        BR.SYM = SYM
         doc = BR.inject_html(doc, BR.render_blocks(bulk, os.path.dirname(bj), bulk.get("lag")))
     open(out, "w").write(doc)
     return out

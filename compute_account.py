@@ -10,6 +10,7 @@ marked unavailable instead of estimated.
 import json, os, re, sys, datetime as dt
 from collections import defaultdict
 
+SYM = "$"
 CFG = {"actionable_clicks": 5, "harvest_min_orders": 2, "prime_clicks": 30, "prime_acos": 0.40,
        "strong_acos": 0.60, "max_term_len": 80, "sqp_rows": 25, "campaign_rows": 60, "product_rows": 15}
 
@@ -37,6 +38,8 @@ def main(acct):
         return d
 
     cfg = load("config.json")
+    global SYM
+    SYM = {"USD": "$", "CAD": "C$", "GBP": "£", "EUR": "€", "AUD": "A$", "MXN": "MX$"}.get(cfg.get("currency", "USD"), cfg.get("currency", "USD") + " ")
     l0, l1 = cfg["l30"]; p0, p1 = cfg["p30"]; y0, y1 = cfg["ly"]
     w0, w1 = cfg.get("lag", cfg["l30"])
     brand_terms = [t.lower() for t in cfg["brand_terms"]]
@@ -449,7 +452,7 @@ def main(acct):
     def alert(level, area, tab, text):
         alerts.append({"level": level, "area": area, "tab": tab, "text": text})
     R = {r["key"]: r for r in rows}
-    fm = lambda v: f"${v:,.0f}"
+    fm = lambda v: f"{SYM}{v:,.0f}"
     if "total_sales" in R and R["total_sales"]["mom"] is not None and abs(R["total_sales"]["mom"]) >= 0.15:
         r = R["total_sales"]
         alert("high" if r["mom"] < 0 else "info", "Sales", "trends",
@@ -470,7 +473,7 @@ def main(acct):
         alert("high" if waste["actionable_pct"] >= 0.12 else "watch", "Wasted spend", "wasted",
               f"{fm(waste['actionable'])} ({waste['actionable_pct']*100:.1f}% of SP spend) on {waste['actionable_n']:,} search terms with 5+ clicks and no orders (conversion-complete window).")
     if camp_summary["no_order_n"]:
-        alert("watch", "Campaigns", "campaigns", f"{camp_summary['no_order_n']} campaign{'s' if camp_summary['no_order_n'] != 1 else ''} spent {fm(camp_summary['no_order_spend'])} in the last 30 days with $100+ spend and no orders.")
+        alert("watch", "Campaigns", "campaigns", f"{camp_summary['no_order_n']} campaign{'s' if camp_summary['no_order_n'] != 1 else ''} spent {fm(camp_summary['no_order_spend'])} in the last 30 days with {SYM}100+ spend and no orders.")
     if camp_summary["acos_over_100_n"]:
         alert("watch", "Campaigns", "campaigns", f"{camp_summary['acos_over_100_n']} campaign{'s' if camp_summary['acos_over_100_n'] != 1 else ''} above 100% ACoS ({fm(camp_summary['acos_over_100_spend'])} spend).")
     pr = harvest_out["tiers"].get("PRIME")
@@ -489,7 +492,7 @@ def main(acct):
 
     findings = {
         "meta": {"display_brand": cfg["display_brand"], "marketplace": cfg["marketplace"], "l30": cfg["l30"], "p30": cfg["p30"],
-                 "ly": cfg["ly"], "lag": [w0, w1], "has_ly_ads": has_ly_ads, "stale": stale, "report_date": cfg["report_date"], "has_sc": has_sc, "notes": cfg.get("notes", []) + data_notes,
+                 "ly": cfg["ly"], "lag": [w0, w1], "has_ly_ads": has_ly_ads, "stale": stale, "report_date": cfg["report_date"], "currency": cfg.get("currency", "USD"), "currency_symbol": SYM, "sales_source": cfg.get("sales_source"), "has_sc": has_sc, "notes": cfg.get("notes", []) + data_notes,
                  "ad_start_month": ad_start_month, "first_by_type": first_by_type, "brand_terms": brand_terms, "competitor_terms": comp_terms},
         "config": CFG, "alerts": alerts, "period": {"rows": rows}, "months": months, "weekly": weekly,
         "allocation": {"ad_type": ad_type, "targeting": targeting, "placements": placements},

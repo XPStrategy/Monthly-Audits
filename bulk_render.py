@@ -37,12 +37,15 @@ details.bulk[open] > summary { margin-bottom:6px; }
 ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>'
 
 
+SYM = "$"
+
+
 def esc(s):
     return html.escape("" if s is None else str(s))
 
 
 def money(v, d=0):
-    return "—" if v is None else f"${v:,.{d}f}"
+    return "—" if v is None else f"{SYM}{v:,.{d}f}"
 
 
 def pct(v, d=0):
@@ -141,7 +144,7 @@ def render_blocks(bulk, acct, lag=None):
     p = bulk["products"]
     rows = [[f'{esc(x["name"] or "")}<div class="sub">{esc(x["asin"])}</div>', esc(x["status"]) + ("" if x.get("live_ad") is None else ('<div class="sub">enabled ad exists</div>' if x["live_ad"] else '<div class="sub">no enabled ad</div>')), money(x["sales_60"]), num(x["units_60"]), money(x["ad_spend_60"]),
              f'{x["ratio"]:.2f}x', num(x["available"]), "—" if x["weeks_cover"] is None else f'{x["weeks_cover"]:.1f}',
-             ("In file" if x.get("file") else esc(x.get("reason", ""))) if "file" in x else ("under $1,000 sales" if x["sales_60"] < 1000 else "listed only")]
+             ("In file" if x.get("file") else esc(x.get("reason", ""))) if "file" in x else (f"under {SYM}1,000 sales" if x["sales_60"] < 1000 else "listed only")]
             for x in sorted(p["rows"], key=lambda x: (x["ratio"], -x["sales_60"]))]
     body = table([("Product", 0), ("Status", 0), ("Total Sales 60d", 1), ("Units 60d", 1), ("Ad Spend 60d", 1), ("Spend Share ÷ Sales Share", 1),
                   ("FBA Avail.", 1), ("Weeks of Cover", 1), ("Bulk File", 0)], rows)

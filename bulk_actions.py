@@ -47,6 +47,9 @@ SELECT q, SUM(p) AS bp, SUM(ck) AS bc, arg_max(asin, p) AS top_asin, MAX(p) AS t
 }
 
 
+SYM = "$"
+
+
 def low(x):
     return (x or "").strip().lower()
 
@@ -184,6 +187,8 @@ def main():
     ap.add_argument("--min-weeks-cover", type=float, default=4.0)
     a = ap.parse_args(); D = a.acct
     cfg = load(D, "config.json", {}) or {}
+    global SYM
+    SYM = {"USD": "$", "CAD": "C$", "GBP": "£", "EUR": "€", "AUD": "A$", "MXN": "MX$"}.get(cfg.get("currency", "USD"), cfg.get("currency", "USD") + " ")
     a.run_date = a.run_date or cfg.get("report_date") or cfg.get("run_date")
     a.slug = a.slug or cfg.get("slug")
     if not a.brand_terms and cfg.get("brand_terms"):
@@ -342,7 +347,7 @@ def main():
                       "note": "" if placed else "only on an Exact keyword: pause that keyword"})
     inc_n.sort(key=lambda x: -x["spend"]); exc_n.sort(key=lambda x: -x["spend"])
     out["negatives"] = {"included": inc_n, "excluded": exc_n, "rows": len(rows_n), "spend": sum(x["spend"] for x in inc_n),
-                        "rule": f"Search terms with zero orders whose spend reached at least one average order cost (SP cost per order, last 30 days: ${CPA:,.2f}) in the conversion-complete window. Added as negative exact in every ad group where the term spent; ASIN terms as negative product targets. Own-brand and own-product terms are listed, not negated."}
+                        "rule": f"Search terms with zero orders whose spend reached at least one average order cost (SP cost per order, last 30 days: {SYM}{CPA:,.2f}) in the conversion-complete window. Added as negative exact in every ad group where the term spent; ASIN terms as negative product targets. Own-brand and own-product terms are listed, not negated."}
     if rows_n:
         write_bulk(os.path.join(D, "bulk", fname("negatives")), rows_n); out["files"]["negatives"] = fname("negatives")
 
@@ -451,7 +456,7 @@ def main():
     auto_cpcs = [r["spd"] / r["clk"] for r in tg if r.get("ktype") == "TARGETING_EXPRESSION_PREDEFINED" and (r.get("clk") or 0) >= 10]
     auto_bid = r2(statistics.median(auto_cpcs)) if auto_cpcs else 0.75
     out["products"] = {"rows": [p for p in prods if p["status"]], "push": push, "auto_bid": auto_bid,
-                       "rule": "ASINs with $1,000+ total sales in the last 60 days and either no Sponsored Products spend or an ad-spend share below 0.2x their sales share. Included in the file only with 4+ weeks of FBA cover. One Auto campaign, one ad group per ASIN, default bid = the account's median Auto CPC."}
+                       "rule": f"ASINs with {SYM}1,000+ total sales in the last 60 days and either no Sponsored Products spend or an ad-spend share below 0.2x their sales share. Included in the file only with 4+ weeks of FBA cover. One Auto campaign, one ad group per ASIN, default bid = the account's median Auto CPC."}
     if in_file:
         cid = nm("SP", "Auto", "Product Push", mon)
         rows = [{"Product": "Sponsored Products", "Entity": "Campaign", "Operation": "Create", "Campaign ID": cid, "Campaign Name": cid,
