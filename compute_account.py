@@ -211,15 +211,19 @@ def main(acct):
                         for n in ("Top of Search", "Rest of Search", "Product Pages", "Off Amazon")])
 
     # ------------------------------------------------ strategy mix ---------
-    order = ["Branded Keywords", "Brand Defense (own ASINs)", "Generic Keywords", "Category Targeting",
+    order = ["Brand Defense (branded keywords)", "PDP Defense (own ASINs)", "Generic Keywords", "Category Targeting",
              "Competitor Keywords", "Competitor Conquest (ASINs)", "Auto Discovery"]
-    sd = {r["strategy"]: r for r in strat_rows}
+    _old = {"Branded Keywords": "Brand Defense (branded keywords)", "Brand Defense (own ASINs)": "PDP Defense (own ASINs)"}
+    _zero = {"spend": 0.0, "sales": 0.0, "orders": 0, "clicks": 0, "targets": 0}
+    sd = {_old.get(r["strategy"], r["strategy"]): r for r in strat_rows}
+    for s_ in order:                      # every strategy is always shown; no spend prints as "no spend"
+        sd.setdefault(s_, dict(_zero))
     tot_sp = sum(r["spend"] or 0 for r in strat_rows); tot_sl = sum(r["sales"] or 0 for r in strat_rows)
     strategy_mix = [{"name": s, "spend": sd[s]["spend"], "sales": sd[s]["sales"], "orders": sd[s]["orders"],
-                     "clicks": sd[s]["clicks"], "targets": sd[s]["targets"], "share": sd[s]["spend"] / tot_sp,
+                     "clicks": sd[s]["clicks"], "targets": sd[s]["targets"], "share": div(sd[s]["spend"], tot_sp) or 0.0,
                      "sales_share": (sd[s]["sales"] or 0) / tot_sl if tot_sl else None,
                      "acos": div(sd[s]["spend"], sd[s]["sales"]), "cvr": div(sd[s]["orders"], sd[s]["clicks"]),
-                     "cpc": div(sd[s]["spend"], sd[s]["clicks"])} for s in order if s in sd]
+                     "cpc": div(sd[s]["spend"], sd[s]["clicks"])} for s in order]
 
     # ------------------------------------------------ campaigns ------------
     ctype_spend = defaultdict(lambda: defaultdict(float))
@@ -302,7 +306,7 @@ def main(acct):
              "target_actionable": wt["target"]["waste_actionable"] or 0, "target_actionable_n": wt["target"]["n_actionable"],
              "target_count": wt["target"]["n_all"], "target_actionable_pct": (wt["target"]["waste_actionable"] or 0) / sp_spend,
              "listed_coverage": div(sum(w["spend"] for w in waste_terms), wt["term"]["waste_actionable"]),
-             "by_class": dict(by_cls), "by_source": dict(by_src), "top_terms": waste_terms[:25], "top_targets": zero_targets[:20]}
+             "by_class": dict(by_cls), "by_source": dict(by_src), "top_terms": waste_terms[:25], "all_terms": waste_terms, "top_targets": zero_targets[:20]}
 
     # ------------------------------------------------ harvest --------------
     targeted = {m.group(1) for r in tgts if r["ktype"] == "TARGETING_EXPRESSION"
@@ -332,7 +336,7 @@ def main(acct):
     exact = next((x for x in targeting if x["name"] == "Exact"), None)
     harvest_out = {"n": len(harvest), "sales": sum(h["sales"] for h in harvest), "spend": sum(h["spend"] for h in harvest),
                    "sales_share_of_sp": div(sum(h["sales"] for h in harvest), sp_sales), "sp_sales_l30": sp_sales,
-                   "tiers": {k: dict(v) for k, v in tiers.items()}, "rows": harvest[:30],
+                   "tiers": {k: dict(v) for k, v in tiers.items()}, "rows": harvest[:30], "all_rows": harvest,
                    "exact_spend_share": exact["share_l30"] if exact else 0, "exact_spend_share_p30": exact["share_p30"] if exact else 0,
                    "exact_sales_share": exact["sales_share_l30"] if exact else 0, "exact_acos": exact["l30"]["acos"] if exact else None,
                    "sqp": None}
@@ -367,6 +371,8 @@ def main(acct):
             a[k] += r.get(k) or 0
         inv_meta.setdefault(r["asin"], r)
         names.setdefault(r["asin"], (r["name"] or "").split("|")[0].strip()[:60])
+    for r in (load("bk_skus.json", False) or []):          # product names when the inventory pull is skipped
+        names.setdefault(r["asin"], (r.get("name") or "").split("|")[0].strip()[:60])
     inventory = []
     for asin, a in inv_by.items():
         m = inv_meta[asin]; wr = a["units_t30"] / 30 * 7
@@ -399,12 +405,32 @@ def main(acct):
 
     # ------------------------------------------------ budgets & Q4 ---------
     name_by_id = {c["id"]: c for c in campaigns}
-    cons = []
-    for b in budget["constrained"]:
-        c = name_by_id.get(str(b["campaign_id"]), {})
-        cons.append({**b, "campaign": c.get("name", b["campaign_id"]), "budget": c.get("budget")})
-    budgets = {"window": budget["window"], "checked": budget["checked"], "constrained": cons,
-               "missed_sales_lo": sum(b["missed_sales_lo"] for b in cons), "missed_sales_hi": sum(b["missed_sales_hi"] for b in cons)}
+    bdays = load("budget_days.json", False) or []
+    tib_by = {str(b["campaign_id"]): b for b in budget["constrained"]}
+    LOW = 0.7                                     # low case: extra clicks return 70% of the campaign's current sales per dollar
+    brow = []
+    for r in bdays:
+        cid = str(r["c"]); t = tib_by.get(cid); c = name_by_id.get(cid, {})
+        if (r["cap_days"] or 0) < 1 and not t:
+            continue
+        if c.get("status") not in (None, "ENABLED"):
+            continue
+        acos = div(r["sp"], r["sl"]); tib_v = t["tib"] if t else None
+        ms = r["sp"] * (1 / tib_v - 1) if tib_v and 0 < tib_v < 1 else None          # missed spend per 30 days
+        hi = ms / acos if ms is not None and acos else None
+        brow.append({"campaign_id": cid, "campaign": c.get("name", cid), "budget": r["bud_last"], "budget_changed": r["bud_min"] != r["bud_max"],
+                     "days": r["days"], "cap_days": r["cap_days"] or 0, "tib": tib_v, "spend_l30": r["sp"], "sales_l30": r["sl"],
+                     "orders_l30": r["o"], "acos_l30": acos, "missed_spend": ms, "missed_sales_lo": hi * LOW if hi is not None else None,
+                     "missed_sales_hi": hi, "budget_needed": r["bud_last"] / tib_v if tib_v and 0 < tib_v < 1 else None,
+                     "suggested": t["suggested"] if t else None,
+                     "amazon_missed": [t["missed_sales_lo"], t["missed_sales_hi"]] if t else None})
+    brow.sort(key=lambda x: (-(x["missed_sales_hi"] or 0), -x["cap_days"], -x["spend_l30"]))
+    cons = [b for b in brow if b["tib"] is not None]
+    budgets = {"window": budget["window"], "checked": budget["checked"], "rows": brow, "constrained": cons, "low_factor": LOW,
+               "capped_n": sum(1 for b in brow if b["cap_days"] >= 1), "capped5_n": sum(1 for b in brow if b["cap_days"] >= 5),
+               "tib_n": len(cons), "missed_spend": sum(b["missed_spend"] or 0 for b in brow),
+               "missed_sales_lo": sum(b["missed_sales_lo"] or 0 for b in brow), "missed_sales_hi": sum(b["missed_sales_hi"] or 0 for b in brow),
+               "has_days": bool(bdays)}
     q4 = None
     if lyq and scm:
         wk = sorted([{"wk": r["k"][:10], "total_sales": r["sales"], "units": r["units"]} for r in lyq if r["kind"] == "week"], key=lambda x: x["wk"])
@@ -417,8 +443,7 @@ def main(acct):
               "ly_nov_dec_units": sum(m["units"] for m in nd), "ly_2025_sales": sum(m["total_sales"] for m in yr),
               "ly_nov_dec_share_of_2025": div(sum(m["total_sales"] for m in nd), sum(m["total_sales"] for m in yr)),
               "ly_2025_months": len(yr),
-              "available_units_now": inv_summary["available_units"] if inv_summary else None,
-              "inbound_units_now": inv_summary["inbound_units"] if inv_summary else None}
+              }
 
     data_notes = []
     camp_cov = div(sum(c["spend_l30"] for c in campaigns), L["spend"])
@@ -479,12 +504,8 @@ def main(acct):
     pr = harvest_out["tiers"].get("PRIME")
     if pr and pr["n"]:
         alert("info", "Harvest", "harvest", f"{pr['n']} PRIME search terms (30+ clicks, ACoS 40% or lower) converting outside Exact: {fm(pr['sales'])} sales.")
-    if inv_summary and inv_summary["out_of_stock_selling"]:
-        alert("high", "Inventory", "products", f"{inv_summary['out_of_stock_selling']} selling SKU{'s' if inv_summary['out_of_stock_selling'] != 1 else ''} out of stock at FBA.")
-    if inv_summary and inv_summary["under_4_weeks"]:
-        alert("watch", "Inventory", "products", f"{inv_summary['under_4_weeks']} selling SKU{'s' if inv_summary['under_4_weeks'] != 1 else ''} under 4 weeks of cover.")
-    if budgets["constrained"]:
-        alert("watch", "Budgets", "budgets", f"{len(budgets['constrained'])} of {budgets['checked']} campaigns checked ran out of budget; estimated missed sales {fm(budgets['missed_sales_lo'])}–{fm(budgets['missed_sales_hi'])} over 7 days.")
+    if budgets["rows"]:
+        alert("watch", "Budgets", "budgets", f"{budgets['capped_n']} campaign{'s' if budgets['capped_n'] != 1 else ''} reached the daily budget on at least one of the last 30 days ({budgets['capped5_n']} on 5+ days); {budgets['tib_n']} were out of budget part of the week Amazon measured, an estimated {fm(budgets['missed_sales_lo'])}–{fm(budgets['missed_sales_hi'])} in missed sales per 30 days at each campaign's own ACoS.")
     for s_ in stale:
         alert("watch", "Data", "ad_spend", f"{s_['ad_type']}: no spend since {s_['last_date']}.")
     order_l = {"high": 0, "watch": 1, "info": 2}
@@ -492,7 +513,7 @@ def main(acct):
 
     findings = {
         "meta": {"display_brand": cfg["display_brand"], "marketplace": cfg["marketplace"], "l30": cfg["l30"], "p30": cfg["p30"],
-                 "ly": cfg["ly"], "lag": [w0, w1], "has_ly_ads": has_ly_ads, "stale": stale, "report_date": cfg["report_date"], "currency": cfg.get("currency", "USD"), "currency_symbol": SYM, "sales_source": cfg.get("sales_source"), "has_sc": has_sc, "notes": cfg.get("notes", []) + data_notes,
+                 "ly": cfg["ly"], "lag": [w0, w1], "has_ly_ads": has_ly_ads, "stale": stale, "report_date": cfg["report_date"], "currency": cfg.get("currency", "USD"), "currency_symbol": SYM, "sales_source": cfg.get("sales_source"), "inventory_forecast": bool(cfg.get("inventory_forecast")), "has_sc": has_sc, "notes": cfg.get("notes", []) + data_notes,
                  "ad_start_month": ad_start_month, "first_by_type": first_by_type, "brand_terms": brand_terms, "competitor_terms": comp_terms},
         "config": CFG, "alerts": alerts, "period": {"rows": rows}, "months": months, "weekly": weekly,
         "allocation": {"ad_type": ad_type, "targeting": targeting, "placements": placements},
@@ -520,6 +541,6 @@ if __name__ == "__main__":
     h = f["harvest"]; print("harvest", h["n"], round(h["sales"]), h["sales_share_of_sp"], h["tiers"], "exact", h["exact_spend_share"], h["exact_acos"])
     if h["sqp"]:
         print("sqp", h["sqp"]["window"], h["sqp"]["coverage_counts"])
-    print("inv", f["inventory_summary"]); print("budgets", len(f["budgets"]["constrained"]), f["budgets"]["missed_sales_hi"])
+    print("budgets", len(f["budgets"]["rows"]), f["budgets"]["tib_n"], round(f["budgets"]["missed_sales_lo"]), round(f["budgets"]["missed_sales_hi"]))
     print("q4", {k: v for k, v in (f["q4"] or {}).items() if not isinstance(v, list)})
     print("ad_start", f["meta"]["ad_start_month"])

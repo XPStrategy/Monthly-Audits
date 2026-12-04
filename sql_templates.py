@@ -24,7 +24,7 @@ def windows(run_date):
     qy = R.year - 1                                                          # last year's Q4
     oct1 = _dt.date(qy, 10, 1); jan1 = _dt.date(qy + 1, 1, 1)
     Q0 = oct1 - _dt.timedelta(days=oct1.weekday()); Q1 = jan1 + _dt.timedelta(days=(6 - jan1.weekday()))
-    return dict(L0=d(L0), L1=d(L1), P0=d(P0), P1=d(P1), LY0=d(L0 - _dt.timedelta(days=365)), LY1=d(L1 - _dt.timedelta(days=365)),
+    return dict(R1=d(R - _dt.timedelta(days=1)), L0=d(L0), L1=d(L1), P0=d(P0), P1=d(P1), LY0=d(L0 - _dt.timedelta(days=365)), LY1=d(L1 - _dt.timedelta(days=365)),
                 W0=d(W0), W1=d(W1), H0=f"{y}-{m:02d}-01", Q0=d(Q0), Q1=d(Q1), D0=f"{qy}-10-01", D1=f"{qy}-12-31",
                 LCM=lcm.strftime("%Y-%m"), QY=qy)
 
@@ -108,10 +108,10 @@ x AS (SELECT keywordType AS kt, lower(COALESCE(keyword, targeting)) AS t, keywor
  UNION ALL SELECT 'SB', lower(keywordText), keywordId, cost, sales, purchases, clicks, impressions FROM sponsored_brands_keywords WHERE date BETWEEN '{L0}' AND '{L1}'),
 y AS (SELECT *, regexp_extract(t, 'asin(-expanded)?="?([a-z0-9]{{10}})', 2) AS tasin FROM x)
 SELECT CASE WHEN kt='TARGETING_EXPRESSION_PREDEFINED' THEN 'Auto Discovery'
- WHEN kt='TARGETING_EXPRESSION' AND tasin <> '' AND tasin IN (SELECT a FROM own) THEN 'Brand Defense (own ASINs)'
+ WHEN kt='TARGETING_EXPRESSION' AND tasin <> '' AND tasin IN (SELECT a FROM own) THEN 'PDP Defense (own ASINs)'
  WHEN kt='TARGETING_EXPRESSION' AND tasin <> '' THEN 'Competitor Conquest (ASINs)'
  WHEN kt='TARGETING_EXPRESSION' THEN 'Category Targeting'
- WHEN regexp_matches(t, '{BRAND_RE}') THEN 'Branded Keywords'
+ WHEN regexp_matches(t, '{BRAND_RE}') THEN 'Brand Defense (branded keywords)'
  WHEN regexp_matches(t, '{COMP_RE}') THEN 'Competitor Keywords'
  ELSE 'Generic Keywords' END AS strategy,
  COUNT(DISTINCT keywordId) AS targets, SUM(cost) AS spend, SUM(s) AS sales, SUM(o) AS orders, SUM(c) AS clicks, SUM(i) AS impressions, repeat('x', 20000) AS pad
@@ -119,6 +119,21 @@ FROM y GROUP BY 1 ORDER BY spend DESC"""
 
 ADS["camp_bucket"] = """SELECT campaignName, CASE WHEN keywordType='TARGETING_EXPRESSION_PREDEFINED' THEN 'Auto' WHEN keywordType='TARGETING_EXPRESSION' AND lower(targeting) LIKE 'category=%' THEN 'Category' WHEN keywordType='TARGETING_EXPRESSION' THEN 'Product (ASIN)' WHEN keywordType='EXACT' THEN 'Exact' WHEN keywordType='PHRASE' THEN 'Phrase' WHEN keywordType='BROAD' THEN 'Broad' ELSE keywordType END AS bucket, SUM(cost) AS spd, repeat('x', 300) AS pad
 FROM sponsored_products_search_terms WHERE date BETWEEN '{L0}' AND '{L1}' GROUP BY 1,2 HAVING SUM(cost) > 0 ORDER BY spd DESC"""
+
+
+# N. Sponsored Products budget use by day: days where spend reached the daily budget (95%+), last 30 days,
+#    plus the dates capped up to the day before the run (to line up with Amazon's 7-day time-in-budget window).
+ADS["budget_days"] = """WITH d AS (SELECT CAST(campaignId AS VARCHAR) AS c, CAST(date AS VARCHAR) AS dt, SUM(cost) AS cost, MAX(campaignBudgetAmount) AS bud, SUM(sales14d) AS sl, SUM(purchases14d) AS o, SUM(clicks) AS k
+ FROM sponsored_products_campaigns WHERE date BETWEEN '{L0}' AND '{R1}' GROUP BY 1,2)
+SELECT c, SUM(CASE WHEN dt <= '{L1}' THEN 1 ELSE 0 END) AS days,
+ SUM(CASE WHEN dt <= '{L1}' AND cost > 0 THEN 1 ELSE 0 END) AS days_spend,
+ SUM(CASE WHEN dt <= '{L1}' AND bud > 0 AND cost >= 0.95 * bud THEN 1 ELSE 0 END) AS cap_days,
+ SUM(CASE WHEN dt <= '{L1}' AND bud > 0 AND cost >= 0.95 * bud THEN bud ELSE 0 END) AS cap_budget,
+ string_agg(CASE WHEN bud > 0 AND cost >= 0.95 * bud THEN substr(dt, 1, 10) END, ',') AS cap_dates,
+ SUM(CASE WHEN dt <= '{L1}' THEN cost ELSE 0 END) AS sp, SUM(CASE WHEN dt <= '{L1}' THEN sl ELSE 0 END) AS sl,
+ SUM(CASE WHEN dt <= '{L1}' THEN o ELSE 0 END) AS o, SUM(CASE WHEN dt <= '{L1}' THEN k ELSE 0 END) AS k,
+ arg_max(bud, dt) AS bud_last, MIN(bud) AS bud_min, MAX(bud) AS bud_max, MAX(substr(dt, 1, 10)) AS last_date, repeat('x', 300) AS pad
+FROM d GROUP BY c HAVING SUM(cost) > 0 ORDER BY cap_days DESC, sp DESC"""
 
 
 def render_strategy(brand_re, comp_re, w=None):

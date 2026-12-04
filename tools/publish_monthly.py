@@ -322,7 +322,7 @@ def publish(repo, client, brand, month, review, marketplace="US", drive_folder=N
         dst = os.path.join(out, "bulk", month)
         os.makedirs(dst, exist_ok=True)
         for fn in os.listdir(src_bulk):
-            if fn.endswith(".xlsx"):
+            if fn.endswith(".xlsx") or fn == "flags.json":
                 shutil.copyfile(os.path.join(src_bulk, fn), os.path.join(dst, fn))
     slug, meta = write_hub(repo, client, brand, marketplace, drive_folder, slack_channel_id,
                            add_pages=[{"key": month, "file": f"{month}.html", "label": month_label(month),
