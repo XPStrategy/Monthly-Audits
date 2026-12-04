@@ -1,10 +1,10 @@
 {
-  "brand": "Nature Blends (UK)",
+  "brand": "Nature Blends",
   "client": "nature-blends",
   "slug": "nature-blends-a763315a",
-  "marketplace": "UK",
-  "updated": "2026-11-20T13:51:02+00:00",
-  "updated_date": "2026-11-20",
+  "marketplace": "US",
+  "updated": "2026-12-04T09:24:30+00:00",
+  "updated_date": "2026-12-04",
   "items": [
     {
       "key": "drive_folder",
@@ -16,7 +16,7 @@
       "key": "seller_central",
       "label": "Seller Central",
       "group": "client",
-      "url": null
+      "url": "https://sellercentral.amazon.com"
     },
     {
       "key": "ads_console",
@@ -27,6 +27,13 @@
   ],
   "client_files": [],
   "pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 UK (GBP)",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
@@ -72,9 +79,16 @@
     }
   ],
   "names": {
-    "base": "Nature Blends (UK) - Monthly Account Review"
+    "base": "Nature Blends - Monthly Account Review"
   },
   "all_pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Run Dec 3, 2026 \u00b7 L30 Nov 1 \u2013 Nov 30 \u00b7 UK (GBP)",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
