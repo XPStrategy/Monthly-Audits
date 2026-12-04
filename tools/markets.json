@@ -2,68 +2,536 @@
  "_note": "Marketplaces per hub account, used by tools/build_master.py to group the Account Hubs page by market. One entry per account x market x channel. perf = row id on hub/performance.html (Nov figures come from there); map_profile = Amazon Ads profile id in Marketplace Ad Pros for markets that are not a Performance Overview row (L30 ad spend / ACoS); none of the two = market is managed but not connected in MAP or MerchantSpring. goal: per market targets, fraction (0.30 = 30%), null = not set. Edit goals here; the hub rebuilds on the next publish or with tools/build_master.py.",
  "_ads_window": "2026-11-03 to 2026-12-02",
  "_ads_l30": {
-  "3669640256423889": {"cur": "CA$", "spend": 4249, "adsales": 17893},
-  "4338786718163541": {"cur": "CA$", "spend": 2137, "adsales": 4615},
-  "2283256790863234": {"cur": "CA$", "spend": 351, "adsales": 998},
-  "1003297775597640": {"cur": "CA$", "spend": 193, "adsales": 594},
-  "4267777217566623": {"cur": "$", "spend": 14226, "adsales": 49283},
-  "4181782042685628": {"cur": "$", "spend": 2284, "adsales": 10033}
+  "3669640256423889": {
+   "cur": "CA$",
+   "spend": 4249,
+   "adsales": 17893
+  },
+  "4338786718163541": {
+   "cur": "CA$",
+   "spend": 2137,
+   "adsales": 4615
+  },
+  "2283256790863234": {
+   "cur": "CA$",
+   "spend": 351,
+   "adsales": 998
+  },
+  "1003297775597640": {
+   "cur": "CA$",
+   "spend": 193,
+   "adsales": 594
+  },
+  "4267777217566623": {
+   "cur": "$",
+   "spend": 14226,
+   "adsales": 49283
+  },
+  "4181782042685628": {
+   "cur": "$",
+   "spend": 2284,
+   "adsales": 10033
+  }
  },
  "accounts": {
-  "advanced-bionutritionals": [{"mkt": "US", "ch": "SC", "perf": "advanced-bionutritionals", "goal": {"acos": null, "tacos": null}}],
-  "altun": [{"mkt": "US", "ch": "SC", "perf": "altun", "goal": {"acos": null, "tacos": null}, "note": "4 Amazon accounts; only Zesty Snackz in MAP"}],
+  "advanced-bionutritionals": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "advanced-bionutritionals",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "altun": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "altun",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "4 Amazon accounts; only Zesty Snackz in MAP"
+   }
+  ],
   "badass-moto": [
-   {"mkt": "US", "ch": "SC", "perf": "badass-moto", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "CA", "ch": "SC", "map_profile": "3669640256423889", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "UK", "ch": "SC", "perf": "badass-moto|Badass Moto Europe (UK)", "goal": {"acos": null, "tacos": null}, "note": "Badass Moto Europe brand in MAP"}],
-  "bingo1525": [{"mkt": "US", "ch": "SC", "perf": "bingo1525", "goal": {"acos": null, "tacos": null}}],
-  "blacksail-eyewear": [{"mkt": "US", "ch": "SC", "perf": "blacksail-eyewear", "goal": {"acos": null, "tacos": null}, "note": "Not in MAP or MerchantSpring yet"}],
-  "boroux": [{"mkt": "US", "ch": "SC", "perf": "boroux", "goal": {"acos": null, "tacos": null}}],
-  "cosmo-technologies": [{"mkt": "US", "ch": "SC", "perf": "cosmo-technologies", "goal": {"acos": null, "tacos": null}}],
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "badass-moto",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   },
+   {
+    "mkt": "CA",
+    "ch": "SC",
+    "map_profile": "3669640256423889",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   },
+   {
+    "mkt": "UK",
+    "ch": "SC",
+    "perf": "badass-moto|Badass Moto Europe (UK)",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Badass Moto Europe brand in MAP"
+   }
+  ],
+  "bingo1525": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "bingo1525",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "blacksail-eyewear": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "blacksail-eyewear",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Not in MAP or MerchantSpring yet"
+   }
+  ],
+  "boroux": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "boroux",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "cosmo-technologies": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "cosmo-technologies",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
   "displate": [
-   {"mkt": "US", "ch": "SC", "perf": "displate", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "DE", "ch": "SC", "goal": {"acos": null, "tacos": null}, "note": "Managed by Raahim; not connected in MAP"},
-   {"mkt": "FR", "ch": "SC", "goal": {"acos": null, "tacos": null}, "note": "Managed by Raahim; not connected in MAP"}],
-  "dzg-products": [{"mkt": "US", "ch": "SC", "perf": "dzg-products", "goal": {"acos": null, "tacos": null}}],
-  "inglesina": [{"mkt": "US", "ch": "VC", "perf": "inglesina", "goal": {"acos": null, "tacos": null}}],
-  "joes-trend": [{"mkt": "US", "ch": "SC", "perf": "joes-trend", "goal": {"acos": null, "tacos": null}}],
-  "kensingtonvalleytrading": [{"mkt": "US", "ch": "SC", "perf": "kensingtonvalleytrading", "goal": {"acos": null, "tacos": null}}],
-  "leading-choice-products": [{"mkt": "US", "ch": "SC", "perf": "leading-choice-products", "goal": {"acos": null, "tacos": null}}],
-  "md-buildingproducts": [{"mkt": "US", "ch": "VC", "perf": "md-buildingproducts", "goal": {"acos": null, "tacos": null}}],
-  "nature-blends": [{"mkt": "UK", "ch": "SC", "perf": "nature-blends", "goal": {"acos": null, "tacos": null}}],
-  "nutrivein": [{"mkt": "US", "ch": "SC", "perf": "nutrivein", "goal": {"acos": null, "tacos": null}}],
-  "savongoods": [{"mkt": "US", "ch": "SC", "perf": "savongoods", "goal": {"acos": null, "tacos": null}}],
-  "shinewater": [{"mkt": "US", "ch": "SC", "perf": "shinewater", "goal": {"acos": null, "tacos": null}}],
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "displate",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   },
+   {
+    "mkt": "DE",
+    "ch": "SC",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Ads + sales in MerchantSpring; search terms error there; not in MAP or Amazon Ads MCP"
+   },
+   {
+    "mkt": "FR",
+    "ch": "SC",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Ads + sales in MerchantSpring; search terms error there; not in MAP or Amazon Ads MCP"
+   }
+  ],
+  "dzg-products": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "dzg-products",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "inglesina": [
+   {
+    "mkt": "US",
+    "ch": "VC",
+    "perf": "inglesina",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "joes-trend": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "joes-trend",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "kensingtonvalleytrading": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "kensingtonvalleytrading",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "leading-choice-products": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "leading-choice-products",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "md-buildingproducts": [
+   {
+    "mkt": "US",
+    "ch": "VC",
+    "perf": "md-buildingproducts",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "nature-blends": [
+   {
+    "mkt": "UK",
+    "ch": "SC",
+    "perf": "nature-blends",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "MAP brand turned off; full data in MerchantSpring"
+   }
+  ],
+  "nutrivein": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "nutrivein",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "savongoods": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "savongoods",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "shinewater": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "shinewater",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
   "sidekick": [
-   {"mkt": "US", "ch": "SC", "perf": "sidekick", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "CA", "ch": "SC", "goal": {"acos": null, "tacos": null}, "note": "Ads need the XP login added in the CA Ads console"}],
-  "skysailconsumer": [{"mkt": "US", "ch": "SC", "perf": "skysailconsumer", "goal": {"acos": null, "tacos": null}}],
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "sidekick",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   },
+   {
+    "mkt": "CA",
+    "ch": "SC",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "No ad data in MAP (TrainedTo brand off) or MerchantSpring"
+   }
+  ],
+  "skysailconsumer": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "skysailconsumer",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
   "smart-cookie": [
-   {"mkt": "US", "ch": "SC", "perf": "smart-cookie", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "CA", "ch": "SC", "map_profile": "4338786718163541", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "UK", "ch": "SC", "goal": {"acos": null, "tacos": null}, "note": "No UK ads in MAP"}],
-  "southerndental": [{"mkt": "US", "ch": "SC", "perf": "southerndental", "goal": {"acos": null, "tacos": null}}],
-  "spring-mount-supply": [{"mkt": "US", "ch": "SC", "perf": "spring-mount-supply", "goal": {"acos": null, "tacos": null}}],
-  "steam-clip": [{"mkt": "US", "ch": "SC", "perf": "steam-clip", "goal": {"acos": null, "tacos": null}}],
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "smart-cookie",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   },
+   {
+    "mkt": "CA",
+    "ch": "SC",
+    "map_profile": "4338786718163541",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Ads in MAP; sales in MerchantSpring"
+   },
+   {
+    "mkt": "UK",
+    "ch": "SC",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Sales, ads and search terms in MerchantSpring only"
+   }
+  ],
+  "southerndental": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "southerndental",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "spring-mount-supply": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "spring-mount-supply",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "steam-clip": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "steam-clip",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
   "trailheads-apparel": [
-   {"mkt": "US", "ch": "SC", "perf": "trailheads-apparel", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "CA", "ch": "SC", "map_profile": "2283256790863234", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "UK", "ch": "SC", "goal": {"acos": null, "tacos": null}, "note": "No UK ads in MAP"},
-   {"mkt": "DE", "ch": "SC", "goal": {"acos": null, "tacos": null}, "note": "No DE ads in MAP"},
-   {"mkt": "AU", "ch": "SC", "goal": {"acos": null, "tacos": null}, "note": "Not connected in MAP"}],
-  "turmskin": [{"mkt": "US", "ch": "SC", "perf": "turmskin", "goal": {"acos": null, "tacos": null}}],
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "trailheads-apparel",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   },
+   {
+    "mkt": "CA",
+    "ch": "SC",
+    "map_profile": "2283256790863234",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "MAP ad data ends Nov 18, 2026"
+   },
+   {
+    "mkt": "UK",
+    "ch": "SC",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Sales in MAP; ads + search terms in MerchantSpring only"
+   },
+   {
+    "mkt": "DE",
+    "ch": "SC",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Sales in MAP; ads in MerchantSpring (search terms error)"
+   },
+   {
+    "mkt": "AU",
+    "ch": "SC",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Sales in MAP; ads + search terms in MerchantSpring only"
+   }
+  ],
+  "turmskin": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "turmskin",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
   "ultimate-footwear": [
-   {"mkt": "US", "ch": "SC", "perf": "ultimate-footwear", "goal": {"acos": null, "tacos": null}, "note": "Performance Overview total includes Vendor Central"},
-   {"mkt": "US", "ch": "VC", "map_profile": "4267777217566623", "goal": {"acos": null, "tacos": null}}],
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "ultimate-footwear",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Performance Overview total includes Vendor Central"
+   },
+   {
+    "mkt": "US",
+    "ch": "VC",
+    "map_profile": "4267777217566623",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
   "ultimate-washer": [
-   {"mkt": "US", "ch": "SC", "perf": "ultimate-washer", "goal": {"acos": null, "tacos": null}},
-   {"mkt": "CA", "ch": "SC", "map_profile": "1003297775597640", "goal": {"acos": null, "tacos": null}}],
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "ultimate-washer",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   },
+   {
+    "mkt": "CA",
+    "ch": "SC",
+    "map_profile": "1003297775597640",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Ads in MAP; sales in MerchantSpring"
+   }
+  ],
   "versa-group": [
-   {"mkt": "US", "ch": "SC", "perf": "versa-group", "goal": {"acos": null, "tacos": null}, "note": "Performance Overview total includes Vendor Central"},
-   {"mkt": "US", "ch": "VC", "map_profile": "4181782042685628", "goal": {"acos": null, "tacos": null}}],
-  "bohemiaskin": [{"mkt": "US", "ch": "SC", "perf": "bohemiaskin", "goal": {"acos": null, "tacos": null}}],
-  "gryphon": [{"mkt": "US", "ch": "SC", "perf": "gryphon", "goal": {"acos": null, "tacos": null}}],
-  "starline-provisions": [{"mkt": "US", "ch": "SC", "perf": "starline-provisions", "goal": {"acos": null, "tacos": null}}],
-  "sword-performance": [{"mkt": "US", "ch": "SC", "perf": "sword-performance", "goal": {"acos": null, "tacos": null}}]
- }
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "versa-group",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Performance Overview total includes Vendor Central"
+   },
+   {
+    "mkt": "US",
+    "ch": "VC",
+    "map_profile": "4181782042685628",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "bohemiaskin": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "bohemiaskin",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "gryphon": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "gryphon",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "starline-provisions": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "starline-provisions",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ],
+  "sword-performance": [
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "perf": "sword-performance",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    }
+   }
+  ]
+ },
+ "_source_check": "2026-12-04: MAP, MerchantSpring and Amazon Ads MCP checked per market; Amazon Ads MCP reaches NA profiles only"
 }
