@@ -3,8 +3,8 @@
   "client": "altun",
   "slug": "altun-f2e0d35f",
   "marketplace": "US",
-  "updated": "2026-11-14T22:53:09+00:00",
-  "updated_date": "2026-11-14",
+  "updated": "2026-12-07T18:37:05+00:00",
+  "updated_date": "2026-12-07",
   "items": [
     {
       "key": "drive_folder",
@@ -31,7 +31,7 @@
       "key": "new-to-brand",
       "file": "new-to-brand.html",
       "label": "New-to-Brand",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 NTB customers and orders by month and ad type, and the search terms that bring them",
+      "note": "Jan \u2013 Nov 2026 \u00b7 NTB customers and orders by month and ad type, and the search terms that bring them \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     },
@@ -39,7 +39,7 @@
       "key": "repeat-purchase",
       "file": "repeat-purchase.html",
       "label": "Repeat Purchase",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 Subscribe & Save, repeat and one-time buyers by month and by ASIN",
+      "note": "Jan \u2013 Nov 2026 \u00b7 Subscribe & Save, repeat and one-time buyers by month and by ASIN \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     },
@@ -47,7 +47,7 @@
       "key": "path-to-conversion",
       "file": "path-to-conversion.html",
       "label": "Path to Conversion",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 Ad types buyers saw in the 30 days before purchase, month by month",
+      "note": "Jan \u2013 Nov 2026 \u00b7 Ad types buyers saw in the 30 days before purchase, month by month \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     },
@@ -55,7 +55,7 @@
       "key": "time-to-conversion",
       "file": "time-to-conversion.html",
       "label": "Time to Conversion",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 Time from ad click to purchase by ad type",
+      "note": "Jan \u2013 Nov 2026 \u00b7 Time from ad click to purchase by ad type \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     }
@@ -68,7 +68,7 @@
       "key": "new-to-brand",
       "file": "new-to-brand.html",
       "label": "New-to-Brand",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 NTB customers and orders by month and ad type, and the search terms that bring them",
+      "note": "Jan \u2013 Nov 2026 \u00b7 NTB customers and orders by month and ad type, and the search terms that bring them \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     },
@@ -76,7 +76,7 @@
       "key": "repeat-purchase",
       "file": "repeat-purchase.html",
       "label": "Repeat Purchase",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 Subscribe & Save, repeat and one-time buyers by month and by ASIN",
+      "note": "Jan \u2013 Nov 2026 \u00b7 Subscribe & Save, repeat and one-time buyers by month and by ASIN \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     },
@@ -84,7 +84,7 @@
       "key": "path-to-conversion",
       "file": "path-to-conversion.html",
       "label": "Path to Conversion",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 Ad types buyers saw in the 30 days before purchase, month by month",
+      "note": "Jan \u2013 Nov 2026 \u00b7 Ad types buyers saw in the 30 days before purchase, month by month \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     },
@@ -92,7 +92,7 @@
       "key": "time-to-conversion",
       "file": "time-to-conversion.html",
       "label": "Time to Conversion",
-      "note": "Zesty Snackz \u00b7 Jan \u2013 Sep 2026 \u00b7 Time from ad click to purchase by ad type",
+      "note": "Jan \u2013 Nov 2026 \u00b7 Time from ad click to purchase by ad type \u00b7 November partial (attribution open until Dec 15)",
       "kind": "page",
       "section": "amc"
     }
