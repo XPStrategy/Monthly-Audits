@@ -22,8 +22,8 @@ Sources
     python3 tools/refresh_performance.py --repo . --plan --ads <ads_daily.json> --data-end 2026-11-28 --mtd-end 2026-11-30
     python3 tools/refresh_performance.py --repo . --ads <ads_daily.json> --ms <folder> [--raw <folder>] --data-end ... --mtd-end ...
 
-Targets (--sheet): the XPS PPC Alerts Master Sheet, one get_spreadsheet call for Targets, Config and Alerts (exact call in
-tools/build_targets.py), passed as the file the connector saved. Writes tools/targets.json; if the read fails the page
+Targets (--sheet): the XPS PPC Alerts Master Sheet as the .xlsx file Google Drive download_file_content saves
+(exportMimeType xlsx; exact call in tools/build_targets.py). Writes tools/targets.json; if the read fails the page
 keeps the last snapshot and shows its date.
 
 --plan prints the date windows and the stores that need getSalesByPeriod calls. Without --plan the page is rebuilt and

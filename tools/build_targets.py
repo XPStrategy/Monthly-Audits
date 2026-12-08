@@ -6,12 +6,15 @@ The sheet is owned by Operations (Romiel) and the PPC team; this script only rea
   Config   one row per MerchantSpring channel: Channel ID, currency, status, spend cap, CPA target, mandate notes
   Alerts   what fired (Status OPEN), with the $ over target and the written diagnosis
 
-Input: the Google Sheets connector's get_spreadsheet result for the three tabs, saved as returned. One call:
-    get_spreadsheet(spreadsheetId=SHEET_ID, includeGridData=true,
-                    ranges=["Targets!A1:O623", "Config!A1:N128", "Alerts!A1:U220"],
-                    fields=["sheets.properties.title", "sheets.data.rowData.values.formattedValue"])
-The result is large, so the connector writes it to a file; pass that file as --sheet. Ranges can grow: the script
-reads by header names, not column letters.
+Input (--sheet), any of, saved as the connector returned it:
+  - Google Drive download_file_content(fileId=SHEET_ID, exportMimeType=
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"): the connector saves the .xlsx to a file.
+    This is what the weekly refresh uses (the scheduled task has the Drive connection).
+  - Google Sheets get_spreadsheet(spreadsheetId=SHEET_ID, includeGridData=true,
+    ranges=["Targets!A1:O623", "Config!A1:N128", "Alerts!A1:U220"],
+    fields=["sheets.properties.title", "sheets.data.rowData.values.formattedValue"]): also saved to a file.
+  Both give identical targets.json. Do not use Drive read_file_content: it returns only a sample of each tab.
+The script reads by header names, not column letters, so added rows and columns are fine.
 
 Join: Config Channel ID = MerchantSpring channelId -> page row id (MS_CHANNELS in build_performance.py plus the ms
 stores in performance_markets.json, plus ALIAS below for rows the page does not get from MerchantSpring).
@@ -54,12 +57,79 @@ def channel_rows(repo):
     return out
 
 
+def read_text_export(t):
+    """Google Drive read_file_content text: '## Sheet name: <tab>' sections, each a CSV block."""
+    import csv, io
+    tabs = {}
+    parts = re.split(r"^## Sheet name: (.+)$", t, flags=re.M)
+    for name, body in zip(parts[1::2], parts[2::2]):
+        tabs[name.strip()] = [[c.strip() for c in r] for r in csv.reader(io.StringIO(body.strip("\n")))]
+    return tabs
+
+
+def read_xlsx(path):
+    """Google Drive download_file_content export (xlsx) -> {tab: [[cell text as the sheet shows it, ...]]}."""
+    import datetime as _dt
+    from openpyxl import load_workbook
+    wb = load_workbook(path, data_only=True, read_only=True)
+    tabs = {}
+    for ws in wb.worksheets:
+        if ws.title not in ("Targets", "Config", "Alerts"):
+            continue
+        rows = []
+        for r in ws.iter_rows():
+            out = []
+            for c in r:
+                v, f = c.value, (getattr(c, "number_format", "") or "")
+                if v is None:
+                    s = ""
+                elif isinstance(v, bool):
+                    s = str(v)
+                elif isinstance(v, (int, float)) and "%" in f:
+                    s = f"{round(v * 100, 4):g}%"
+                elif isinstance(v, (int, float)) and "$" in f:              # e.g. "$"0"/day" -> $50/day
+                    s = "$" + f"{v:,.2f}".rstrip("0").rstrip(".") + ("/day" if "/day" in f else "")
+                elif isinstance(v, float) and v.is_integer() and "." not in f:
+                    s = str(int(v))
+                elif isinstance(v, (_dt.datetime, _dt.date)):
+                    s = v.strftime("%b %d")
+                else:
+                    s = str(v)
+                out.append(s.strip())
+            rows.append(out)
+        tabs[ws.title] = rows
+    return tabs
+
+
 def read_sheet(path):
-    """get_spreadsheet result (as saved by the connector) -> {tab: [[cell, ...], ...]}."""
+    """The master sheet, saved as returned by a connector -> {tab: [[cell, ...], ...]}:
+    Google Drive download_file_content xlsx export (what the scheduled refresh uses), Google Sheets get_spreadsheet
+    (JSON with grid data), or a text export with '## Sheet name:' sections."""
+    if open(path, "rb").read(2) == b"PK":
+        tabs = read_xlsx(path)
+        for need in ("Targets", "Config", "Alerts"):
+            if need not in tabs:
+                sys.exit(f"sheet file has no {need} tab")
+        return tabs
     t = open(path, encoding="utf-8").read()
-    d = json.loads(t)
+    try:
+        d = json.loads(t)
+    except ValueError:
+        d = t
     if isinstance(d, list):                                                    # [{"type": "text", "text": "..."}]
-        d = json.loads(d[0]["text"])
+        d = d[0]["text"]
+        try:
+            d = json.loads(d)
+        except ValueError:
+            pass
+    if isinstance(d, dict) and isinstance(d.get("content"), str):
+        d = d["content"]
+    if isinstance(d, str):
+        tabs = read_text_export(d)
+        for need in ("Targets", "Config", "Alerts"):
+            if need not in tabs:
+                sys.exit(f"sheet file has no {need} tab")
+        return tabs
     d = d.get("content", d)
     tabs = {}
     for s in d["sheets"]:

@@ -81,7 +81,8 @@ and the $ over target; the account view adds a Targets & constraints block (targ
 CPA target, mandate notes, pending target changes, top 5 open alerts with diagnosis). Filter: off target, open alerts,
 no target set. `tools/build_targets.py` joins the sheet's Config Channel ID (= MerchantSpring channelId) to page rows and
 writes `tools/targets.json` (committed, so git keeps the target history). Each weekly refresh reads the sheet first:
-one `get_spreadsheet` call (exact call in the script's docstring), passed to `refresh_performance.py --sheet <file>`.
+Google Drive `download_file_content` with the xlsx export (the connector saves the .xlsx to a file; exact call in
+the script's docstring), passed to `refresh_performance.py --sheet <file>`. No service account needed.
 If the read fails, the page keeps the last snapshot and its date. Targets only, no data pull:
 `python3 tools/build_targets.py --repo . --sheet <file> --rerender`. To fix a gap, set the target in the sheet;
 a channel on the page under another row id goes in `ALIAS` in the script.
