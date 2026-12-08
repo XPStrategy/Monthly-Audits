@@ -1,0 +1,46 @@
+{
+"month": "2026-12",
+"run_date": "2026-12-08",
+"source": "flags.json",
+"waste": [
+"baby bed sleeper",
+"baby lounger pillow",
+"baby pillow",
+"cosleeping baby bed",
+"doc a tot",
+"dockatot",
+"dockatot deluxe",
+"infant lounger",
+"inglesina welcome pod",
+"inglesina welcome pod baby lounger",
+"portable baby bed",
+"portable baby lounger",
+"welcome pod"
+],
+"harvest": [
+"inglesina",
+"inglesina elysia nursing pillow",
+"inglesina nursing pillow",
+"inglesina welcome pod lounger"
+],
+"sqp": [],
+"waste_not_applied": [
+"baby bed sleeper",
+"baby lounger pillow",
+"baby pillow",
+"cosleeping baby bed",
+"doc a tot",
+"dockatot",
+"dockatot deluxe",
+"infant lounger",
+"portable baby bed",
+"portable baby lounger",
+"welcome pod"
+],
+"harvest_not_applied": [
+"inglesina",
+"inglesina elysia nursing pillow",
+"inglesina nursing pillow",
+"inglesina welcome pod lounger"
+]
+}

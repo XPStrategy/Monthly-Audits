@@ -80,7 +80,8 @@ def live_from_api(d):
     L["ad_groups"] = {str(_g(r, "adGroupId")) for r in f("live_ad_groups.json") or []
                       if on(r) and (not camp_on or str(_g(r, "campaignId")) in camp_on)}
     for r in f("live_keywords.json") or []:
-        if on(r) and low(_g(r, "matchType")) == "exact":
+        # an Exact keyword covers a term only while its campaign is enabled (paused campaigns do not serve)
+        if on(r) and low(_g(r, "matchType")) == "exact" and (not camp_on or str(_g(r, "campaignId")) in camp_on):
             L["exact"].add(low(_g(r, "keywordText")))
     for r in f("live_negatives.json") or []:
         mt = low(_g(r, "matchType")).replace("_", " ")
