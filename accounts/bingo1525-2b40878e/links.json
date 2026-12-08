@@ -3,8 +3,8 @@
   "client": "bingo1525",
   "slug": "bingo1525-2b40878e",
   "marketplace": "US",
-  "updated": "2026-12-02T19:54:57+00:00",
-  "updated_date": "2026-12-02",
+  "updated": "2026-12-08T16:20:04+00:00",
+  "updated_date": "2026-12-08",
   "items": [
     {
       "key": "drive_folder",
@@ -27,6 +27,13 @@
   ],
   "client_files": [],
   "pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
@@ -99,6 +106,13 @@
     "base": "BingO1525 - Monthly Account Review"
   },
   "all_pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
