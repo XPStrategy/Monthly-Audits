@@ -3,8 +3,8 @@
   "client": "trailheads-apparel",
   "slug": "trailheads-apparel-0ce99b2a",
   "marketplace": "US",
-  "updated": "2026-12-05T18:37:17+00:00",
-  "updated_date": "2026-12-05",
+  "updated": "2026-12-08T16:18:00+00:00",
+  "updated_date": "2026-12-08",
   "items": [
     {
       "key": "drive_folder",
@@ -27,6 +27,13 @@
   ],
   "client_files": [],
   "pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
@@ -134,6 +141,13 @@
     "base": "TrailHeads Apparel - Monthly Account Review"
   },
   "all_pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
