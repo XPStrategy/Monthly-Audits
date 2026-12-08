@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Targets, constraints and open alerts for hub/performance.html, from the XPS PPC Alerts Master Sheet.
+"""Targets and constraints for hub/performance.html, from the XPS PPC Alerts Master Sheet.
 
-The sheet is owned by Operations (Romiel) and the PPC team; this script only reads it. Three tabs:
+The sheet is owned by Operations (Romiel) and the PPC team; this script only reads it. Two tabs:
   Targets  account- and ASIN-level ACoS / TACoS targets (Current %), proposals waiting for approval (NEW %)
   Config   one row per MerchantSpring channel: Channel ID, currency, status, spend cap, CPA target, mandate notes
-  Alerts   what fired (Status OPEN), with the $ over target and the written diagnosis
+The page does not show the sheet's Alerts tab (removed Dec 8, 2026 at Guilherme's request).
 
 Input (--sheet), any of, saved as the connector returned it:
   - Google Drive download_file_content(fileId=SHEET_ID, exportMimeType=
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"): the connector saves the .xlsx to a file.
     This is what the weekly refresh uses (the scheduled task has the Drive connection).
   - Google Sheets get_spreadsheet(spreadsheetId=SHEET_ID, includeGridData=true,
-    ranges=["Targets!A1:O623", "Config!A1:N128", "Alerts!A1:U220"],
+    ranges=["Targets!A1:O623", "Config!A1:N128"],
     fields=["sheets.properties.title", "sheets.data.rowData.values.formattedValue"]): also saved to a file.
   Both give identical targets.json. Do not use Drive read_file_content: it returns only a sample of each tab.
 The script reads by header names, not column letters, so added rows and columns are fine.
@@ -35,8 +35,8 @@ sys.path.insert(0, HERE)
 
 SHEET_ID = "1Qzj2fkWHC_pLG4IYF8NVNa1wLLuKU4u7hQV82AIFRUo"
 SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit"
-GID = {"Targets": "2020281075", "Alerts": "1115083611", "Config": "1027863510"}
-ALERT_MULT = 1.3          # the sheet's alert line: target x 1.3 (e.g. 30% ACoS -> 39%)
+GID = {"Targets": "2020281075", "Config": "1027863510"}
+ALERT_MULT = 1.3          # page colours: amber up to 30% over target, red beyond (same line the sheet's alerts use)
 # Config channels that are on the page under a row the page does not get from MerchantSpring
 ALIAS = {"104485913": "blacksail-eyewear", "15401083": "gryphon", "104193654": "starline-provisions",
          "70740237": "sword-performance"}
@@ -74,7 +74,7 @@ def read_xlsx(path):
     wb = load_workbook(path, data_only=True, read_only=True)
     tabs = {}
     for ws in wb.worksheets:
-        if ws.title not in ("Targets", "Config", "Alerts"):
+        if ws.title not in ("Targets", "Config"):
             continue
         rows = []
         for r in ws.iter_rows():
@@ -107,7 +107,7 @@ def read_sheet(path):
     (JSON with grid data), or a text export with '## Sheet name:' sections."""
     if open(path, "rb").read(2) == b"PK":
         tabs = read_xlsx(path)
-        for need in ("Targets", "Config", "Alerts"):
+        for need in ("Targets", "Config"):
             if need not in tabs:
                 sys.exit(f"sheet file has no {need} tab")
         return tabs
@@ -126,7 +126,7 @@ def read_sheet(path):
         d = d["content"]
     if isinstance(d, str):
         tabs = read_text_export(d)
-        for need in ("Targets", "Config", "Alerts"):
+        for need in ("Targets", "Config"):
             if need not in tabs:
                 sys.exit(f"sheet file has no {need} tab")
         return tabs
@@ -137,7 +137,7 @@ def read_sheet(path):
         for r in (s.get("data") or [{}])[0].get("rowData", []):
             rows.append([(c.get("formattedValue") or "").strip() for c in r.get("values", [])])
         tabs[s["properties"]["title"]] = rows
-    for need in ("Targets", "Config", "Alerts"):
+    for need in ("Targets", "Config"):
         if need not in tabs:
             sys.exit(f"sheet file has no {need} tab")
     return tabs
@@ -180,7 +180,6 @@ def build(repo, sheet_path):
     ch2row = channel_rows(repo)
     _, cfg = table(tabs["Config"], "Client", stop_blank=True)
     _, tg = table(tabs["Targets"], "Client")
-    _, al = table(tabs["Alerts"], "Alert ID")
     cfg = [c for c in cfg if c.get("Channel")]
     by_channel = {c["Channel"]: c for c in cfg}
     pm = json.load(open(os.path.join(repo, "tools", "performance_markets.json"), encoding="utf-8"))
@@ -189,7 +188,7 @@ def build(repo, sheet_path):
     page_rows = [r["id"] for r in json.loads(h[i:h.index(";</script>", i)])["rows"]]
 
     rows = defaultdict(lambda: {"targets": {}, "byChannel": [], "pending": [], "other": [], "asin": 0,
-                                "channels": [], "notes": [], "cap": [], "cpa": [], "alerts": [], "monitor": []})
+                                "channels": [], "notes": [], "cap": [], "cpa": []})
     unmatched = set()
 
     def row_of(channel):
@@ -262,32 +261,11 @@ def build(repo, sheet_path):
             main = max(use, key=lambda v: v[2])                    # channel with the most active ASINs
             rows[rid]["targets"][key] = {"v": main[0], "mixed": len(distinct) > 1, "range": distinct}
 
-    # Alerts: open only
-    for a in al:
-        if (a.get("Status") or "").upper() != "OPEN":
-            continue
-        rid, c = row_of(a.get("Channel", ""))
-        if not rid:
-            continue
-        rows[rid]["alerts"].append({
-            "id": a.get("Alert ID"), "date": a.get("Date"), "metric": a.get("Metric"),
-            "scope": "account" if a.get("Product ID") == "(account)" else a.get("Product ID"),
-            "tier": a.get("Tier"), "value": a.get("Fresh Value"), "target": a.get("Target"),
-            "trend": a.get("Trend (prior 7d -> settled 7d)") or a.get("Trend (prior 7d → settled 7d)", ""),
-            "sev": money(a.get("Severity ($)")) or 0.0, "cur": SYM.get((c or {}).get("Currency", "USD"), "$"),
-            "diag": a.get("Diagnosis", ""), "channel": a.get("Channel"), "owner": a.get("PPC Owner", ""),
-            "sales": a.get("Sales (WoW)", ""), "mix": a.get("Organic vs Ad", "")})
-
     out = {}
     for rid, R in rows.items():
         live = {k: v["v"] for k, v in R["targets"].items()}           # a proposal equal to the live target is stale
         R["pending"] = [p for p in R["pending"] if live.get(METRIC.get(p["metric"].lower())) != p["new"]]
-        R["alerts"].sort(key=lambda x: -x["sev"])
-        R["alertN"] = len(R["alerts"])
-        R["alertSev"] = round(sum(x["sev"] for x in R["alerts"]), 2)
-        R["alertCur"] = R["alerts"][0]["cur"] if R["alerts"] else ""
-        R["alerts"] = R["alerts"][:5]
-        out[rid] = {k: v for k, v in R.items() if v not in ([], {}, 0, "") or k in ("targets", "alertN")}
+        out[rid] = {k: v for k, v in R.items() if v not in ([], {}, 0, "") or k == "targets"}
 
     gaps = []
     for rid in page_rows:
@@ -295,7 +273,7 @@ def build(repo, sheet_path):
         miss = [m for m in ("acos", "tacos") if m not in t]
         if miss:
             gaps.append(f"{rid}: no {' / '.join(x.upper().replace('ACOS', 'ACoS').replace('TACOS', 'TACoS') for x in miss)} target")
-    res = {"_note": "Generated by tools/build_targets.py from the XPS PPC Alerts Master Sheet (Targets, Config, Alerts). "
+    res = {"_note": "Generated by tools/build_targets.py from the XPS PPC Alerts Master Sheet (Targets, Config). "
                     "Do not edit by hand: change the sheet; the weekly Performance Overview refresh rewrites this file.",
            "asOf": date.today().isoformat(), "sheet": SHEET_URL, "gid": GID, "alertMult": ALERT_MULT,
            "rows": {k: out[k] for k in sorted(out)}, "gaps": gaps, "unmatched": sorted(unmatched)}
@@ -330,8 +308,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     p, res, page_rows = build(a.repo, a.sheet)
     with_t = sum(1 for r in page_rows if res["rows"].get(r, {}).get("targets"))
-    n_al = sum(r.get("alertN", 0) for r in res["rows"].values())
-    print(f"[done] {p}: {with_t} of {len(page_rows)} page rows have targets; {n_al} open alerts on page rows")
+    print(f"[done] {p}: {with_t} of {len(page_rows)} page rows have targets")
     for g in res["gaps"]:
         print("GAP:", g)
     for u in res["unmatched"]:

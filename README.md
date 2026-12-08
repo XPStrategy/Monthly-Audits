@@ -74,13 +74,13 @@ Same AM / PPC / status filters as the Account Hubs page.
 
 Source: MerchantSpring (what clients see), US marketplace (UK for Nature Blends). Badass Moto is not in MerchantSpring and falls back to MAP.
 
-**Targets, constraints and alerts (from Dec 8, 2026).** Each ACoS / TACoS cell shows the account target from the
-XPS PPC Alerts Master Sheet (Operations owns it; the hub only reads it) and the gap in points: green at or under target,
-amber up to the alert line (target x 1.3, same as the Slack alerts), red above it. An Alerts column shows the OPEN alerts
-and the $ over target; the account view adds a Targets & constraints block (targets, ASIN-level target count, spend cap,
-CPA target, mandate notes, pending target changes, top 5 open alerts with diagnosis). Filter: off target, open alerts,
-no target set. `tools/build_targets.py` joins the sheet's Config Channel ID (= MerchantSpring channelId) to page rows and
-writes `tools/targets.json` (committed, so git keeps the target history). Each weekly refresh reads the sheet first:
+**Targets and constraints (from Dec 8, 2026).** Each ACoS / TACoS cell shows the account target from the
+XPS PPC Alerts Master Sheet (Operations owns it; the hub only reads its Targets and Config tabs) and the gap in points:
+green at or under target, amber up to 30% over, red 30% or more over. The account view adds a Targets & constraints
+block (targets, ASIN-level target count, spend cap, CPA target, mandate notes, pending and recent target changes).
+Filter: off target, no target set. The sheet's Alerts tab is not shown (removed Dec 8 at Guilherme's request).
+`tools/build_targets.py` joins the sheet's Config Channel ID (= MerchantSpring channelId) to page rows and writes
+`tools/targets.json` (committed, so git keeps the target history). Each weekly refresh reads the sheet first:
 Google Drive `download_file_content` with the xlsx export (the connector saves the .xlsx to a file; exact call in
 the script's docstring), passed to `refresh_performance.py --sheet <file>`. No service account needed.
 If the read fails, the page keeps the last snapshot and its date. Targets only, no data pull:

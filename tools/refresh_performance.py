@@ -368,13 +368,12 @@ def main():
 
     mtd = {"start": W["mtd"]["cur"][0].isoformat(), "end": mtd_end.isoformat(),
            "pstart": W["mtd"]["prior"][0].isoformat(), "pend": W["mtd"]["prior"][1].isoformat()}
-    # targets, constraints and open alerts from the master sheet (a failure keeps the last snapshot, it never blocks the refresh)
+    # targets and constraints from the master sheet (a failure keeps the last snapshot, it never blocks the refresh)
     if a.sheet:
         try:
             import build_targets as BT
             _, tg, _ = BT.build(a.repo, a.sheet)
-            notes.append(f"targets.json refreshed from the master sheet: {sum(1 for r in tg['rows'].values() if r.get('targets'))} rows with targets, "
-                         f"{sum(r.get('alertN', 0) for r in tg['rows'].values())} open alerts")
+            notes.append(f"targets.json refreshed from the master sheet: {sum(1 for r in tg['rows'].values() if r.get('targets'))} rows with targets")
             notes += [f"targets gap: {g}" for g in tg["gaps"]] + [f"targets unmatched: {u}" for u in tg["unmatched"]]
         except (Exception, SystemExit) as ex:
             notes.append(f"master sheet not read ({ex}); page keeps targets.json as of {BP.load_targets().get('asOf', 'never')}")
