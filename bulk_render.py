@@ -94,17 +94,17 @@ def render_blocks(bulk, acct, lag=None):
 
     # ---- budgets
     b = bulk["budgets"]
-    rows = [[esc(x["campaign"]), money(x["budget"]), money(x["suggested"]), pct(x["tib"]), pct(x["acos_l30"]),
-             f'{money(x["missed_sales"][0])}–{money(x["missed_sales"][1])}'] for x in b["included"]]
-    body = table([("Campaign", 0), ("Daily Budget", 1), ("New Budget", 1), ("Time in Budget", 1), ("ACoS 30d", 1), ("Est. Missed Sales 7d", 1)], rows) if rows \
-        else '<p class="bulk-none">No budget-constrained campaign is at or below the reference ACoS.</p>'
+    rows = [[esc(x["campaign"]), money(x["budget"]), money(x.get("new_budget")), pct(x["tib"]), num(x.get("cap_days")), pct(x["acos_l30"]),
+             money(x["suggested"])] for x in b["included"]]
+    body = table([("Campaign", 0), ("Daily Budget", 1), ("New Budget", 1), ("Time in Budget", 1), ("Days at Budget 30d", 1), ("ACoS 30d", 1), ("Amazon Suggested", 1)], rows) if rows \
+        else '<p class="bulk-none">No out-of-budget campaign is at or below the account\'s Sponsored Products ACoS.</p>'
     exc = ""
     if b["excluded"]:
-        er = [[esc(x["campaign"]), money(x["budget"]), money(x["suggested"]), pct(x["tib"]), pct(x["acos_l30"]), esc(x["reason"])] for x in b["excluded"]]
-        exc = f'<details><summary>{len(er)} constrained campaigns not in the file</summary>{table([("Campaign", 0), ("Daily Budget", 1), ("Amazon Suggested", 1), ("Time in Budget", 1), ("ACoS 30d", 1), ("Reason", 0)], er)}</details>'
+        er = [[esc(x["campaign"]), money(x["budget"]), money(x.get("budget_needed")), pct(x["tib"]), pct(x["acos_l30"]), esc(x["reason"])] for x in b["excluded"]]
+        exc = f'<details><summary>{len(er)} out-of-budget campaigns not in the file</summary>{table([("Campaign", 0), ("Daily Budget", 1), ("Budget to Stay Live", 1), ("Time in Budget", 1), ("ACoS 30d", 1), ("Reason", 0)], er)}</details>'
     out["budgets"] = card(tag, "Budget updates", dl(acct, f.get("budgets"), "Budget file"),
-                          [f"<b>{len(b['included'])}</b> campaign{'' if len(b['included']) == 1 else 's'} updated", f"Reference ACoS <b>{pct(T, 1)}</b>", f"Budget check {esc(b.get('window'))}"],
-                          b["rule"], body, exc + foot, "Amazon Ads budget recommendations and campaign reports")
+                          [f"<b>{len(b['included'])}</b> campaign{'' if len(b['included']) == 1 else 's'} updated", f"Account SP ACoS (60 days) <b>{pct(T, 1)}</b>", f"Time in budget measured {esc(b.get('window'))}"],
+                          b["rule"], body, exc + foot, "Amazon Ads campaign reports and budget recommendations")
 
     # ---- negatives
     n = bulk["negatives"]
@@ -151,14 +151,14 @@ def render_blocks(bulk, acct, lag=None):
     out["products"] = card(tag, "Products selling with little or no ad spend", dl(acct, f.get("product_push"), "Product push file"),
                            [f"<b>{sum(1 for x in p['push'] if x.get('file'))}</b> ASINs in file", f"New campaign <b>{esc(p.get('campaign'))}</b>",
                             f"Daily budget <b>{money(p.get('daily_budget'))}</b>", f"Default bid <b>{money(p['auto_bid'], 2)}</b>"],
-                           p["rule"] + " Under-invested = spend share below 0.7x sales share (listed, not in the file).", body, foot, "Seller Central Business Reports and FBA inventory planning report; Amazon Ads advertised product reports")
+                           p["rule"] + " Under-invested = spend share below 0.7x sales share (listed, not in the file).", body, foot, "Seller Central Business Reports and FBA inventory planning report (stock guard for the file only); Amazon Ads advertised product reports")
     # ---- overview: one list of every file, with a link to the tab that explains it
     S = lambda x: f'<a href="#{x}">{ {"wasted": "Wasted Spend", "harvest": "Harvest", "products": "Products", "budgets": "Budgets & Q4"}[x]} &rarr;</a>'
     items = [("negatives", "Negative keywords", f"{len(n['included'])} terms · {n['rows']} rows · {money(n['spend'])} zero-order spend", "wasted"),
              ("harvest_search_terms", "Harvest: search terms to Exact", f"{len(h['included'])} keywords · new campaign {money(h.get('daily_budget'))}/day", "harvest"),
              ("harvest_sqp", "Harvest: SQP queries to Exact", f"{len(q['included'])} keywords · new campaign {money(q.get('daily_budget'))}/day", "harvest"),
              ("product_push", "Product push (Auto)", f"{sum(1 for x in p['push'] if x.get('file'))} ASINs · new campaign {money(p.get('daily_budget'))}/day", "products"),
-             ("budgets", "Budget updates", f"{len(b['included'])} campaign{'' if len(b['included']) == 1 else 's'} · {len(b['excluded'])} constrained campaign{'' if len(b['excluded']) == 1 else 's'} left out", "budgets")]
+             ("budgets", "Budget updates", f"{len(b['included'])} campaign{'' if len(b['included']) == 1 else 's'} · {len(b['excluded'])} out-of-budget campaign{'' if len(b['excluded']) == 1 else 's'} left out", "budgets")]
     rows = [[esc(lbl), esc(det), dl(acct, f.get(k), "Download") if f.get(k) else "No rows this month", S(tab)] for k, lbl, det, tab in items]
     out["overview"] = f"""<div class="card bulk"><div class="bulk-head"><div><div class="bulk-tag">{tag}</div><h3>Bulk Upload Files</h3></div></div>
   <p class="bulk-rule">Amazon Ads bulksheets built from this review's data. Each tab explains the rule and lists what was left out. Review before uploading in Amazon Ads &rarr; Bulk operations.</p>

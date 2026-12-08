@@ -92,18 +92,18 @@ SECTION_SOURCES = {
     "campaigns": "Amazon Ads campaign and search term reports; Amazon Ads budget recommendations",
     "wasted": "Amazon Ads search term reports, conversion-complete window",
     "harvest": "Amazon Ads search term reports, conversion-complete window; Brand Analytics Search Query Performance",
-    "products": "Amazon Ads advertised product reports; Seller Central Business Reports and FBA inventory planning report",
-    "budgets": "Amazon Ads budget recommendations; Seller Central Business Reports",
+    "products": "Amazon Ads advertised product reports; Seller Central Business Reports",
+    "budgets": "Amazon Ads campaign reports and budget recommendations; Seller Central Business Reports",
 }
 NO_SC_SOURCES = {"overview": "Amazon Ads campaign reports", "trends": "Amazon Ads campaign reports",
                  "harvest": "Amazon Ads search term reports, conversion-complete window",
-                 "products": "Amazon Ads advertised product reports", "budgets": "Amazon Ads budget recommendations"}
+                 "products": "Amazon Ads advertised product reports", "budgets": "Amazon Ads campaign reports and budget recommendations"}
 # Total sales from Amazon order data outside Seller Central reports (no Brand Analytics / FBA inventory).
 ORDERS_SOURCES = {"overview": "Amazon order data (total sales) and Amazon Ads campaign reports",
                   "trends": "Amazon order data (total sales) and Amazon Ads campaign reports",
                   "harvest": "Amazon Ads search term reports, conversion-complete window",
                   "products": "Amazon Ads advertised product reports",
-                  "budgets": "Amazon Ads budget recommendations; Amazon order data (total sales)"}
+                  "budgets": "Amazon Ads campaign reports and budget recommendations; Amazon order data (total sales)"}
 SOURCE_MODE = None
 _BOUND = re.compile(r'<table|<h2|<h3|<h4|</section>')
 
@@ -401,13 +401,36 @@ def tab_ad_spend(f):
 </section>"""
 
 
+def _flag_pill(n):
+    if not n or n < 2:
+        return '<span class="pill pill-cls">New</span>'
+    return f'<span class="pill {"pill-flag" if n >= 3 else "pill-STRONG"}" style="white-space:nowrap;max-width:none">{n} reviews</span>'
+
+
+def _status_pill(st):
+    if st is None:
+        return '<span class="neu">own brand</span>'
+    return f'<span class="pill {"pill-ok" if st == "Applied" else "pill-flag" if st == "Not applied" else "pill-off"}" style="white-space:nowrap;max-width:none">{esc(st)}</span>'
+
+
+def _prior_note(f):
+    fu = f.get("followup") or {}
+    if not fu.get("prior"):
+        return "This is the account's first review, so every item is new."
+    return "Compared with the " + " and ".join(p["label"] for p in fu["prior"]) + " review" + ("s" if len(fu["prior"]) > 1 else "") + "."
+
+
 def tab_strategy(f):
     sm = f["strategy_mix"]
-    d = donut([(s["name"], s["spend"]) for s in sm])
+    d = donut([(s["name"], s["spend"]) for s in sm if s["spend"] > 0])
+    ns = '<span class="neu">no spend</span>'
     rows = [[esc(s["name"]), num(s["targets"]), money(s["spend"]), pct(s["share"]), money(s["sales"]), pct(s["sales_share"]),
-             pct(s["acos"]), money(s["cpc"], 2), pct(s["cvr"], 2)] for s in sm]
+             pct(s["acos"]), money(s["cpc"], 2), pct(s["cvr"], 2)] if s["spend"] > 0 else [esc(s["name"]), ns, money(0), pct(0), "—", "—", "—", "—", "—"] for s in sm]
     t = table([("Strategy", 0), ("Targets", 1), ("Spend", 1), ("Spend Share", 1), ("Ad Sales", 1), ("Sales Share", 1),
                ("ACoS", 1), ("CPC", 1), ("CVR", 1)], rows, "data compact bucket")
+    zero = [s["name"] for s in sm if s["spend"] <= 0]
+    znote = f'<p class="sub">No spend in the last 30 days: {esc(", ".join(zero))}.</p>' if zero else ""
+    sm_all = sm; sm = [s for s in sm if s["spend"] > 0]
     bars = hbars([(s["name"], s["acos"]) for s in sm], color=PAL[4])
     share = "".join(f'<div class="hbar"><span class="n">{esc(s["name"])}</span><span class="t">'
                     f'<span style="width:{s["share"]*100:.1f}%;background:{PAL[0]}"></span></span><span class="v">{pct(s["share"])}</span></div>'
@@ -416,8 +439,8 @@ def tab_strategy(f):
     return f"""
 <section id="strategy">
   <h2>Strategy Mix</h2>
-  <p class="note">Every Sponsored Products and Sponsored Brands target in the last 30 days, classified by what it targets: own brand terms, own ASINs, generic terms, categories, competitor terms or ASINs, and Auto.</p>
-  <div class="card"><div class="donut-row single"><div class="donut-col">{d}</div><div>{t}</div></div></div>
+  <p class="note">Every Sponsored Products and Sponsored Brands target in the last 30 days, classified by what it targets. Brand Defense = keywords with the brand's own terms; PDP Defense = product targets on the brand's own ASINs (its own detail pages). All seven strategies are always listed.</p>
+  <div class="card"><div class="donut-row single"><div class="donut-col">{d}</div><div>{t}{znote}</div></div></div>
   <div class="two-col">
     <div class="card"><h3>Spend share vs sales share</h3>
       <div class="chlegend" style="display:flex;gap:16px"><div class="lg"><span style="background:{PAL[0]}"></span>Spend share</div><div class="lg"><span style="background:{PAL[2]}"></span>Sales share</div></div>{share}</div>
@@ -483,9 +506,24 @@ def tab_wasted(f):
     lab = {"AUTO": "Auto", "BROAD": "Broad", "PHRASE": "Phrase", "EXACT": "Exact", "PT": "Product targeting"}
     d1 = donut([(lab[k], v) for k, v in sorted(w["by_source"].items(), key=lambda x: -x[1])])
     d2 = donut(sorted([(k, v["spend"]) for k, v in w["by_class"].items()], key=lambda x: -x[1]))
-    trows = [[esc(t["term"].upper() if t["class"] == "ASIN" else t["term"]), f'<span class="pill pill-cls">{esc(t["class"])}</span>', lab.get(t["main_source"], t["main_source"]),
+    has_fu = bool(w.get("followup")); fu = w.get("followup") or {}
+    trows = [[esc(t["term"].upper() if t["class"] == "ASIN" else t["term"])] + ([_flag_pill(t.get("reviews")), _status_pill(t.get("status"))] if has_fu else []) +
+             [f'<span class="pill pill-cls">{esc(t["class"])}</span>', lab.get(t["main_source"], t["main_source"]),
               money(t["spend"]), num(t["clicks"]), num(t["impressions"]), num(t["campaigns"])] for t in w["top_terms"]]
-    tt = table([("Search Term", 0), ("Type", 0), ("Main Source", 0), ("Spend", 1), ("Clicks", 1), ("Impr.", 1), ("Campaigns", 1)], trows)
+    tt = table([("Search Term", 0)] + ([("Flagged", 0), ("Status", 0)] if has_fu else []) + [("Type", 0), ("Main Source", 0), ("Spend", 1), ("Clicks", 1), ("Impr.", 1), ("Campaigns", 1)], trows)
+    fu_html = ""
+    if has_fu:
+        fl = (f.get("followup") or {}).get("files", {}).get("negatives"); last = (f.get("followup") or {}).get("last")
+        file_line = (f'<div class="stat {"good" if fl["applied"] == fl["terms"] else "warn"}"><div class="kc-label">{esc(last)} negatives file</div><div class="v">{fl["applied"]} of {fl["terms"]}</div>'
+                     f'<div class="s">terms from that file are negated in the account now ({fl["rows"]} rows in the file). {len(fl["still_flagged"])} of the terms not applied are flagged again this review.</div></div>') if fl else \
+                    '<div class="stat"><div class="kc-label">Last review\'s negatives file</div><div class="v">—</div><div class="s">No negatives file was published with the last review.</div></div>'
+        fu_html = f"""<div class="three-col">
+      <div class="stat {'bad' if fu['repeat_n'] else 'good'}"><div class="kc-label">Flagged again, not applied</div><div class="v">{fu['repeat_n']}</div>
+        <div class="s">zero-order terms flagged in 2+ reviews in a row and still not negated · {money(fu['repeat_spend'])} in this window{f" · {fu['repeat3_n']} in 3 reviews" if fu['repeat3_n'] else ''}</div></div>
+      <div class="stat info"><div class="kc-label">Applied / Not applied</div><div class="v">{fu['applied_n']} / {fu['not_applied_n']}</div>
+        <div class="s">of the {fu['listed']} zero-order terms with 5+ clicks: {money(fu['applied_spend'])} already negated or in a campaign that is now paused ({fu.get('applied_paused_n', 0)} paused), {money(fu['not_applied_spend'])} still open{f" · {fu['own_n']} own-brand terms are not negative candidates" if fu['own_n'] else ''}</div></div>
+      {file_line}</div>
+  <p class="note">{_prior_note(f)} Applied = the term is negated now in every enabled ad group where it spent (negative exact, or a negative phrase contained in it; ad-group or campaign level), or no ad group where it spent is still enabled. A term negated in only some of those ad groups is Not applied, and the file adds only the missing ones. Applied terms are left out of the negatives file.</p>"""
     grows = [[esc(t["target"]), esc(t["type"].title() if t["type"] != "ASIN" else "ASIN"),
               f'<span class="trunc" style="display:inline-block" title="{esc(t["campaign"])}">{esc(t["campaign"])}</span>',
               money(t["spend"]), num(t["clicks"]), num(t["impressions"])] for t in w["top_targets"]]
@@ -501,7 +539,8 @@ def tab_wasted(f):
     <div class="donut-col"><h4>Actionable waste by source</h4>{d1}</div>
     <div class="donut-col"><h4>Actionable waste by query type</h4>{d2}</div>
   </div>{cov_note}<!--chart-end-->
-  <div class="card"><h3>Top zero-order search terms (5+ clicks)</h3>{tt}
+  {fu_html}
+  <div class="card"><h3>Zero-order search terms (5+ clicks){": repeat items first" if has_fu else ""}</h3>{tt}
   <p class="sub">Own-brand terms with zero orders point to a listing or stock issue, not a negative. ASIN terms are negated as product targets.</p></div>
   <div class="card"><h3>Top zero-order keywords and targets</h3>{gt}</div>
 </section>"""
@@ -514,11 +553,31 @@ def tab_harvest(f):
       <div class="kpi"><div class="kpi-label">PRIME / STRONG / WATCH</div><div class="kpi-value">{tiers.get('PRIME',{}).get('n',0)} / {tiers.get('STRONG',{}).get('n',0)} / {tiers.get('WATCH',{}).get('n',0)}</div><div class="kpi-meta">PRIME sales {money(tiers.get('PRIME',{}).get('sales',0))}</div></div>
       <div class="kpi"><div class="kpi-label">Exact share of SP spend</div><div class="kpi-value">{pct(h['exact_spend_share'])}</div><div class="kpi-meta">last 30 days · prior 30 days {pct(h['exact_spend_share_p30'])}</div></div>
       <div class="kpi"><div class="kpi-label">Exact ACoS / sales share</div><div class="kpi-value">{pct(h['exact_acos'])}</div><div class="kpi-meta">{pct(h['exact_sales_share'])} of SP sales</div></div></div>"""
-    rows = [[esc(r["term"].upper() if r["class"] == "ASIN" else r["term"]), f'<span class="pill pill-{r["tier"]}">{r["tier"]}</span>',
+    has_fu = bool(h.get("followup")); fu = h.get("followup") or {}
+    rows = [[esc(r["term"].upper() if r["class"] == "ASIN" else r["term"])] + ([_flag_pill(r.get("reviews")), _status_pill(r.get("status"))] if has_fu else []) +
+            [f'<span class="pill pill-{r["tier"]}">{r["tier"]}</span>',
              f'<span class="pill pill-cls">{esc(r["class"])}</span>', ", ".join(x.title() for x in r["sources"]), money(r["sales"]),
              num(r["orders"]), num(r["clicks"]), money(r["spend"]), pct(r["acos"]), pct(r["cvr"]), money(r["cpc"], 2), r["action"]] for r in h["rows"]]
-    t = table([("Search Term", 0), ("Tier", 0), ("Type", 0), ("Converting From", 0), ("Sales", 1), ("Orders", 1), ("Clicks", 1),
+    t = table([("Search Term", 0)] + ([("Flagged", 0), ("Status", 0)] if has_fu else []) + [("Tier", 0), ("Type", 0), ("Converting From", 0), ("Sales", 1), ("Orders", 1), ("Clicks", 1),
                ("Spend", 1), ("ACoS", 1), ("CVR", 1), ("CPC", 1), ("Add As", 0)], rows)
+    fu_html = ""
+    if has_fu:
+        ff = (f.get("followup") or {}).get("files", {}); last = (f.get("followup") or {}).get("last")
+        hk = [ff[k] for k in ("harvest_search_terms", "harvest_sqp") if k in ff]
+        if hk:
+            ap_, tot_ = sum(x["applied"] for x in hk), sum(x["keywords"] for x in hk)
+            made = [x["campaign"] for x in hk if x.get("campaign_exists")]
+            file_line = (f'<div class="stat {"good" if ap_ == tot_ else "warn"}"><div class="kc-label">{esc(last)} harvest files</div><div class="v">{ap_} of {tot_}</div>'
+                         f'<div class="s">keywords from those files are on Exact in the account now. {"The new harvest campaign from the file exists." if made else "The new campaigns named in the files are not in the account."}</div></div>')
+        else:
+            file_line = '<div class="stat"><div class="kc-label">Last review\'s harvest files</div><div class="v">—</div><div class="s">No harvest file was published with the last review.</div></div>'
+        fu_html = f"""<div class="three-col">
+      <div class="stat {'bad' if fu['repeat_n'] else 'good'}"><div class="kc-label">Flagged again, not applied</div><div class="v">{fu['repeat_n']}</div>
+        <div class="s">converting terms flagged in 2+ reviews in a row and still not on Exact · {money(fu['repeat_sales'])} sales in this window{f" · {fu['repeat3_n']} in 3 reviews" if fu['repeat3_n'] else ''}</div></div>
+      <div class="stat info"><div class="kc-label">Not applied this review</div><div class="v">{fu['not_applied_n']}</div>
+        <div class="s">converting terms with 2+ orders and no Exact keyword. Terms already on Exact are not listed and not in the harvest file.</div></div>
+      {file_line}</div>
+  <p class="note">{_prior_note(f)} Applied = an Exact keyword with the same text exists. Checked against: {esc(fu.get('exact_source'))}.</p>"""
     sqp_html = '<div class="card"><h3>Search Query Performance</h3><p class="sub">Not available: Seller Central (Brand Analytics) is not connected for this account.</p></div>'
     if sq:
         cov_cls = {"Exact": "pill-ok", "Phrase": "pill-STRONG", "Broad": "pill-STRONG", "None": "pill-flag"}
@@ -536,6 +595,7 @@ def tab_harvest(f):
 <section id="harvest">
   <h2>Harvest</h2>
   {stats}
+  {fu_html}
   <div class="card"><h3>Converting search terms not yet on Exact keywords or ASIN targets ({lag})</h3>{t}
   <p class="sub">Minimum 2 orders. PRIME: 30+ clicks and ACoS ≤ 40%. STRONG: ACoS ≤ 60%. WATCH: converting above 60% ACoS. Top 1,000 search terms by spend are scanned.</p></div>
   {sqp_html}
@@ -547,65 +607,72 @@ def tab_products(f):
              money(p["ad_sales_l30"]), delta((p["ad_sales_l30"] - p["ad_sales_p30"]) / p["ad_sales_p30"] if p["ad_sales_p30"] else None, "money", "up"),
              f'{pct(p["acos_p30"])} → {pct(p["acos_l30"])}', f'{pct(p["cvr_p30"])} → {pct(p["cvr_l30"])}',
              money(p["total_sales_l30"]), f'{money(p["asp_p30"],2)} → {money(p["asp_l30"],2)}' if p["asp_l30"] else "—",
-             f'{pct(p["us_p30"])} → {pct(p["us_l30"])}' if p["us_l30"] else "—", num(p["available"]), esc(p["health"] or "—")] for p in f["products"]]
+             f'{pct(p["us_p30"])} → {pct(p["us_l30"])}' if p["us_l30"] else "—"] for p in f["products"]]
     t = table([("Advertised Product", 0), ("Ad Spend", 1), ("Share", 1), ("Ad Sales", 1), ("vs Prior", 1), ("ACoS", 1), ("Ad CVR", 1),
-               ("Total Sales", 1), ("Avg Price", 1), ("Unit Sess %", 1), ("FBA Avail.", 1), ("Stock", 0)], rows)
-    inv_html = '<div class="card"><h3>FBA Inventory</h3><p class="sub">Not available: Seller Central is not connected for this account.</p></div>'
-    if f["inventory"]:
-        isum = f["inventory_summary"]
-        irows = []
-        for i in f["inventory"]:
-            hc = "pill-flag" if i["health"] in ("Out of stock", "Low stock") else "pill-ok"
-            irows.append([f'{esc(i["name"])}<div class="sub">{i["asin"]}</div>', num(i["available"]), num(i["inbound"]), num(i["reserved"]),
-                          num(i["units_t30"]), num(i["units_t7"]), "—" if i["weeks_cover"] is None else f'{i["weeks_cover"]:.1f}',
-                          f'<span class="pill {hc}">{esc(i["health"])}</span>', esc(i["alert"]),
-                          f'{num(i["ship_in_qty"])} by {i["ship_in_date"]}' if i["ship_in_qty"] else "—"])
-        it = table([("Product", 0), ("Available", 1), ("Inbound", 1), ("Reserved", 1), ("Units 30d", 1), ("Units 7d", 1),
-                    ("Weeks of Cover", 1), ("Health", 0), ("Amazon Alert", 0), ("Amazon Ship-in Rec.", 0)], irows)
-        inv_html = f"""<div class="three-col">
-      <div class="stat {'bad' if isum['out_of_stock_selling'] else 'good'}"><div class="kc-label">Selling SKUs out of stock</div><div class="v">{isum['out_of_stock_selling']}</div><div class="s">SKUs with units shipped in 30 days and 0 available</div></div>
-      <div class="stat {'warn' if isum['under_4_weeks'] else 'good'}"><div class="kc-label">Under 4 weeks of cover</div><div class="v">{isum['under_4_weeks']}</div><div class="s">Available + inbound vs last-30-day velocity</div></div>
-      <div class="stat info"><div class="kc-label">FBA units available / inbound</div><div class="v">{num(isum['available_units'])}</div><div class="s">{num(isum['inbound_units'])} inbound · {isum['skus_tracked']} SKUs tracked</div></div></div>
-  <div class="card"><h3>FBA Inventory: top selling SKUs (snapshot {f['meta']['report_date']})</h3>{it}
-  <p class="sub">Weeks of cover = (available + inbound) ÷ average weekly units shipped over the last 30 days. Ship-in recommendation is Amazon's.</p></div>"""
+               ("Total Sales", 1), ("Avg Price", 1), ("Unit Sess %", 1)], rows)
+    inv_link = ('<p class="note">FBA stock, run-out dates and units to ship are in the account\'s <a href="inventory-forecast.html">Inventory Forecast</a>.</p>'
+                if f["meta"].get("inventory_forecast") else '<p class="note">FBA stock and run-out dates are covered by the Inventory Forecast report, not by this review.</p>')
     return f"""
 <section id="products">
-  <h2>Products & Inventory</h2>
+  <h2>Products</h2>
   <div class="card"><h3>Top Advertised Products (Last 30 Days vs Prior 30 Days)</h3>{t}
   <p class="sub">{ps['advertised_asins']} advertised ASINs; the top 5 take {pct(ps['top5_share'])} of Sponsored Products spend.</p></div>
-  {inv_html}
+  {inv_link}
 </section>"""
 
+def _win(w):
+    m = re.match(r"^(\d{4})(\d{2})(\d{2}) to (\d{4})(\d{2})(\d{2})$", w or "")
+    return short_range("-".join(m.groups()[:3]), "-".join(m.groups()[3:])) + ", " + m.group(4) if m else (w or "n/a")
+
+
 def tab_budgets(f):
-    b = f["budgets"]; q = f["q4"]
-    if b["constrained"]:
+    b = f["budgets"]; q = f["q4"]; lowp = round(b.get("low_factor", 0.7) * 100)
+    b = dict(b, window=_win(b.get("window")))
+    na = '<span class="neu">n/a</span>'
+    if b.get("rows"):
         rows = [[f'<span class="trunc" style="display:inline-block" title="{esc(c["campaign"])}">{esc(c["campaign"])}</span>',
-                 money(c["budget"]), money(c["suggested"]), pct(c["tib"], 0), f'{num(c["missed_clicks_lo"])}–{num(c["missed_clicks_hi"])}',
-                 f'{money(c["missed_sales_lo"])}–{money(c["missed_sales_hi"])}'] for c in b["constrained"]]
-        t = table([("Campaign", 0), ("Daily Budget", 1), ("Amazon Suggested", 1), ("Time in Budget", 1), ("Est. Missed Clicks", 1), ("Est. Missed Sales", 1)], rows)
-        intro = f"{len(b['constrained'])} of the top {b['checked']} enabled Sponsored Products campaigns were out of budget part of the week. Amazon estimates {money(b['missed_sales_lo'])}–{money(b['missed_sales_hi'])} in missed sales across them."
+                 money(c["budget"]), f'<b>{c["cap_days"]}</b> of {c["days"]}', pct(c["tib"], 0) if c["tib"] is not None else '<span class="neu">100%</span>',
+                 money(c["spend_l30"]), pct(c["acos_l30"]) if c["acos_l30"] is not None else '<span class="neu">no sales</span>',
+                 money(c["missed_spend"]) if c["missed_spend"] is not None else na,
+                 f'{money(c["missed_sales_lo"])}–{money(c["missed_sales_hi"])}' if c["missed_sales_hi"] is not None else na,
+                 money(c["budget_needed"]) if c["budget_needed"] is not None else na,
+                 money(c["suggested"]) if c["suggested"] is not None else na] for c in b["rows"]]
+        t = table([("Campaign", 0), ("Daily Budget", 1), ("Days at Budget", 1), ("Time in Budget", 1), ("Spend 30d", 1), ("ACoS 30d", 1),
+                   ("Missed Spend / 30d", 1), ("Missed Sales / 30d", 1), ("Budget to Stay Live", 1), ("Amazon Suggested", 1)], rows)
+        intro = (f"{b['capped_n']} enabled Sponsored Products campaigns spent 95%+ of their daily budget on at least one of the last 30 days ({b['capped5_n']} on 5+ days). "
+                 f"Amazon measured {b['tib_n']} campaigns as out of budget part of the week it checked. At each campaign's own ACoS, the time lost adds up to "
+                 f"{money(b['missed_spend'])} of spend not delivered and {money(b['missed_sales_lo'])}–{money(b['missed_sales_hi'])} of sales not captured per 30 days.")
+        stats = f"""<div class="three-col">
+      <div class="stat {'warn' if b['capped_n'] else 'good'}"><div class="kc-label">Campaigns that reached the budget</div><div class="v">{b['capped_n']}</div><div class="s">spent 95%+ of the daily budget on at least one of the last 30 days · {b['capped5_n']} on 5 or more days</div></div>
+      <div class="stat {'warn' if b['tib_n'] else 'good'}"><div class="kc-label">Out of budget (Amazon, 7 days)</div><div class="v">{b['tib_n']}</div><div class="s">of {b['checked']} campaigns checked had time in budget below 100% ({esc(b['window'] or 'n/a')})</div></div>
+      <div class="stat {'bad' if b['missed_sales_hi'] else 'good'}"><div class="kc-label">Missed sales per 30 days</div><div class="v">{money(b['missed_sales_lo'])}–{money(b['missed_sales_hi'])}</div><div class="s">{money(b['missed_spend'])} of spend not delivered, valued at each campaign's last-30-day ACoS</div></div></div>"""
+        method = (f'<p class="sub">Days at budget = days where spend reached 95%+ of that day\'s budget. Time in budget = share of the day the campaign was live, measured by Amazon over 7 days; 100% means Amazon saw no out-of-budget time in that week. '
+                  f'Missed spend = last-30-day spend × (1 ÷ time in budget − 1). Missed sales = missed spend ÷ the campaign\'s ACoS; the low end assumes the extra clicks return {lowp}% as much. '
+                  f'Budget to stay live = daily budget ÷ time in budget. Amazon\'s suggested budget is shown only for comparison. Sorted by missed sales, then days at budget. '
+                  f'Clicks are assumed to be spread evenly across the day (no hourly data).</p>')
     else:
-        t = ""; intro = f"None of the top {b['checked']} enabled Sponsored Products campaigns ran out of budget in the week checked."
+        t = ""; stats = ""; method = ""
+        intro = (f"None of the {b['checked']} enabled Sponsored Products campaigns checked reached its daily budget in the last 30 days or was out of budget in the week Amazon measured."
+                 if b.get("has_days") else f"None of the top {b['checked']} enabled Sponsored Products campaigns ran out of budget in the week checked.")
     q4_html = '<div class="card"><h3>Q4 Readiness</h3><p class="sub">Last-year sales history needs Seller Central, which is not connected for this account.</p></div>'
     if q:
         ly = q["ly_weekly"]
         c = combo_chart([w["wk"][5:].replace("-", "/") for w in ly], [("Total Sales LY", [w["total_sales"] for w in ly], C_TY)], [], label_every=2,
                         tip_labels=[f'Week of {dt.date.fromisoformat(w["wk"]).strftime("%b %-d, %Y")}' for w in ly])
         days = table([("Day", 0), ("Total Sales", 1), ("Units", 1)], [[d["date"], money(d["total_sales"]), num(d["units"])] for d in q["ly_top_days"]])
-        q4_html = f"""<div class="three-col">
+        q4_html = f"""<div class="two-col">
     <div class="stat info"><div class="kc-label">Nov–Dec {q['year']} total sales</div><div class="v">{money(q['ly_nov_dec_sales'])}</div>
       <div class="s">{pct(q['ly_nov_dec_share_of_2025'])} of {q['year']} total sales ({money(q['ly_2025_sales'])})</div></div>
-    <div class="stat info"><div class="kc-label">Nov–Dec {q['year']} units</div><div class="v">{num(q['ly_nov_dec_units'])}</div><div class="s">All ASINs, Seller Central ordered units</div></div>
-    <div class="stat warn"><div class="kc-label">FBA units available now</div><div class="v">{num(q['available_units_now'])}</div>
-      <div class="s">All tracked SKUs, plus {num(q['inbound_units_now'])} inbound (snapshot {f['meta']['report_date']})</div></div></div>
+    <div class="stat info"><div class="kc-label">Nov–Dec {q['year']} units</div><div class="v">{num(q['ly_nov_dec_units'])}</div><div class="s">All ASINs, Seller Central ordered units</div></div></div>
   <div class="card chart-card"><h3>Last Year: weekly total sales, Oct–Dec {q['year']}</h3><div class="chart-wrap">{c}</div><!--chart-end--></div>
   <div class="card"><h3>Last Year: top sales days in Q4</h3>{days}
   <p class="sub">Confirm this year's event dates and FBA inbound cutoffs in Seller Central.</p></div>"""
     return f"""
 <section id="budgets">
   <h2>Budgets & Q4 Readiness</h2>
-  <div class="card"><h3>Budget-constrained campaigns ({b['window'] or 'n/a'})</h3>
-  <p class="note" style="margin:0 0 10px">{intro}</p>{t}</div>
+  {stats}
+  <div class="card"><h3>Campaigns reaching their daily budget (last 30 days)</h3>
+  <p class="note" style="margin:0 0 10px">{intro}</p>{t}{method}</div>
   {q4_html}
 </section>"""
 
@@ -624,7 +691,10 @@ def build(findings, out, logo):
     if m["has_sc"] or m.get("has_ly_ads"):
         dl.append(("Same period last year", drange(*m["ly"])))
     dl.append(("Wasted spend & harvest (conversion-complete)", drange(*m["lag"])))
-    dl.append(("Budget check (Amazon, 7 days)", f["budgets"]["window"] or "n/a"))
+    dl.append(("Time in budget (Amazon, 7 days)", _win(f["budgets"]["window"])))
+    fu = f.get("followup") or {}
+    if fu.get("prior"):
+        dl.append(("Compared with reviews", ", ".join(p["label"] for p in fu["prior"])))
     dates = "".join(f"<div><b>{esc(k)}:</b> {esc(v)}</div>" for k, v in dl)
     # Links bar, same keys as the account's links.json (publish_monthly.py); the hosted page
     # fills the Drive pill and the Pages switcher from links.json on load.

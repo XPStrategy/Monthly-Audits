@@ -36,8 +36,8 @@ BULK_SQL = {
  "bk_harvest": """WITH s AS (SELECT lower(trim(searchTerm)) AS t, keywordType AS kt, CAST(adGroupId AS VARCHAR) AS g, CAST(campaignId AS VARCHAR) AS c, cost, sales14d AS sl, purchases14d AS o, clicks AS k FROM sponsored_products_search_terms WHERE date BETWEEN '{W0}' AND '{W1}')
 SELECT t, ROUND(SUM(cost),2) AS sp, ROUND(SUM(sl),2) AS sl, SUM(o) AS o, SUM(k) AS k, SUM(CASE WHEN kt IN ('TARGETING_EXPRESSION_PREDEFINED','BROAD','PHRASE') THEN o ELSE 0 END) AS o_src, SUM(CASE WHEN kt='EXACT' THEN o ELSE 0 END) AS o_ex, arg_max(g, o) AS g, arg_max(c, o) AS c, repeat('x', 1450) AS pad FROM s GROUP BY t HAVING SUM(o) >= 2 ORDER BY sl DESC""",
  "bk_neg": """WITH s AS (SELECT lower(trim(searchTerm)) AS t, keywordType AS kt, CAST(adGroupId AS VARCHAR) AS g, CAST(campaignId AS VARCHAR) AS c, campaignName AS cn, adGroupName AS gn, cost, purchases14d AS o, clicks AS k FROM sponsored_products_search_terms WHERE date BETWEEN '{W0}' AND '{W1}'),
-tt AS (SELECT t, SUM(o) AS o, SUM(cost) AS sp FROM s GROUP BY t)
-SELECT s.c, s.g, any_value(s.cn) AS cn, any_value(s.gn) AS gn, s.kt, s.t, ROUND(SUM(s.cost),2) AS sp, SUM(s.k) AS k, ROUND(any_value(tt.sp),2) AS t_sp, repeat('x', 400) AS pad FROM s JOIN tt ON s.t = tt.t WHERE tt.o = 0 AND tt.sp >= 25 GROUP BY s.c, s.g, s.kt, s.t HAVING SUM(s.k) > 0 ORDER BY t_sp DESC, sp DESC""",
+tt AS (SELECT t, SUM(o) AS o, SUM(cost) AS sp, SUM(k) AS k FROM s GROUP BY t)
+SELECT s.c, s.g, any_value(s.cn) AS cn, any_value(s.gn) AS gn, s.kt, s.t, ROUND(SUM(s.cost),2) AS sp, SUM(s.k) AS k, ROUND(any_value(tt.sp),2) AS t_sp, repeat('x', 400) AS pad FROM s JOIN tt ON s.t = tt.t WHERE tt.o = 0 AND (tt.sp >= 25 OR tt.k >= 5) GROUP BY s.c, s.g, s.kt, s.t HAVING SUM(s.k) > 0 ORDER BY t_sp DESC, sp DESC""",
  "bk_pads": """SELECT CAST(campaignId AS VARCHAR) AS c, CAST(adGroupId AS VARCHAR) AS g, advertisedAsin AS a, arg_max(advertisedSku, cost) AS sku, ROUND(SUM(cost),2) AS sp, ROUND(SUM(sales14d),2) AS sl, SUM(purchases14d) AS o, MAX(date) AS ld FROM sponsored_products_product_ads WHERE date BETWEEN '{P0}' AND '{L1}' GROUP BY 1,2,3""",
  "bk_camps": """SELECT CAST(campaignId AS VARCHAR) AS c, any_value(campaignName) AS cn, arg_max(campaignBudgetAmount, date) AS bud, arg_max(campaignStatus, date) AS st, MAX(date) AS ld, ROUND(SUM(CASE WHEN date >= '{L0}' THEN cost ELSE 0 END),2) AS sp30, ROUND(SUM(CASE WHEN date >= '{L0}' THEN sales14d ELSE 0 END),2) AS sl30, SUM(CASE WHEN date >= '{L0}' THEN purchases14d ELSE 0 END) AS o30, ROUND(SUM(cost),2) AS sp60, ROUND(SUM(sales14d),2) AS sl60, repeat('x', 500) AS pad FROM sponsored_products_campaigns WHERE date BETWEEN '{P0}' AND '{L1}' GROUP BY 1 HAVING SUM(cost) > 0 ORDER BY sp30 DESC""",
  "bk_sc": """SELECT childAsin AS a, ROUND(SUM(orderedProductSales_amount),2) AS s, SUM(unitsOrdered) AS u, SUM(totalOrderItems) AS o, SUM(sessions) AS ses, repeat('x', 5200) AS pad FROM sp_sales_traffic WHERE date BETWEEN '{P0}' AND '{L1}' GROUP BY 1 HAVING SUM(unitsOrdered) > 0 ORDER BY s DESC""",
@@ -67,9 +67,10 @@ def live_from_api(d):
     live_negatives.json (sp_negative_keywords + sp_campaign_negative_keywords), live_neg_targets.json
     (sp_negative_targets), live_targets.json (sp_targets), live_product_ads.json (sp_product_ads)."""
     f = lambda n: load(d, n, None)
-    if f("live_keywords.json") is None:
+    if f("live_keywords.json") is None and f("live_negatives.json") is None:
         return None
-    L = {"source": "Amazon Ads API (live campaign lists)", "ad_groups": set(), "campaigns": {}, "neg_ag": set(),
+    L = {"source": "Amazon Ads API (live campaign lists)" if f("live_keywords.json") is not None else
+                   "Amazon Ads API (live campaigns, ad groups and negatives; keyword list not available, Exact keywords from keyword reports)", "ad_groups": set(), "campaigns": {}, "neg_ag": set(),
          "neg_c": set(), "neg_pt": set(), "exact": set(), "pt": set(), "ad_asins": set()}
     on = lambda r: low(_g(r, "state")) in ("enabled", "")
     for r in f("live_campaigns.json") or []:
@@ -233,6 +234,7 @@ def main():
     exact_cov |= {r["t"] for r in hv if (r.get("o_ex") or 0) > 0}
     if live:
         exact_cov |= live["exact"]
+    exact_cov |= {r["kw"] for r in (load(D, "kw_exact.json", []) or [])}      # Exact keywords with impressions up to the day before the run
     asin_targeted = {m.group(1) for r in tg if r.get("ktype") == "TARGETING_EXPRESSION"
                      for m in [re.search(r'asin(?:-expanded)?="?([a-z0-9]{10})', (r["target"] or "").lower())] if m}
 
@@ -282,24 +284,29 @@ def main():
 
     # ================= 1. Budgets =================
     rows_b, inc_b, exc_b = [], [], []
+    bdays = {str(r["c"]): r for r in (load(D, "budget_days.json", []) or [])}
     for b in recs.get("constrained", []):
         c = camp_by.get(str(b["campaign_id"]), {})
         acos = (c.get("sp30") or 0) / c["sl30"] if c.get("sl30") else None
         lb = live["campaigns"].get(str(b["campaign_id"]), {}).get("Daily Budget") if live else None
-        item = {"campaign_id": str(b["campaign_id"]), "campaign": c.get("cn", b["campaign_id"]), "budget": lb if lb is not None else c.get("bud"),
-                "suggested": b["suggested"], "tib": b["tib"], "acos_l30": acos, "spend_l30": c.get("sp30"),
+        bud = lb if lb is not None else c.get("bud")
+        need = math.ceil(bud / b["tib"]) if bud and 0 < b["tib"] < 1 else None
+        new = min(need, math.floor(bud * 2)) if need else None
+        item = {"campaign_id": str(b["campaign_id"]), "campaign": c.get("cn", b["campaign_id"]), "budget": bud, "new_budget": new,
+                "budget_needed": need, "suggested": b["suggested"], "tib": b["tib"], "acos_l30": acos, "spend_l30": c.get("sp30"),
+                "cap_days": (bdays.get(str(b["campaign_id"])) or {}).get("cap_days"),
                 "missed_sales": [b["missed_sales_lo"], b["missed_sales_hi"]]}
-        if acos is not None and T and acos <= T and b["suggested"] > (item["budget"] or 0):
+        if acos is not None and T and acos <= T and new and new >= bud * 1.05:
             inc_b.append(item)
             rows_b.append({"Product": "Sponsored Products", "Entity": "Campaign", "Operation": "Update",
                            "Campaign ID": item["campaign_id"], "Campaign Name (Informational only)": item["campaign"],
-                           "Daily Budget": b["suggested"], "Spend": r2(c.get("sp30")), "Sales": r2(c.get("sl30")),
+                           "Daily Budget": new, "Spend": r2(c.get("sp30")), "Sales": r2(c.get("sl30")),
                            "Orders": c.get("o30"), "ACOS": r2(acos)})
         else:
-            item["reason"] = "ACoS above reference" if acos is None or (T and acos > T) else "suggested budget not above current"
+            item["reason"] = "ACoS above the account's Sponsored Products ACoS" if acos is None or (T and acos > T) else "budget needed is within 5% of the current budget"
             exc_b.append(item)
     out["budgets"] = {"window": recs.get("window"), "checked": recs.get("checked"), "included": inc_b, "excluded": exc_b,
-                      "rule": "Budget-constrained campaigns (time in budget below 100%) with last-30-day ACoS at or below the reference ACoS; daily budget set to Amazon's suggested budget."}
+                      "rule": "Campaigns Amazon measured as out of budget part of the week (time in budget below 100%) whose last-30-day ACoS is at or below the account's Sponsored Products ACoS (last 60 days). New daily budget = current budget ÷ time in budget (the budget needed to stay live all day), rounded up and limited to double the current budget per review."}
     if rows_b:
         write_bulk(os.path.join(D, "bulk", fname("budgets")), rows_b); out["files"]["budgets"] = fname("budgets")
 
@@ -310,6 +317,26 @@ def main():
     for r in neg:
         by_term[r["t"]].append(r)
     rows_n, inc_n, exc_n, seen = [], [], [], set()
+    neg_idx = collections.defaultdict(list)          # ad group / campaign id -> [(text, match)]
+    if live:
+        for g_, t_, m_ in live["neg_ag"]:
+            neg_idx[("g", g_)].append((t_, m_))
+        for c_id, t_, m_ in live["neg_c"]:
+            neg_idx[("c", c_id)].append((t_, m_))
+
+    def negated(g, c, t):
+        for key in (("g", g), ("c", c)):
+            for txt, m in neg_idx.get(key, []):
+                if "exact" in m and txt == t:
+                    return True
+                if "phrase" in m and txt and f" {txt} " in f" {t} ":
+                    return True
+        return False
+    out_status = {}                                  # term -> {"ad_groups": n enabled where it spent, "negated": n of those already negated}
+    for t, rs in by_term.items():          # live status of every zero-order term with ad-group detail (page follow-up)
+        on = [r for r in rs if not (r["kt"] == "EXACT" and r["t"] == t) and (not live or r["g"] in live["ad_groups"])]
+        ng = [r for r in on if live and ((ASIN_RE.match(t) and (r["g"], f'asin="{t}"') in live["neg_pt"]) or (not ASIN_RE.match(t) and negated(r["g"], r["c"], t)))]
+        out_status[t] = {"ad_groups": len({r["g"] for r in on}), "negated": len({r["g"] for r in ng}), "rows": len(rs)}
     for t, rs in by_term.items():
         tot = rs[0]["t_sp"]; c_ = cls(t)
         if CPA is None or tot < CPA:
@@ -319,7 +346,7 @@ def main():
             exc_n.append({"term": t, "class": c_, "spend": tot, "clicks": clicks, "reason": "a singular/plural variant converts (negative exact also blocks close variants)"}); continue
         if c_ in ("Branded", "Own product name", "Own ASIN"):
             exc_n.append({"term": t, "class": c_, "spend": tot, "clicks": clicks, "reason": "own brand or product: listing or bid issue, not a negative"}); continue
-        placed = 0
+        placed = 0; n_on = 0; n_neg = 0
         for r in rs:
             if r["kt"] == "EXACT" and r["t"] == t:
                 continue  # an Exact keyword on this exact term: pause the keyword instead (listed, not negated)
@@ -329,10 +356,9 @@ def main():
             if live:
                 if r["g"] not in live["ad_groups"]:
                     continue
-                if ASIN_RE.match(t) and (r["g"], f'asin="{t}"') in live["neg_pt"]:
-                    continue
-                if not ASIN_RE.match(t) and ((r["g"], t, "negative exact") in live["neg_ag"] or (r["c"], t, "negative exact") in live["neg_c"]):
-                    continue
+                n_on += 1
+                if (ASIN_RE.match(t) and (r["g"], f'asin="{t}"') in live["neg_pt"]) or (not ASIN_RE.match(t) and negated(r["g"], r["c"], t)):
+                    n_neg += 1; continue
             seen.add(key); placed += 1
             base = {"Product": "Sponsored Products", "Operation": "Create", "Campaign ID": r["c"], "Ad Group ID": r["g"],
                     "Campaign Name (Informational only)": r["cn"], "Ad Group Name (Informational only)": r["gn"],
@@ -346,6 +372,8 @@ def main():
         inc_n.append({"term": t, "class": c_, "spend": tot, "clicks": clicks, "ad_groups": placed,
                       "note": "" if placed else "only on an Exact keyword: pause that keyword"})
     inc_n.sort(key=lambda x: -x["spend"]); exc_n.sort(key=lambda x: -x["spend"])
+    out["neg_status"] = out_status
+    out["exact_now"] = sorted(exact_cov)
     out["negatives"] = {"included": inc_n, "excluded": exc_n, "rows": len(rows_n), "spend": sum(x["spend"] for x in inc_n),
                         "rule": f"Search terms with zero orders whose spend reached at least one average order cost (SP cost per order, last 30 days: {SYM}{CPA:,.2f}) in the conversion-complete window. Added as negative exact in every ad group where the term spent; ASIN terms as negative product targets. Own-brand and own-product terms are listed, not negated."}
     if rows_n:
