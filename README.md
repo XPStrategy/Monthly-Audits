@@ -74,6 +74,18 @@ Same AM / PPC / status filters as the Account Hubs page.
 
 Source: MerchantSpring (what clients see), US marketplace (UK for Nature Blends). Badass Moto is not in MerchantSpring and falls back to MAP.
 
+**Targets, constraints and alerts (from Dec 8, 2026).** Each ACoS / TACoS cell shows the account target from the
+XPS PPC Alerts Master Sheet (Operations owns it; the hub only reads it) and the gap in points: green at or under target,
+amber up to the alert line (target x 1.3, same as the Slack alerts), red above it. An Alerts column shows the OPEN alerts
+and the $ over target; the account view adds a Targets & constraints block (targets, ASIN-level target count, spend cap,
+CPA target, mandate notes, pending target changes, top 5 open alerts with diagnosis). Filter: off target, open alerts,
+no target set. `tools/build_targets.py` joins the sheet's Config Channel ID (= MerchantSpring channelId) to page rows and
+writes `tools/targets.json` (committed, so git keeps the target history). Each weekly refresh reads the sheet first:
+one `get_spreadsheet` call (exact call in the script's docstring), passed to `refresh_performance.py --sheet <file>`.
+If the read fails, the page keeps the last snapshot and its date. Targets only, no data pull:
+`python3 tools/build_targets.py --repo . --sheet <file> --rerender`. To fix a gap, set the target in the sheet;
+a channel on the page under another row id goes in `ALIAS` in the script.
+
 **Current setup (from Dec 1, 2026): weekly refresh that keeps the page's history and updates only what changed.**
 `tools/refresh_performance.py` reads the data already on `hub/performance.html` and rewrites only the last two full
 weeks, the last full month and the month before, and month to date (plus its prior). Everything older stays as published.

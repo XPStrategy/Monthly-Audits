@@ -383,6 +383,26 @@ tr.sec td { background: #eef0f3; color: %(dark)s; font-weight: 700; font-size: 1
 .mk { display:inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: %(dark)s; color: #fff; margin-right: 6px; vertical-align: 1px; }
 .flag { color: %(warn)s; font-weight: 600; margin-left: 2px; }
 .notes { font-size: 12px; color: %(muted)s; margin-top: 10px; line-height: 1.6; }
+.tg { display:block; font-size: 11px; font-weight: 600; margin-top: 1px; }
+.tg.ok { color: %(good)s; } .tg.warn { color: %(warn)s; } .tg.bad { color: %(bad)s; } .tg.none { color: %(muted)s; font-weight: 400; }
+td.al a { color: inherit; text-decoration: none; }
+.alb { display:inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: #fbe9e7; color: %(bad)s; }
+.alb.tr { background: #fdf1e4; color: %(warn)s; }
+.als { display:block; font-size: 11px; color: %(muted)s; margin-top: 2px; }
+.tgx { background:#fff; border: 1px solid %(border)s; border-left: 4px solid %(accent)s; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; white-space: normal; text-align: left; }
+.tgx-h { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom: 8px; }
+.tgx-h b { font-size: 13px; color: %(dark)s; text-transform: uppercase; letter-spacing: .3px; }
+.tgx-h a { color: %(dark)s; }
+.tgx-g { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px; margin-bottom: 6px; }
+.tgx-g .k { display:block; font-size: 11px; color: %(muted)s; text-transform: uppercase; letter-spacing: .3px; }
+.tgx-g .v { display:block; font-size: 15px; font-weight: 700; color: %(ink)s; }
+.tgx ul { margin: 6px 0 0 18px; font-size: 12.5px; color: %(ink)s; }
+.tgx li { margin: 2px 0; }
+.tgx .sub { font-size: 11.5px; font-weight: 700; color: %(muted)s; text-transform: uppercase; letter-spacing: .3px; margin-top: 10px; }
+.alt { width:100%%; border-collapse: collapse; margin-top: 4px; }
+.alt td, .alt th { text-align:left; white-space: normal; font-size: 12.5px; padding: 6px 8px; border-bottom: 1px solid %(border)s; vertical-align: top; }
+.alt th { background: #f1f2f4; color: %(muted)s; font-size: 11px; text-transform: uppercase; position: static; }
+.alt td.n { text-align: right; white-space: nowrap; }
 @media (max-width: 720px) { th, td { padding: 7px 8px; font-size: 12.5px; } }
 """ % dict(border=B.BORDER, ink=B.INK, dark=B.DARK, muted=B.MUTED, accent=B.ACCENT, good=B.GOOD, bad=B.BAD, warn=B.WARN)
 
@@ -391,6 +411,67 @@ JS = r"""
 var D = window.PERF, $ = function(i){ return document.getElementById(i); };
 var MET = [["ts","Total Sales",1,"$"],["sp","Ad Spend",0,"$"],["asl","Ad Sales",1,"$"],["acos","ACoS",-1,"%"],["tacos","TACoS",-1,"%"]];
 var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var T = window.TGT || {rows: {}, alertMult: 1.3}, TM = T.alertMult || 1.3;
+function e(x){ return String(x == null ? "" : x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function trow(a){ return T.rows[a.id] || null; }
+function tgt(a, k){ var r = trow(a); return r && r.targets && r.targets[k] ? r.targets[k] : null; }
+function tstat(v, t){ if (v == null || t == null) return null; return v <= t ? "ok" : v <= t * TM ? "warn" : "bad"; }
+var TWORD = {ok: "on target", warn: "over target", bad: "above alert line"};
+function tline(a, m, cur){
+  if (m[0] !== "acos" && m[0] !== "tacos") return "";
+  var t = tgt(a, m[0]);
+  if (!t) return '<span class="tg none">no target</span>';
+  var v = cur ? cur[m[0]] : null, st = tstat(v, t.v), lab = "target " + (t.v*100).toFixed(t.v*1000 % 10 ? 1 : 0) + "%" + (t.mixed ? "*" : "");
+  if (!st) return '<span class="tg none">' + lab + '</span>';
+  var d = (v - t.v) * 100;
+  return '<span class="tg ' + st + '" title="' + TWORD[st] + (t.mixed ? " (channels have different targets: " + t.range.map(function(x){ return (x*100) + "%"; }).join(", ") + ")" : "") + '">' + lab + ' &middot; ' + (d > 0 ? "+" : "") + d.toFixed(1) + ' pts</span>';
+}
+function offTarget(a, cur){ return ["acos","tacos"].some(function(k){ var t = tgt(a, k); return t && cur && tstat(cur[k], t.v) && tstat(cur[k], t.v) !== "ok"; }); }
+function shUrl(tab){ return T.sheet ? T.sheet + "#gid=" + (T.gid || {})[tab] : null; }
+function alcell(a){
+  var r = trow(a);
+  if (!r || !r.alertN) return '<td class="al"><span class="na">&ndash;</span></td>';
+  var tr = (r.alerts || []).every(function(x){ return /trend/i.test(x.tier || ""); });
+  var u = shUrl("Alerts");
+  var inner = '<span class="alb' + (tr ? " tr" : "") + '">' + r.alertN + ' open</span><span class="als">' + money(r.alertSev, r.alertCur || a.cur) + ' over</span>';
+  return '<td class="al">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener" title="Open the Alerts tab">' + inner + '</a>' : inner) + '</td>';
+}
+function tblock(a, cur){
+  var r = trow(a), V = VIEW === "mtd" ? "MTD" : mlab(D.month);
+  var asOf = T.asOf ? dshort(T.asOf) + ", " + T.asOf.slice(0,4) : "";
+  var links = [["Targets","Targets"],["Alerts","Alerts"],["Config","Config"]].map(function(x){ var u = shUrl(x[0]); return u ? '<a href="' + u + '" target="_blank" rel="noopener">' + x[1] + '</a>' : ""; }).filter(Boolean).join(" &middot; ");
+  var h = '<div class="tgx"><div class="tgx-h"><b>Targets &amp; constraints</b><span class="who">XPS PPC Alerts Master Sheet' + (asOf ? " &middot; as of " + asOf : "") + (links ? " &middot; " + links : "") + '</span></div>';
+  if (!r) return h + '<p class="who">No targets, constraints or alerts for this row in the master sheet.</p></div>';
+  h += '<div class="tgx-g">';
+  [["acos","ACoS"],["tacos","TACoS"]].forEach(function(k){
+    var t = r.targets && r.targets[k[0]];
+    if (!t) { h += '<div><span class="k">' + k[1] + ' target</span><span class="v na">not set</span></div>'; return; }
+    var v = cur ? cur[k[0]] : null, st = tstat(v, t.v);
+    h += '<div><span class="k">' + k[1] + ' target</span><span class="v">' + t.range.map(function(x){ return +(x*100).toFixed(1) + "%"; }).join(" / ") + '</span>'
+      + (st ? '<span class="tg ' + st + '">' + V + ' ' + pct(v) + ' &middot; ' + TWORD[st] + '</span>' : '') + '<span class="tg none">alert line ' + +(t.v*TM*100).toFixed(1) + '%</span></div>';
+  });
+  if (r.asin) h += '<div><span class="k">ASIN-level targets</span><span class="v">' + r.asin + '</span><span class="tg none">in the Targets tab</span></div>';
+  (r.other || []).forEach(function(o){ h += '<div><span class="k">' + e(o.metric) + '</span><span class="v">' + +(o.value*100).toFixed(1) + '%</span></div>'; });
+  if (r.cap) h += '<div><span class="k">Spend cap</span><span class="v">' + r.cap.map(function(x){ return e(x.split(": ").pop()); }).join(" / ") + '</span></div>';
+  if (r.cpa) h += '<div><span class="k">CPA target</span><span class="v">' + r.cpa.map(function(x){ return e(x.split(": ").pop()); }).join(" / ") + '</span></div>';
+  h += '</div>';
+  var li = [];
+  (r.notes || []).forEach(function(n){ li.push(e(n)); });
+  (r.pending || []).forEach(function(p){ li.push('<b>Pending approval</b>: ' + e(p.metric) + ' ' + +(p.new*100).toFixed(1) + '%' + (p.note ? ' &middot; ' + e(p.note) : '') + ' (not applied until approved)'); });
+  var off = (r.channels || []).filter(function(c){ return c.status && c.status !== "Active"; });
+  off.forEach(function(c){ li.push(e(c.name) + ': ' + e(c.status) + (/OFFBOARDED/.test(c.status) ? ' (alerts off)' : '')); });
+  var chs = {}; (r.byChannel || []).forEach(function(b){ chs[b.channel] = 1; });
+  if (Object.keys(chs).length > 1) li.push('Targets by channel: ' + r.byChannel.map(function(b){ return e(b.channel) + ' ' + e(b.metric) + ' ' + +(b.value*100).toFixed(1) + '%'; }).join(" &middot; "));
+  (r.byChannel || []).filter(function(b){ return b.prev != null && b.prev !== b.value; }).forEach(function(b){ li.push(e(b.metric) + ' target changed ' + +(b.prev*100).toFixed(1) + '% &rarr; ' + +(b.value*100).toFixed(1) + '%' + (b.note ? ': ' + e(b.note) : '')); });
+  if (li.length) h += '<ul>' + li.map(function(x){ return "<li>" + x + "</li>"; }).join("") + '</ul>';
+  if (r.alertN) {
+    h += '<div class="sub">Open alerts &middot; ' + r.alertN + ' &middot; ' + money(r.alertSev, r.alertCur || a.cur) + ' over what the targets allow' + (r.alertN > (r.alerts || []).length ? ' (top ' + r.alerts.length + ' shown)' : '') + '</div>'
+      + '<table class="alt"><thead><tr><th>Date</th><th>Scope</th><th>Metric</th><th>Value vs target</th><th>$ over</th><th>Diagnosis</th></tr></thead><tbody>'
+      + r.alerts.map(function(x){ return '<tr><td class="n">' + e(x.date) + '</td><td>' + e(x.scope) + (x.channel && Object.keys(chs).length > 1 ? '<span class="als">' + e(x.channel) + '</span>' : '') + '</td><td>' + e(x.metric) + '<span class="als">' + e(x.tier) + '</span></td><td class="n">' + e(x.value) + ' vs ' + e(x.target) + '<span class="als">' + e(x.trend) + '</span></td><td class="n">' + money(x.sev, x.cur) + '</td><td>' + e(x.diag) + (x.owner ? '<span class="als">PPC: ' + e(x.owner) + '</span>' : '') + '</td></tr>'; }).join("")
+      + '</tbody></table>';
+  }
+  return h + '</div>';
+}
 function money(v, c){ if (v == null) return null; var a = Math.abs(v), s = a >= 1e6 ? (a/1e6).toFixed(2)+"M" : a >= 1e4 ? Math.round(a).toLocaleString("en-US") : a.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2}); return (v<0?"-":"") + c + s; }
 function pct(v){ return v == null ? null : (v*100).toFixed(2) + "%"; }
 function fmt(m, v, c){ return m[3] === "%" ? pct(v) : money(v, c); }
@@ -400,10 +481,10 @@ function delta(m, d){
   var cls = Math.abs(d) < 0.0005 ? "nt" : (m[2] === 0 ? "nt" : ((d > 0) === (m[2] > 0) ? "up" : "dn"));
   return '<span class="d ' + cls + '">' + (d > 0 ? "&#9650; +" : d < 0 ? "&#9660; " : "") + (d*100).toFixed(2) + '%</span>';
 }
-function cell(m, cur, prev, c, flag){
+function cell(m, cur, prev, c, flag, extra){
   var v = fmt(m, cur ? cur[m[0]] : null, c);
-  if (v == null) return '<td><span class="v na">&ndash;</span></td>';
-  return '<td><span class="v">' + v + (flag ? '<span class="flag" title="Partial coverage">*</span>' : '') + '</span>' + delta(m, prev ? chg(cur[m[0]], prev[m[0]]) : null) + '</td>';
+  if (v == null) return '<td><span class="v na">&ndash;</span>' + (extra || "") + '</td>';
+  return '<td><span class="v">' + v + (flag ? '<span class="flag" title="Partial coverage">*</span>' : '') + '</span>' + delta(m, prev ? chg(cur[m[0]], prev[m[0]]) : null) + (extra || "") + '</td>';
 }
 function lbl(g, k){
   if (g === "M") { return MN[+k.slice(5)-1] + " " + k.slice(0,4); }
@@ -470,43 +551,49 @@ function csvAccount(a, g){
 }
 function csvSummary(){
   var curL = VIEW === "mtd" ? D.mtd.start + " to " + D.mtd.end : D.month, prevL = VIEW === "mtd" ? D.mtd.pstart + " to " + D.mtd.pend : D.prev;
-  var out = [["Account", "Market", "AM", "PPC", "Status", "Currency"].concat(HDR.map(function(h){ return h.indexOf("% chg") > 0 ? h + " vs " + prevL : h + " " + curL; }))];
+  var out = [["Account", "Market", "AM", "PPC", "Status", "Currency"].concat(HDR.map(function(h){ return h.indexOf("% chg") > 0 ? h + " vs " + prevL : h + " " + curL; }),
+    ["ACoS target", "ACoS vs target (pts)", "ACoS status", "TACoS target", "TACoS vs target (pts)", "TACoS status", "Open alerts", "Alert $ over target", "Targets as of"])];
   shown.forEach(function(a){
     var row = [a.brand.replace(/&#x27;/g, "'").replace(/&amp;/g, "&"), a.mkt || "US", a.am, a.ppc.join(", "), a.status, a.cur.trim()];
     var cp = pick(a), cur = cp[0], prev = cp[1];
     MET.forEach(function(m){ row.push(cur ? num(cur[m[0]], m) : "", cur && prev ? pc(chg(cur[m[0]], prev[m[0]])) : ""); });
+    ["acos","tacos"].forEach(function(k){ var t = tgt(a, k), v = cur ? cur[k] : null, st = t ? tstat(v, t.v) : null;
+      row.push(t ? (t.v*100).toFixed(1) + "%" : "", t && v != null ? ((v - t.v)*100).toFixed(2) : "", st ? TWORD[st] : (t ? "" : "no target")); });
+    var r_ = trow(a); row.push(r_ && r_.alertN ? r_.alertN : 0, r_ && r_.alertSev ? r_.alertSev.toFixed(2) : "", T.asOf || "");
     out.push(row);
   });
   save("performance_overview_" + (VIEW === "mtd" ? "mtd_" + D.mtd.end : D.month + "_vs_" + D.prev) + ".csv", out);
 }
 var body = $("rows"), open = {}, shown = [];
 function render(){
-  var t = $("q").value.trim().toLowerCase(), am = $("am").value, ppc = $("ppc").value, st = $("st").value, mk = $("mk").value, n = 0, h = "", sec = null; shown = [];
+  var t = $("q").value.trim().toLowerCase(), am = $("am").value, ppc = $("ppc").value, st = $("st").value, mk = $("mk").value, tf = $("tg").value, n = 0, h = "", sec = null; shown = [];
   D.rows.forEach(function(a){
     var s = a.status, M = a.mkt || "US";
     var ok = (!t || (a.brand + " " + a.note).toLowerCase().indexOf(t) >= 0) && (!am || a.am === am) && (!mk || M === mk)
       && (!ppc || a.ppc.indexOf(ppc) >= 0) && (st === "" || (st === "current" ? s !== "inactive" : s === st));
+    if (ok && tf) { var tr_ = trow(a), cp_ = pick(a)[0];
+      ok = tf === "off" ? offTarget(a, cp_) : tf === "alerts" ? !!(tr_ && tr_.alertN) : !(tgt(a, "acos") && tgt(a, "tacos")); }
     if (!ok) return; n++; shown.push(a);
-    if (M !== sec) { sec = M; h += '<tr class="sec"><td colspan="6">' + (D.mk[M] || M) + ' &middot; ' + (D.mc[M] || "") + '</td></tr>'; }
+    if (M !== sec) { sec = M; h += '<tr class="sec"><td colspan="7">' + (D.mk[M] || M) + ' &middot; ' + (D.mc[M] || "") + '</td></tr>'; }
     var who = '<div class="who">' + [a.am, a.ppc.join(", ")].filter(Boolean).join(" · ") + (a.mnote ? ' &middot; ' + a.mnote : '') + '</div>';
     var tag = s !== "active" ? '<span class="pill">' + s.charAt(0).toUpperCase() + s.slice(1) + '</span>' : "";
     var mkb = '<span class="mk">' + M + '</span>';
-    if (!a.s) { h += '<tr><td><span class="car"></span>' + mkb + '<b>' + a.brand + '</b>' + tag + who + '</td><td colspan="5" style="text-align:left" class="na">Not connected in MerchantSpring</td></tr>'; return; }
+    if (!a.s) { h += '<tr><td><span class="car"></span>' + mkb + '<b>' + a.brand + '</b>' + tag + who + '</td><td colspan="5" style="text-align:left" class="na">Not connected in MerchantSpring</td>' + alcell(a) + '</tr>'; return; }
     var cp = pick(a), cur = cp[0], prev = cp[1];
     h += '<tr class="acc' + (open[a.id] ? " open" : "") + '" data-id="' + a.id + '"><td><span class="car">&#9656;</span>' + mkb + '<b>' + a.brand + '</b>' + tag + who + '</td>'
-      + MET.map(function(m){ return cell(m, cur, prev, a.cur, false); }).join("") + "</tr>";
+      + MET.map(function(m){ return cell(m, cur, prev, a.cur, false, tline(a, m, cur)); }).join("") + alcell(a) + "</tr>";
     if (open[a.id]) {
       var g = open[a.id];
-      h += '<tr class="det"><td colspan="6"><div class="det-h"><div class="seg" data-id="' + a.id + '">'
+      h += '<tr class="det"><td colspan="7"><div class="det-h"><div class="seg" data-id="' + a.id + '">'
         + [["W","Weekly"],["M","Monthly"],["Y","Annual"]].map(function(x){ return '<button data-g="' + x[0] + '"' + (g === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join("")
-        + '</div><div class="det-r"><span class="who">Source: ' + a.src + '</span><button class="dl" data-csv="' + a.id + '">Download CSV</button><a href="../accounts/' + a.slug + '/">Open account hub &rarr;</a></div></div>' + mini(a, g) + '</td></tr>';
+        + '</div><div class="det-r"><span class="who">Source: ' + a.src + '</span><button class="dl" data-csv="' + a.id + '">Download CSV</button><a href="../accounts/' + a.slug + '/">Open account hub &rarr;</a></div></div>' + tblock(a, cur) + mini(a, g) + '</td></tr>';
     }
   });
   var T = VIEW === "mtd" ? ["Month to date &middot; " + mtdLbl() + " vs " + mtdPrevLbl(), mtdLbl() + " (month to date) value, and the change vs the same days of the month before (" + mtdPrevLbl() + ")."]
     : [mlab(D.month) + " vs " + mlab(D.prev), mlab(D.month) + " value, and the change vs " + mlab(D.prev) + "."];
   $("ttl").innerHTML = "Performance Overview &middot; " + T[0]; $("cellnote").innerHTML = "Each cell: " + T[1];
   [].forEach.call(document.querySelectorAll("#view button"), function(b){ b.className = b.getAttribute("data-v") === VIEW ? "on" : ""; });
-  body.innerHTML = h || '<tr><td colspan="6" class="na">No accounts match the filters.</td></tr>';
+  body.innerHTML = h || '<tr><td colspan="7" class="na">No accounts match the filters.</td></tr>';
   $("count").textContent = n + " row" + (n === 1 ? "" : "s") + " (account x marketplace)";
   try { localStorage.setItem("xp-hub-f", JSON.stringify({am: am, ppc: ppc, st: st})); } catch (e) {}
 }
@@ -522,10 +609,21 @@ body.addEventListener("click", function(e){
 try { var f = JSON.parse(localStorage.getItem("xp-hub-f") || "{}"); ["am","ppc","st"].forEach(function(k){ if (f[k] !== undefined) $(k).value = f[k]; }); } catch (e) {}
 $("dl-all").addEventListener("click", csvSummary);
 $("view").addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) { VIEW = b.getAttribute("data-v"); render(); } });
-["am","ppc","st","mk"].forEach(function(k){ $(k).addEventListener("change", render); }); $("q").addEventListener("input", render);
+["am","ppc","st","mk","tg"].forEach(function(k){ $(k).addEventListener("change", render); }); $("q").addEventListener("input", render);
 render();
 })();
 """
+
+
+TARGETS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "targets.json")
+
+
+def load_targets():
+    """tools/targets.json from tools/build_targets.py (XPS PPC Alerts Master Sheet); {} if it does not exist yet."""
+    try:
+        return json.load(open(TARGETS_FILE, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def page(rows, data_end, today, mtd=None):
@@ -539,6 +637,9 @@ def page(rows, data_end, today, mtd=None):
     hero = (f"Month to date {md(mtd['start']).strftime('%b %-d')}\u2013{md(mtd['end']).day} vs {md(mtd['pstart']).strftime('%b %-d')}\u2013{md(mtd['pend']).day}"
             if mtd else f"{mlab(month)} vs {mlab(prev)}")
     cfg = markets(); used = [m for m in cfg["order"] if any((r.get("mkt") or "US") == m for r in rows)]
+    tgt = load_targets()
+    tgt_js = json.dumps({k: tgt.get(k) for k in ("asOf", "sheet", "gid", "alertMult", "rows")}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    tgt_asof = date.fromisoformat(tgt["asOf"]).strftime("%b %-d, %Y") if tgt.get("asOf") else None
     data = json.dumps({"month": month, "prev": prev, "mtd": mtd, "mk": cfg["names"], "mc": cfg["currency"], "rows": [{k: (esc(html.unescape(html.unescape(v))) if k in ("brand", "note", "mnote") and isinstance(v, str) else v) for k, v in r.items()} for r in rows]},
                       separators=(",", ":")).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
@@ -552,18 +653,22 @@ def page(rows, data_end, today, mtd=None):
 <main>
 <div class="tabs-top"><a href="./">Account Hubs</a><a class="on" href="performance.html">Performance Overview</a><a href="changes.html">Weekly Changes</a><a href="t12.html">T12 Overview</a></div>
 <div class="h2row"><div><h2 id="ttl">Performance Overview &middot; {mlab(month)} vs {mlab(prev)}</h2>
-<div class="upd">Last updated {date.fromisoformat(today).strftime("%b %-d, %Y")} &middot; data through {data_end.strftime("%b %-d, %Y")} &middot; weekly view through week of {(data_end - timedelta(days=6)).strftime("%b %-d")}{(" &middot; month to date through " + date.fromisoformat(mtd["end"]).strftime("%b %-d")) if mtd else ""}</div></div><button class="dl" id="dl-all" title="Accounts currently shown, with the filters applied">Download CSV</button></div>
+<div class="upd">Last updated {date.fromisoformat(today).strftime("%b %-d, %Y")} &middot; data through {data_end.strftime("%b %-d, %Y")} &middot; weekly view through week of {(data_end - timedelta(days=6)).strftime("%b %-d")}{(" &middot; month to date through " + date.fromisoformat(mtd["end"]).strftime("%b %-d")) if mtd else ""}{(" &middot; targets and alerts as of " + tgt_asof) if tgt_asof else ""}</div></div><button class="dl" id="dl-all" title="Accounts currently shown, with the filters applied">Download CSV</button></div>
 {('<div class="seg" id="view" style="margin:0 0 12px"><button data-v="mtd">Month to date</button><button data-v="month">Last full month &middot; ' + mlab(month) + '</button></div>') if mtd else '<div id="view"></div>'}
 <div class="tools">
   {sel("am", "AM", ams)}{sel("ppc", "PPC", ppcs)}
   <select id="mk" aria-label="Market"><option value="">Market: all</option>{"".join(f'<option value="{m}">Market: {esc(cfg["names"].get(m, m))}</option>' for m in used)}</select>
+  <select id="tg" aria-label="Targets"><option value="">Targets: all</option><option value="off">Off target</option><option value="alerts">Open alerts</option><option value="none">No target set</option></select>
   <select id="st" aria-label="Status"><option value="current">Current accounts</option><option value="inactive">Inactive</option><option value="">All accounts</option></select>
   <input id="q" type="search" placeholder="Filter accounts" aria-label="Filter accounts">
   <span class="count" id="count"></span>
 </div>
-<div class="wrap"><table><thead><tr><th>Account &middot; click for weekly, monthly, annual</th><th>Total Sales</th><th>Ad Spend</th><th>Ad Sales</th><th>ACoS</th><th>TACoS</th></tr></thead>
+<div class="wrap"><table><thead><tr><th>Account &middot; click for weekly, monthly, annual</th><th>Total Sales</th><th>Ad Spend</th><th>Ad Sales</th><th>ACoS</th><th>TACoS</th><th>Alerts</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p class="notes"><span id="cellnote">Each cell: {mlab(month)} value, and the change vs {mlab(prev)}.</span> Green = better, red = worse (higher ACoS and TACoS are worse); Ad Spend change is neutral.
+Under ACoS and TACoS: the account target from the XPS PPC Alerts Master Sheet (Targets tab) and the gap in points, for the period shown. Green = at or under target, amber = over target but under the alert line (target x 1.3, the same line the Slack alerts use), red = above the alert line.
+A month-to-date number over target is a direction, not a fired alert: alerts fire on settled 7-day weeks. * after a target = the account's channels have different targets (the largest channel is shown; all are in the account view).
+Alerts = alerts with status OPEN in the sheet's Alerts tab for this account and marketplace, and the $ over what the targets allow. Click an account for its targets, spend cap, CPA target, mandate notes, pending target changes and the top open alerts with their diagnosis.
 Source: MerchantSpring, the same numbers clients see (Badass Moto from Marketplace Ad Pros, as it is not connected in MerchantSpring). Total Sales = MerchantSpring sales excluding tax, Seller Central plus Vendor Central where an account has both.
 Ad Spend and Ad Sales = MerchantSpring advertising, or the Amazon Ads API pull on the XP PC where it covers every day of the period. ACoS = Ad Spend / Ad Sales. TACoS = Ad Spend / Total Sales.
 One row per account and marketplace, grouped by marketplace, each in its local currency (no conversion); US rows add Seller and Vendor Central where an account has both. Ads show &ndash; for periods before the source has ad data (MerchantSpring ad history starts late 2025 for most non-US stores).
@@ -572,6 +677,7 @@ Month to date is refreshed with the weekly run, so the most recent days (Vendor 
 </main>
 {H.footer_html(B.DISCLAIMER, f"data through {data_end.strftime('%b %-d, %Y')}", "Performance Overview", today)}
 <script>window.PERF = {data};</script>
+<script>window.TGT = {tgt_js};</script>
 <script>{JS}</script>
 </body></html>"""
 

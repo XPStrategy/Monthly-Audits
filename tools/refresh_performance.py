@@ -22,6 +22,10 @@ Sources
     python3 tools/refresh_performance.py --repo . --plan --ads <ads_daily.json> --data-end 2026-11-28 --mtd-end 2026-11-30
     python3 tools/refresh_performance.py --repo . --ads <ads_daily.json> --ms <folder> [--raw <folder>] --data-end ... --mtd-end ...
 
+Targets (--sheet): the XPS PPC Alerts Master Sheet, one get_spreadsheet call for Targets, Config and Alerts (exact call in
+tools/build_targets.py), passed as the file the connector saved. Writes tools/targets.json; if the read fails the page
+keeps the last snapshot and shows its date.
+
 --plan prints the date windows and the stores that need getSalesByPeriod calls. Without --plan the page is rebuilt and
 checked; exit 0 = commit hub/performance.html and hub/index.html, exit 1 = do not publish (reasons printed).
 """
@@ -208,6 +212,8 @@ def main():
     ap.add_argument("--data-end", required=True, help="last Saturday, yyyy-mm-dd")
     ap.add_argument("--mtd-end", required=True, help="yesterday, yyyy-mm-dd")
     ap.add_argument("--plan", action="store_true")
+    ap.add_argument("--sheet", help="XPS PPC Alerts Master Sheet: get_spreadsheet result for Targets, Config, Alerts "
+                    "(see tools/build_targets.py); refreshes tools/targets.json. Without it the last snapshot is used.")
     a = ap.parse_args()
     data_end, mtd_end = date.fromisoformat(a.data_end), date.fromisoformat(a.mtd_end)
     if data_end.weekday() != 5:
@@ -362,6 +368,18 @@ def main():
 
     mtd = {"start": W["mtd"]["cur"][0].isoformat(), "end": mtd_end.isoformat(),
            "pstart": W["mtd"]["prior"][0].isoformat(), "pend": W["mtd"]["prior"][1].isoformat()}
+    # targets, constraints and open alerts from the master sheet (a failure keeps the last snapshot, it never blocks the refresh)
+    if a.sheet:
+        try:
+            import build_targets as BT
+            _, tg, _ = BT.build(a.repo, a.sheet)
+            notes.append(f"targets.json refreshed from the master sheet: {sum(1 for r in tg['rows'].values() if r.get('targets'))} rows with targets, "
+                         f"{sum(r.get('alertN', 0) for r in tg['rows'].values())} open alerts")
+            notes += [f"targets gap: {g}" for g in tg["gaps"]] + [f"targets unmatched: {u}" for u in tg["unmatched"]]
+        except (Exception, SystemExit) as ex:
+            notes.append(f"master sheet not read ({ex}); page keeps targets.json as of {BP.load_targets().get('asOf', 'never')}")
+    else:
+        notes.append(f"no --sheet: page keeps targets.json as of {BP.load_targets().get('asOf', 'never')}")
     p = os.path.join(a.repo, "hub", "performance.html")
     open(p, "w", encoding="utf-8").write(BP.page(BP.tag_markets(rows), data_end, date.today().isoformat(), mtd))
     print(f"[done] {p}: weeks {wkp} and {wk}, months {pm} and {lm}, month to date {mtd['start']}..{mtd['end']}; "
@@ -374,7 +392,7 @@ def main():
         for x in sorted(set(fails)):
             print("  -", x)
         sys.exit(1)
-    print(f"OK to publish: commit hub/performance.html and hub/index.html as "
+    print(f"OK to publish: commit hub/performance.html, hub/index.html and tools/targets.json as "
           f"\"Performance Overview: weekly refresh through {data_end} (MTD through {mtd_end})\"")
 
 
