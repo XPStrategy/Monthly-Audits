@@ -69,16 +69,20 @@ def main():
         sp = sl = im = ck = od = None
         if d:
             sp, sl, im, ck, od = d.get("spend"), d.get("sales"), d.get("impr"), d.get("clicks"), d.get("orders")
+        if ts is not None and sl is not None and sl > ts:
+            ts_ok = None        # ad sales above total sales: the total-sales source misses those orders, so no organic / TACoS split
+        else:
+            ts_ok = ts
         row = [f'<span style="white-space:nowrap">{mon}</span>']
         if has_sc:
             row += [R.money(ts), R.money(ly), R.delta(div(ts - ly, ly) if (ts is not None and ly) else None, "money", "up"),
                     r.get("Units", "—"), r.get("Unit Sess %", "—")]
         row += [R.num(im), R.num(ck), R.pct(div(ck, im), 2), R.money(div(sp, ck), 2), R.money(sp), R.money(sl)]
         if has_sc:
-            row += [R.money(ts - sl if (ts is not None and sl is not None) else None), R.pct(div(sl, ts))]
+            row += [R.money(ts_ok - sl if (ts_ok is not None and sl is not None) else None), R.pct(div(sl, ts_ok))]
         row += [R.pct(div(sp, sl))]
         if has_sc:
-            row += [R.pct(div(sp, ts))]
+            row += [R.pct(div(sp, ts_ok))]
         row += [R.pct(d["cvr"] if (d and d.get("cvr") is not None) else div(od, ck), 2)]
         out.append((mon, row))
     cols = [("Month", 0)] + ([("Total Sales", 1), ("Total Sales LY", 1), ("YoY", 1), ("Units", 1), ("Unit Sess %", 1)] if has_sc else []) + \
