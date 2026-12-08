@@ -305,7 +305,8 @@ def tab_overview(f):
     fb = m.get("first_by_type", {})
     atn = {"SP": "SP", "SB": "SB", "SBV": "SB Video", "SD": "SD"}
     hist = ", ".join(f"{atn.get(k, k)} from {v}" for k, v in sorted(fb.items(), key=lambda x: x[1]))
-    src_note = ("Total sales, units, sessions and price come from Seller Central (2 years of history). " if m["has_sc"] else
+    src_note = (("Total sales, units, sessions and price come from Amazon order data (MerchantSpring), not Seller Central reports. " if m.get("sales_source") == "orders"
+                 else "Total sales, units, sessions and price come from Seller Central (2 years of history). ") if m["has_sc"] else
                 "Seller Central is not connected for this account, so total sales, TACoS, units, sessions, inventory and Search Query Performance are not available. ")
     notes = "".join(f"<li>{esc(n)}</li>" for n in m.get("notes", []))
     tabname = dict(NAV)

@@ -1,0 +1,20 @@
+{
+"month": "2026-12",
+"run_date": "2026-12-08",
+"source": "flags.json",
+"waste": [],
+"harvest": [
+"axis board 2.0 balance board",
+"side kick axis board",
+"sidekick board",
+"sidekick tool"
+],
+"sqp": [],
+"waste_not_applied": [],
+"harvest_not_applied": [
+"axis board 2.0 balance board",
+"side kick axis board",
+"sidekick board",
+"sidekick tool"
+]
+}

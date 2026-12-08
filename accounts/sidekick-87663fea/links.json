@@ -3,8 +3,8 @@
   "client": "sidekick",
   "slug": "sidekick-87663fea",
   "marketplace": "US",
-  "updated": "2026-12-06T18:36:55+00:00",
-  "updated_date": "2026-12-06",
+  "updated": "2026-12-08T16:15:16+00:00",
+  "updated_date": "2026-12-08",
   "items": [
     {
       "key": "drive_folder",
@@ -27,6 +27,13 @@
   ],
   "client_files": [],
   "pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
@@ -71,6 +78,13 @@
     "base": "Sidekick - Monthly Account Review"
   },
   "all_pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
