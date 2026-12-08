@@ -3,8 +3,8 @@
   "client": "dzg-products",
   "slug": "dzg-products-3197871c",
   "marketplace": "US",
-  "updated": "2026-12-07T13:06:11+00:00",
-  "updated_date": "2026-12-07",
+  "updated": "2026-12-08T15:58:19+00:00",
+  "updated_date": "2026-12-08",
   "items": [
     {
       "key": "drive_folder",
@@ -27,6 +27,13 @@
   ],
   "client_files": [],
   "pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
@@ -102,6 +109,13 @@
     "base": "DZG Products - Monthly Account Review"
   },
   "all_pages": [
+    {
+      "key": "2026-12",
+      "file": "2026-12.html",
+      "label": "December 2026",
+      "note": "Monthly Account Review",
+      "kind": "review"
+    },
     {
       "key": "2026-11",
       "file": "2026-11.html",
