@@ -55,7 +55,11 @@ def _repo_scripts():
         if (repo / "compute_account.py").exists():
             import publish as _P
             try:
-                _P.sync(repo, _P.token(rc["github"]))
+                try:
+                    tok = _P.token(rc["github"])
+                except RuntimeError:
+                    tok = None          # public repo: fetch works without a token
+                _P.sync(repo, tok)
             except Exception as ex:   # offline or no token: build with the clone as it is
                 print(f"[warn] hub repo not synced ({str(ex)[:160]}); using the clone as it is")
             return repo
@@ -589,19 +593,19 @@ def run_account(key, acfg, amazon, profile, run_date, a, ms, gcfg):
     page_file = f"{month}.html" if acfg.get("page", "month") == "month" else f"{month}-{mk.lower()}.html"
     page_url = f"{publish.PAGES_BASE}/accounts/{acfg['slug']}/{page_file}"
 
-    # 4. account data sheet (full tables), then trim the page and link it to the sheet
-    sheet_url, sheet_err = None, None
-    if acfg.get("sheet_id") and ms_sum and ms_sum.get("sheet") and not a.no_sheet:
+    # 4. account data sheet workbook (full tables). publish_mode "claude": Claude uploads it as the month's Google Sheet,
+    #    trims and links the page and publishes. publish_mode "pc": pushed here with a service account.
+    sheet_url, sheet_err, xlsx = None, None, None
+    if ms_sum and ms_sum.get("sheet") and not a.no_sheet:
         log.info("  5/6 account data sheet")
         try:
             meta = {"brand": acfg["display_brand"], "label": f"{acfg['display_brand']} {mk}", "marketplace": mk,
                     "currency": acfg.get("currency") or "USD", "month": month, "page_url": page_url, "lcm": W["LCM"],
                     "run_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M") + " (scheduled)"}
             xp, counts = DSH.build(acct, html, meta, ms_sum)
+            xlsx = str(xp)
             log.info("    workbook %s  %s", xp.name, counts)
-            if a.no_publish:
-                log.info("    --no-publish: sheet not pushed, page not trimmed")
-            else:
+            if gcfg["mode"] == "pc" and not a.no_publish and acfg.get("sheet_id"):
                 gids, how = DSH.push(gcfg["service_account_file"], acfg["sheet_id"], xp)
                 publish.patch_page(gcfg["repo_dir"], html, acfg["sheet_id"], gids)
                 sheet_url = f"https://docs.google.com/spreadsheets/d/{acfg['sheet_id']}/edit"
@@ -609,8 +613,8 @@ def run_account(key, acfg, amazon, profile, run_date, a, ms, gcfg):
         except Exception as ex:
             sheet_err = str(ex)[:300]
             log.warning("    data sheet step failed (%s); the page keeps its full tables", sheet_err)
-    elif not acfg.get("sheet_id"):
-        sheet_err = "no data sheet yet (sheet_id not set)"
+    elif not (ms_sum and ms_sum.get("sheet")):
+        sheet_err = "no data sheet (no Seller Central data this run)"
 
     rec = f["reconciliation"]
     bulk = load_json(acct / "bulk.json") if (acct / "bulk.json").exists() else {}
@@ -620,7 +624,9 @@ def run_account(key, acfg, amazon, profile, run_date, a, ms, gcfg):
                 "lead_alert": f["alerts"][0]["text"] if f["alerts"] else None, "reconciliation": rec,
                 "bulk_files": sorted(p.name for p in (acct / "bulk").glob("*.xlsx")) if (acct / "bulk").exists() else [],
                 "bulk_rows": {k: len(v["included"]) for k, v in bulk.items() if isinstance(v, dict) and "included" in v},
-                "sheet_url": sheet_url, "sheet_error": sheet_err, "page_url": page_url, "page": acfg.get("page", "month"),
+                "sheet_url": sheet_url, "sheet_error": sheet_err, "xlsx": xlsx, "bulk_dir": str(acct / "bulk"),
+                "page_url": page_url, "page_file": page_file, "page": acfg.get("page", "month"),
+                "sheet_title": f"[DATA] {acfg['display_brand']} {mk} {month} - XP Strategy",
                 "drive_folder": acfg.get("drive_folder"), "l30": f"{day_label(L0)} – {day_label(L1)}, {L1.year}",
                 "note": f"Run {day_label(dt.date.today())}, {dt.date.today().year} · L30 {day_label(L0)} – {day_label(L1)} · scheduled"})
     dump_json(res, acct / "status.json")
@@ -646,6 +652,56 @@ def pick(rc, a):
     return out
 
 
+def post_slack(rc, bot, tacos, results, batch, month_label, dry):
+    """XP Performance Bot: one message per account in its client alert channel + one batch summary in #xps-alerts."""
+    token = (tacos.get("slack") or {}).get("bot_token")
+    if not token and not dry:
+        log.warning("No XP Performance Bot token in %s: Slack skipped", TACOS_CONFIG); return
+    sl = notify.Slack(token, dry=dry)
+    chans = bot.get("channels") or {}; fb = bot.get("fallback_channels") or {}
+    by_acct = {}
+    for r in results:
+        if r.get("status") == "ok" and r.get("url"):
+            by_acct.setdefault(r["account"], []).append(r)
+    for acct_name, rows in by_acct.items():
+        ch = chans.get(acct_name) or fb.get(acct_name)
+        if ch:
+            sl.post(ch, notify.client_message(rows[0]["brand"], month_label, rows))
+        else:
+            log.info("    %s: no client alert channel in the budget bot config; summary only", acct_name)
+    sl.post(rc["slack"]["alerts_channel"], notify.batch_message(batch, month_label, results, dry=dry))
+
+
+def outbox_path(month, tag):
+    return RUNS / month / f"outbox_{tag}.json"
+
+
+def notify_published(rc, bot, tacos, month, tag, dry):
+    """After Claude published the batch (it writes outbox_<tag>_published.json next to the outbox), post to Slack once."""
+    ob, pub, done = outbox_path(month, tag), RUNS / month / f"outbox_{tag}_published.json", RUNS / month / f"outbox_{tag}_notified.json"
+    if not ob.exists():
+        log.info("No outbox for %s %s yet: nothing to post", month, tag); return
+    if done.exists():
+        log.info("Batch %s %s already posted to Slack (%s)", month, tag, done.name); return
+    if not pub.exists():
+        log.warning("Batch %s %s is built but not published yet (no %s): Slack waits for the next check", month, tag, pub.name); return
+    box, p = load_json(ob), load_json(pub)
+    by_key = {x["key"]: x for x in p.get("published", [])}
+    failed = {x["key"]: x.get("error") for x in p.get("failed", [])}
+    results = []
+    for r in box["results"]:
+        r = dict(r)
+        if r["key"] in by_key:
+            r["url"] = by_key[r["key"]].get("url"); r["sheet_url"] = by_key[r["key"]].get("sheet_url")
+        elif r.get("status") == "ok":
+            r["status"], r["error"] = "error", failed.get(r["key"], "not published")
+        results.append(r)
+    post_slack(rc, bot, tacos, results, box.get("batch") or "manual", box["month_label"], dry)
+    if not dry:
+        dump_json({"posted_at": dt.datetime.now().isoformat(timespec="seconds"), "accounts": len(by_key)}, done)
+    log.info("Slack posted for %s %s: %d published, %d not", month, tag, len(by_key), len(results) - len(by_key))
+
+
 def main():
     ap = argparse.ArgumentParser(description="XP Monthly Account Review, scheduled local run")
     ap.add_argument("--only", help='account key(s) as in review_config.json, comma separated; "Name*" = all its markets')
@@ -654,8 +710,9 @@ def main():
     ap.add_argument("--run-date", help="date the windows are computed from (default: this month's window_day)")
     ap.add_argument("--skip-fetch", action="store_true", help="rebuild from the reports already pulled")
     ap.add_argument("--refresh", action="store_true", help="pull every report again, ignoring the cache")
-    ap.add_argument("--no-sheet", action="store_true", help="skip the account data sheet")
-    ap.add_argument("--no-publish", action="store_true", help="build only: no sheet push, no hub publish, no Slack")
+    ap.add_argument("--no-sheet", action="store_true", help="skip the account data sheet workbook")
+    ap.add_argument("--no-publish", action="store_true", help="build only: no outbox for Claude, no Slack")
+    ap.add_argument("--notify", action="store_true", help="post the batch to Slack once Claude has published it")
     ap.add_argument("--dry-slack", action="store_true", help="write the Slack messages to the log instead of posting")
     ap.add_argument("--windows", action="store_true", help="print the date windows and stop")
     a = ap.parse_args()
@@ -664,19 +721,23 @@ def main():
     if a.windows:
         print(json.dumps(S.windows(run_date), indent=1)); return
     bot = load_json(BOT_CONFIG)
+    tacos = load_json(TACOS_CONFIG) if TACOS_CONFIG.exists() else {}
+    month = run_date[:7]
+    month_label = dt.date.fromisoformat(run_date).strftime("%B %Y")
+    tag = f"b{a.batch}" if a.batch else "manual"
+    if a.notify:
+        notify_published(rc, bot, tacos, month, tag, a.dry_slack); return
     keys = pick(rc, a)
     if not keys:
         sys.exit('Pick accounts: --batch 1, --only "Advanced Bionutritionals" or --all')
-    tacos = load_json(TACOS_CONFIG) if TACOS_CONFIG.exists() else {}
     ms_key = os.environ.get("MS_API_KEY") or (tacos.get("merchantspring") or {}).get("api_key")
     ms = ms_sc.MS(ms_key) if ms_key else None
     if not ms:
         log.warning("No MerchantSpring API key (MS_API_KEY or xp_tacos_bot config): reviews will be ads-only")
-    gcfg = {"service_account_file": (rc.get("google") or {}).get("service_account_file"), "repo_dir": rc["github"]["repo_dir"]}
-    if not a.no_publish and not (gcfg["service_account_file"] and Path(gcfg["service_account_file"]).exists()):
-        log.warning("Google service account file not found (%s): data sheets are skipped", gcfg["service_account_file"])
-        a.no_sheet = True
-    log.info("Monthly reviews: %d account-market(s), windows from %s%s", len(keys), run_date, f", batch {a.batch}" if a.batch else "")
+    gcfg = {"mode": rc.get("publish_mode", "claude"), "service_account_file": (rc.get("google") or {}).get("service_account_file"),
+            "repo_dir": rc["github"]["repo_dir"]}
+    log.info("Monthly reviews: %d account-market(s), windows from %s%s, publish by %s", len(keys), run_date,
+             f", batch {a.batch}" if a.batch else "", gcfg["mode"])
 
     results = []
     for k in keys:
@@ -692,54 +753,46 @@ def main():
             log.exception("%s failed: %s", k, ex)
             results.append({"account": acfg.get("bot_name") or k.split("|")[0], "key": k, "marketplace": acfg.get("marketplace"),
                             "status": "error", "error": str(ex)[:300]})
-    dump_json(results, RUNS / f"last_run_{dt.date.today().isoformat()}{'_b' + str(a.batch) if a.batch else ''}.json")
+    for r in results:
+        if r.get("status") == "ok" and not r.get("qa_passed"):
+            r["status"], r["error"] = "held", "white-label QA failed; not published (see log_qa_whitelabel.txt)"
+    dump_json(results, RUNS / f"last_run_{dt.date.today().isoformat()}_{tag}.json")
 
-    month = run_date[:7]
-    month_label = dt.date.fromisoformat(run_date).strftime("%B %Y")
-    if not a.no_publish:
+    if a.no_publish:
+        for r in results:
+            r.setdefault("url", r.get("page_url"))
+        if a.dry_slack:
+            post_slack(rc, bot, tacos, results, tag, month_label, dry=True)
+    elif gcfg["mode"] == "claude":
+        # hand-off for the Claude publish task: everything it needs, with absolute paths on this PC
+        box = {"month": month, "month_label": month_label, "batch": a.batch, "tag": tag, "run_date": run_date,
+               "built_at": dt.datetime.now().isoformat(timespec="seconds"), "finished": True,
+               "repo_note": "Claude: create each sheet from xlsx in drive_folder (title sheet_title), patch html with tools/link_data_sheet.py + "
+                            "tools/trim_review_tables.py using the new sheet's tab ids, publish with tools/publish_monthly.py, then write "
+                            f"outbox_{tag}_published.json here.",
+               "results": results}
+        for name in (f"outbox_{tag}_published.json", f"outbox_{tag}_notified.json"):
+            if (RUNS / month / name).exists():      # a rebuild starts a new hand-off
+                (RUNS / month / name).replace(RUNS / month / (name + ".old"))
+        dump_json(box, outbox_path(month, tag))
+        log.info("Hand-off written for Claude: %s (%d ready to publish)", outbox_path(month, tag),
+                 sum(1 for r in results if r.get("status") == "ok"))
+    else:   # publish_mode "pc": GitHub token + Google service account on this PC
         items = [{"key": r["key"], "client": r["client"], "brand": r["brand"], "month": month, "month_label": month_label,
                   "marketplace": "US" if r["page"] == "month" else r["marketplace"], "html": r["html"], "note": r["note"],
-                  "drive_folder": r.get("drive_folder")}
-                 for r in results if r.get("status") == "ok" and r.get("qa_passed")]
-        for r in results:
-            if r.get("status") == "ok" and not r.get("qa_passed"):
-                r["status"], r["error"] = "held", "white-label QA failed; not published (see log_qa_whitelabel.txt)"
+                  "drive_folder": r.get("drive_folder")} for r in results if r.get("status") == "ok"]
+        urls = {}
         if items:
-            log.info("Publishing %d page(s) to the hub", len(items))
             try:
                 urls = publish.publish_batch(rc["github"], items, PROSPECT, month)
             except Exception as ex:
                 log.exception("publish failed: %s", ex)
-                urls = {}
-                for r in results:
-                    if r.get("status") == "ok":
-                        r["status"], r["error"] = "error", f"publish failed: {str(ex)[:200]}"
-            for r in results:
-                if r.get("status") == "ok":
-                    r["url"] = urls.get(r["key"]) and r["page_url"]
-                    if not r["url"]:
-                        r["status"], r["error"] = "error", "publish failed"
-
-    # Slack (XP Performance Bot): client channels + batch summary
-    if not a.no_publish or a.dry_slack:
-        token = (tacos.get("slack") or {}).get("bot_token")
-        if not token and not a.dry_slack:
-            log.warning("No XP Performance Bot token in %s: Slack skipped", TACOS_CONFIG)
-        else:
-            sl = notify.Slack(token, dry=a.dry_slack or a.no_publish)
-            chans = bot.get("channels") or {}; fb = bot.get("fallback_channels") or {}
-            by_acct = {}
-            for r in results:
-                if r.get("status") == "ok":
-                    r.setdefault("url", r.get("page_url"))
-                    by_acct.setdefault(r["account"], []).append(r)
-            for acct_name, rows in by_acct.items():
-                ch = chans.get(acct_name) or fb.get(acct_name)
-                if ch:
-                    sl.post(ch, notify.client_message(rows[0]["brand"], month_label, rows))
-                else:
-                    log.info("    %s: no client alert channel in the budget bot config; summary only", acct_name)
-            sl.post(rc["slack"]["alerts_channel"], notify.batch_message(a.batch or "manual", month_label, results, dry=a.no_publish))
+        for r in results:
+            if r.get("status") == "ok":
+                r["url"] = urls.get(r["key"]) and r["page_url"]
+                if not r["url"]:
+                    r["status"], r["error"] = "error", "publish failed"
+        post_slack(rc, bot, tacos, results, tag, month_label, dry=a.dry_slack)
     log.info("Finished: %s", ", ".join(f"{r['key']}={r['status']}" for r in results))
 
 

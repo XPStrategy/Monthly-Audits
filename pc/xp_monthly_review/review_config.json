@@ -1,9 +1,9 @@
 {
- "_help": "One entry per account x market. Key = account name (markets as 'Account|CA'). bot_name = name in xp_budget_bot\\config.json (Ads profile + client Slack channel); profile_id overrides it; profile_name finds the profile in the Ads API profile list when neither is set. merchantspring = Seller Central source. sheet_id = account data sheet (Google Sheets). batch = 1/2/3 (5th/10th/15th). brand_terms / competitor_terms / product_terms drive the Strategy split: review them once per account.",
+ "_help": "One entry per account x market. Key = account name (markets as 'Account|CA'). bot_name = name in xp_budget_bot\\config.json (Ads profile + client Slack channel); profile_id overrides it; profile_name finds the profile in the Ads API profile list when neither is set. merchantspring = Seller Central source. sheet_id = account data sheet (Google Sheets). batch = 1/2/3 (5th/10th/15th). brand_terms / competitor_terms / product_terms drive the Strategy split: review them once per account. publish_mode: 'claude' = the PC builds and Claude publishes (sheets, hub); 'pc' = the PC publishes with a GitHub token and a Google service account.",
  "window_day": 3,
  "github": {
   "repo_dir": "C:\\XP\\Monthly-Audits",
-  "token_file": "C:\\XP\\secrets\\github_token.txt",
+  "token_file": null,
   "user_name": "XP Monthly Review Bot",
   "user_email": "guilherme@xpstrategy.com"
  },
@@ -15,6 +15,7 @@
   "token_from": "..\\xp_tacos_bot\\config.json",
   "client_channels_from": "..\\xp_budget_bot\\config.json"
  },
+ "publish_mode": "claude",
  "accounts": {
   "Advanced Bionutritionals": {
    "bot_name": "Advanced Bionutritionals",
