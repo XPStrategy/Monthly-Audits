@@ -3,8 +3,8 @@
   "client": "cosmo-technologies",
   "slug": "cosmo-technologies-f3d06b88",
   "marketplace": "US",
-  "updated": "2026-12-03T16:42:12+00:00",
-  "updated_date": "2026-12-03",
+  "updated": "2026-12-09T15:12:17+00:00",
+  "updated_date": "2026-12-09",
   "items": [
     {
       "key": "drive_folder",
@@ -39,6 +39,14 @@
       "file": "2026-10.html",
       "label": "October 2026",
       "note": "Run Oct 28, 2026 \u00b7 L30 Sep 26 \u2013 Oct 25"
+    },
+    {
+      "key": "amc-actions",
+      "file": "amc-actions.html",
+      "label": "AMC Actions",
+      "note": "Sep\u2013Nov 2026 \u00b7 observation, diagnosis and recommendation per AMC report",
+      "kind": "page",
+      "section": "amc"
     },
     {
       "key": "new-to-brand",
@@ -113,6 +121,14 @@
       "file": "2026-10.html",
       "label": "October 2026",
       "note": "Run Oct 28, 2026 \u00b7 L30 Sep 26 \u2013 Oct 25"
+    },
+    {
+      "key": "amc-actions",
+      "file": "amc-actions.html",
+      "label": "AMC Actions",
+      "note": "Sep\u2013Nov 2026 \u00b7 observation, diagnosis and recommendation per AMC report",
+      "kind": "page",
+      "section": "amc"
     },
     {
       "key": "new-to-brand",

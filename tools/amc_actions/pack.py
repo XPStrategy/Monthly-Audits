@@ -16,7 +16,7 @@ Usage: python3 pack.py A --brand-terms "brand one,brand two" > packA.sql
 import re, sys, os, argparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PACKS = {"A": ["09", "10", "15", "23", "24"], "B": ["11", "17", "18"], "C": ["13", "14"]}
+PACKS = {"A": ["09", "10", "15", "23"], "A24": ["24"], "B": ["18"], "B11": ["11"], "B17": ["17"], "C": ["13", "14"]}
 NMET = 10
 ALIASED = [False]
 

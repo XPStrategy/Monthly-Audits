@@ -3,8 +3,8 @@
   "client": "dzg-products",
   "slug": "dzg-products-3197871c",
   "marketplace": "US",
-  "updated": "2026-12-08T16:10:52+00:00",
-  "updated_date": "2026-12-08",
+  "updated": "2026-12-09T15:12:23+00:00",
+  "updated_date": "2026-12-09",
   "items": [
     {
       "key": "drive_folder",
@@ -47,6 +47,14 @@
       "label": "October 2026",
       "note": "Monthly Account Review",
       "kind": "review"
+    },
+    {
+      "key": "amc-actions",
+      "file": "amc-actions.html",
+      "label": "AMC Actions",
+      "note": "Sep\u2013Nov 2026 \u00b7 observation, diagnosis and recommendation per AMC report",
+      "kind": "page",
+      "section": "amc"
     },
     {
       "key": "new-to-brand",
@@ -129,6 +137,14 @@
       "label": "October 2026",
       "note": "Monthly Account Review",
       "kind": "review"
+    },
+    {
+      "key": "amc-actions",
+      "file": "amc-actions.html",
+      "label": "AMC Actions",
+      "note": "Sep\u2013Nov 2026 \u00b7 observation, diagnosis and recommendation per AMC report",
+      "kind": "page",
+      "section": "amc"
     },
     {
       "key": "new-to-brand",

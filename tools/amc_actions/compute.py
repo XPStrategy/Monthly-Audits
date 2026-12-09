@@ -48,6 +48,15 @@ def pick(rows, rep, lvl=None):
     return [x for x in rows if x["r"] == rep and (lvl is None or x["v"] == lvl)]
 
 
+def short(label, n=34):
+    t = label.split(" (")[0]
+    if len(t) > n:
+        t = t[:n].rsplit(" ", 1)[0]
+    while t.split(" ")[-1].lower() in ("by", "for", "with", "and", "of", "-", "|", ","):
+        t = t.rsplit(" ", 1)[0]
+    return t
+
+
 def nm(names, a):
     n = re.sub(r"\s*\(.*?\)", "", names.get(a, "")).strip()
     return f"{n} ({a})" if n else a
@@ -99,7 +108,7 @@ def r09(rows, names, win):
 
 
 # ------------------------------------------------------------- 15 attribution --
-def r15(rows, win):
+def r15(rows, win, cart_ok=True):
     spend = {AD.get(x["d1"], x["d1"]): x["m"][3] or 0 for x in pick(rows, "15", "spend") if x["d1"]}
     mod = {}
     for x in pick(rows, "15", "model"):
@@ -125,7 +134,7 @@ def r15(rows, win):
         o = openers[0]
         diag = (f"{o['ad']} gets {o['ft']/o['lc']:.0f}x more credit when it opens the journey than the console's last click gives it. "
                 f"It is {pct(o['spend']/tot)} of Sponsored Ads spend.")
-        rec = (f"Test +25% budget on {o['ad']} for 4 weeks (pair it with the cart audience) and judge it on linear cost per buyer, not console ROAS.")
+        rec = (f"Test +25% budget on {o['ad']} for 4 weeks ({'pair it with the cart audience' if cart_ok else 'pair it with Sponsored Display views remarketing'}) and judge it on linear cost per buyer, not console ROAS.")
     else:
         diag = "Credit barely moves between models: each ad type mostly closes its own journeys."
         rec = "Keep budgets on last-click ROAS; no reallocation from this report."
@@ -144,10 +153,10 @@ def r23(rows, win):
         return None
     g = lambda k, i=0: (j.get(k) or [0] * 10)[i] or 0
     bo, gtb, go = g("1_brand_only"), g("3_generic_then_brand"), g("2_generic_only")
-    bo_ntb = (jn.get(("1_brand_only", "ntb")) or [0])[0] or 0
+    bo_ntb = (jn.get(("1_brand_only", "ntb")) or [None])[0]
     bo_bs = g("1_brand_only", 1)
     share = gtb / (bo + gtb) if (bo + gtb) else None
-    obs = (f"{num(bo)} buyers clicked only branded terms ({num(bo_ntb)} new-to-brand; {pct(bo_bs / bo if bo else None)} of them also searched the brand). "
+    obs = (f"{num(bo)} buyers clicked only branded terms ({(num(bo_ntb) + ' new-to-brand') if bo_ntb is not None else 'new-to-brand split withheld by AMC'}; {pct(bo_bs / bo if bo else None)} of them also searched the brand). "
            f"{num(gtb)} clicked a generic term first, then a branded one. {num(go)} clicked generic terms only ({win['a']}).")
     if bo + gtb < 150:
         diag, rec = ("Branded click volume is too small to read.",
@@ -163,7 +172,7 @@ def r23(rows, win):
         diag = f"{pct(share)} of branded-click buyers started on a generic click: some feed, not dominant."
         rec = "No branded test yet; re-read next month."
     return {"key": "brand", "title": "Branded search assist", "o": obs, "d": diag, "r": rec,
-            "table": [[k.split("_", 1)[1].replace("_", " "), num(m[0]), num((jn.get((k, "ntb")) or [0])[0]), num(m[1]), money(m[2]),
+            "table": [[k.split("_", 1)[1].replace("_", " "), num(m[0]), num((jn.get((k, "ntb")) or [None])[0]), num(m[1]), money(m[2]),
                        money(m[3]), money(m[4])] for k, m in sorted(j.items())], "metric": {"gtb_share": share}}
 
 
@@ -174,11 +183,19 @@ def r24(rows, patterns, win):
     if not t:
         return None
     rx = re.compile("|".join(re.escape(p.lower()) for p in patterns)) if patterns else None
+    merged = {}
+    for x in t:
+        k = (x["d1"], x["d2"] or "")
+        if k in merged:
+            merged[k]["m"] = [(a or 0) + (b or 0) for a, b in zip(merged[k]["m"], x["m"])]
+        else:
+            merged[k] = {"d1": x["d1"], "d2": x["d2"] or "", "m": list(x["m"])}
+    t = list(merged.values())
     out = []
     for x in t:
         m = x["m"]; b, nb, spend = m[0] or 0, m[1] or 0, m[7] or 0
         cls = "ASIN" if re.fullmatch(r"b0[a-z0-9]{8}", x["d1"]) else ("Branded" if rx and rx.search(x["d1"]) else "Generic")
-        out.append({"term": x["d1"], "ad": AD.get(x["d2"], x["d2"] or "—"), "cls": cls, "b": b, "nb": nb, "spend": spend,
+        out.append({"term": x["d1"], "ad": AD.get(x["d2"], x["d2"] or "all ad types"), "cls": cls, "b": b, "nb": nb, "spend": spend,
                     "sales": m[4] or 0, "cpn": spend / nb if nb else None, "share": nb / b if b else None})
     gen = [o["cpn"] for o in out if o["cls"] == "Generic" and o["cpn"]]
     allc = [o["cpn"] for o in out if o["cpn"]]
@@ -210,7 +227,7 @@ def r24(rows, patterns, win):
             + f"; {len(by('HARVEST'))} generic terms beat the median NTB cost; {len(by('LOWER BID'))} generic terms cost 2x+ the median.")
     rec = []
     if by("HARVEST"):
-        rec.append("Harvest to exact: " + ", ".join(f"'{o['term']}'" for o in sorted(by('HARVEST'), key=lambda o: o['cpn'])[:5]) + ".")
+        rec.append("Harvest to exact: " + ", ".join(list(dict.fromkeys(f"'{o['term']}'" for o in sorted(by('HARVEST'), key=lambda o: o['cpn'])))[:5]) + ".")
     if worst:
         rec.append("Bid down 15–25%: " + ", ".join(f"'{o['term']}' ({o['ad']})" for o in worst[:4]) + ".")
     if by("LOWER BID"):
@@ -296,8 +313,10 @@ def r17(rows, names, win):
         tab.append([nm(names, k[0]), num(c), pct(share), (med or "—")[2:].replace("_", "–"), num(l.get("2_31_60d")),
                     num(l.get("3_61_90d")), num(l.get("4_91_180d")), num(l.get("5_181d_plus"))])
     sns = sum((m[0] or 0) for k, m in asin.items() if k[1] == "sns")
+    shorts = [short(t[0]) for t in tab[:4]]
+    lab = [f"{sname} ({k[0][-4:]})" if shorts.count(sname) > 1 else sname for sname, k in zip(shorts, tops[:4])]
     obs = (f"Top ASINs by buyers ({win['b']}): repeat share (non-SnS) "
-           + ", ".join(f"{t[0].split(' (')[0][:28]} {t[2]}" for t in tab[:4]) + f". Subscribe & Save buyers: {num(sns)}.")
+           + ", ".join(f"{l} {t[2]}" for l, t in zip(lab, tab[:4])) + f". Subscribe & Save buyers: {num(sns)}.")
     if repl:
         diag = (f"{len(repl)} ASIN(s) behave as replenishment products (20%+ repeat). About {num(pool)} one-time buyers are now past "
                 "the typical reorder gap.")
@@ -333,7 +352,7 @@ def r18(rows, win):
         tab.append([ev.replace("_", " ").upper().replace("PBDD", "Prime Big Deal Days").replace("BFCM", "BFCM").replace("PRIME DAY", "Prime Day"),
                     num(m[0]), money(m[2], 2), f"{h} days" if h else "too recent", pct(er, 1), pct(br, 1),
                     f"{er/br:.2f}x" if (er is not None and br) else "—"])
-        if er is not None and br:
+        if er is not None and br and m[0] >= 200:   # under 200 customers one or two repeaters swing the rate
             cmp.append((ev, er / br, m[0]))
     bm = co.get("baseline") or [0] * 10
     obs = (f"New-to-brand cohorts ({win['b']}): " + "; ".join(f"{t[0]} {t[1]} customers, {t[3]} repeat {t[4]} vs baseline {t[5]}" for t in tab if t[4] != "—") + ".")
@@ -341,9 +360,16 @@ def r18(rows, win):
     if cmp:
         avg = sum(c[1] for c in cmp) / len(cmp)
         diag = (f"Event-acquired customers repeat at {avg:.2f}x the normal-day rate"
-                + (" — worth less than a normal-day new customer." if avg < 0.85 else " — about the same as normal-day customers."))
-        rec = ("Do not chase event new-to-brand at normal NTB cost; " if avg < 0.85 else "Event acquisition holds its value; ")
-        rec += ("BFCM 2026 cohort is " + num(recent[0]) + " customers: " + ("build the post-event audience ~3 weeks after the event." if recent[0] >= 2000 else "too small for its own audience; include it in the lapsed-buyer audience.")) if recent else ""
+                + (" — worth less than a normal-day new customer." if avg < 0.85 else (" — worth more than a normal-day new customer." if avg > 1.15 else " — about the same as normal-day customers.")))
+        rec = ("Do not chase event new-to-brand at normal NTB cost" if avg < 0.85 else "Event acquisition holds its value")
+        rec += "; " if recent else "."
+        rec += ("BFCM 2026 cohort is " + num(recent[0]) + " customers: " + ("build the post-event audience ~3 weeks after the event." if recent[0] >= 2000 else "too small for its own audience (2,000 minimum).")) if recent else ""
+    elif not tab:
+        b90 = (bm[5] or 0) / bm[0] if bm[0] else None
+        obs = (f"New-to-brand cohorts ({win['b']}): only the normal-day cohort clears AMC's privacy floor "
+               f"({num(bm[0])} customers, {pct(b90, 1)} repeat within 90 days); each event cohort is under ~100 customers and withheld.")
+        diag = "Events bring too few new customers here to read their repeat value."
+        rec = "No event-specific action; hold event new-to-brand to the normal cost per new customer."
     else:
         diag, rec = "Event cohorts too small or too recent to compare.", "Re-read after 90 days of follow-up."
     return {"key": "events", "title": "Event cohorts", "o": obs, "d": diag, "r": rec, "table": tab}
@@ -388,19 +414,35 @@ def r13(rows, win):
         if not x["d1"]:
             continue
         by.setdefault(x["d1"], {})[x["d2"]] = x["m"]
-    months = sorted(by)
+    # keep complete months with spend (the window end bleeds a few hours into the next month)
+    months = [m for m in sorted(by) if ((by[m].get("ad-exposed") or [0] * 4)[3] or 0) > 0]
+    big = sorted(((by[m].get("ad-exposed") or [0] * 4)[2] or 0) for m in months)
+    if big:
+        floor = big[len(big) // 2] * 0.1
+        months = [m for m in months if ((by[m].get("ad-exposed") or [0] * 4)[2] or 0) >= floor]
     tab = []
     for m in months:
         e = (by[m].get("ad-exposed") or [0] * 10); n = (by[m].get("non-ad-exposed") or [None] * 10)
         es, ns = e[2] or 0, n[2]
         share = (ns / (es + ns)) if ns is not None and (es + ns) else None
         tab.append([f"{m[:4]}-{m[4:]}", money(e[3]), money(es), money(ns), pct(share, 1)])
-    shares = [(m, (by[m].get('non-ad-exposed') or [0, 0, 0])[2], (by[m].get('ad-exposed') or [0, 0, 0])[2], (by[m].get('ad-exposed') or [0] * 4)[3]) for m in months]
+    shares = [(m, by[m]['non-ad-exposed'][2], (by[m].get('ad-exposed') or [0, 0, 0])[2], (by[m].get('ad-exposed') or [0] * 4)[3])
+              for m in months if by[m].get('non-ad-exposed')]   # months where AMC withheld the organic row are left out
+    if not shares:
+        return None
     lo = min(shares, key=lambda s: s[3] or 0); hi = max(shares, key=lambda s: s[3] or 0)
     sh = lambda s: (s[1] or 0) / ((s[1] or 0) + (s[2] or 0)) if ((s[1] or 0) + (s[2] or 0)) else None
     obs = (f"Lowest-spend month {lo[0][:4]}-{lo[0][4:]} ({money(lo[3])}): {pct(sh(lo), 1)} of sales had no ad exposure. "
            f"Highest-spend month {hi[0][:4]}-{hi[0][4:]} ({money(hi[3])}): {pct(sh(hi), 1)}.")
-    diag = "At scale, ads reach almost every buyer, including shoppers who were already coming. Exposure is not causation."
+    hs = sh(hi)
+    if hs is not None and hs >= 0.15:
+        diag = (f"Even in the highest-spend month {pct(hs)} of sales had no ad exposure, and the share rises when spend drops: "
+                "the brand has organic demand that console ROAS partly credits to ads. Exposure is not causation.")
+    elif sh(lo) is not None and hs is not None and sh(lo) - hs >= 0.10:
+        diag = (f"Organic share drops from {pct(sh(lo))} at low spend to {pct(hs)} at peak: at scale ads reach shoppers who were "
+                "already coming, so part of peak-season ad sales would have happened anyway. Exposure is not causation.")
+    else:
+        diag = "At scale, ads reach almost every buyer, including shoppers who were already coming. Exposure is not causation."
     rec = "Use the next low season to hold branded spend down 2–3 weeks and watch total sales against the ad-exposed share."
     return {"key": "organic", "title": "Organic vs ad-exposed sales (paid dataset)", "o": obs, "d": diag, "r": rec, "table": tab}
 
@@ -415,7 +457,7 @@ def r14(rows, win):
     fo = s30 / cust if cust else None
     later = ((s90 or 0) + (s180 or 0) + (s365 or 0)) / s30 if s30 else None
     obs = (f"{num(cust)} customers, {pct(rep / cust if cust else None, 1)} bought again ({win['c']}). First 30 days carry "
-           f"{pct(s30 / sales if sales else None)} of their value; days 31–365 add {pct(later, 1)}. Sponsored Ads cost per attributed new customer {money(cac, 2)} "
+           f"{pct(s30 / sales if sales else None)} of their value; days 31–365 add another {pct(later, 1)} on top of the first-30-day spend. Sponsored Ads cost per attributed new customer {money(cac, 2)} "
            f"vs first-order value {money(fo, 2)}.")
     if later is not None and later < 0.1:
         diag = "One-purchase product: payback happens on the first order and repeat adds little."
@@ -435,7 +477,8 @@ def main(d):
     names = json.load(open(os.path.join(d, "names.json"))) if os.path.exists(os.path.join(d, "names.json")) else {}
     A = load(os.path.join(d, "packA.csv")); B = load(os.path.join(d, "packB.csv")); C = load(os.path.join(d, "packC.csv"))
     win = meta["windows"]
-    F = [r09(A, names, win), r15(A, win), r23(A, win), r24(A, meta.get("brand_patterns", []), win), r10(A, win),
+    f09 = r09(A, names, win)
+    F = [f09, r15(A, win, cart_ok=((f09 or {}).get("metric", {}).get("cart_60d_est", 0) >= 2000)), r23(A, win), r24(A, meta.get("brand_patterns", []), win), r10(A, win),
          r17(B, names, win), r18(B, win), r11(B, names, win)]
     if C:
         F += [r13(C, win), r14(C, win)]
