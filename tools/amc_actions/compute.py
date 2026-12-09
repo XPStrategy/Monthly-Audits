@@ -126,7 +126,9 @@ def r15(rows, win, cart_ok=True):
         tab.append({"ad": a, "spend": spend[a], "lc": lc, "ft": ft, "li": li,
                     "c_lc": spend[a] / lc if lc else None, "c_li": spend[a] / li if li else None})
     tot = sum(t["spend"] for t in tab)
-    openers = [t for t in tab if t["lc"] and t["ft"] / t["lc"] >= 3]
+    # a budget shift only makes sense for a minority ad type (under 30% of spend)
+    openers = sorted([t for t in tab if t["lc"] and t["ft"] / t["lc"] >= 3 and tot and t["spend"] / tot < 0.30],
+                     key=lambda t: -(t["ft"] / t["lc"]))
     cheapest = min([t for t in tab if t["c_li"]], key=lambda t: t["c_li"], default=None)
     obs = "; ".join(f"{t['ad']}: {money(t['spend'])} spend, {num(t['lc'])} buyers on last click vs {num(t['ft'])} on first touch "
                     f"({money(t['c_li'], 2)} per buyer, linear)" for t in tab) + f" ({win['a']})."
@@ -156,7 +158,8 @@ def r23(rows, win):
     bo_ntb = (jn.get(("1_brand_only", "ntb")) or [None])[0]
     bo_bs = g("1_brand_only", 1)
     share = gtb / (bo + gtb) if (bo + gtb) else None
-    obs = (f"{num(bo)} buyers clicked only branded terms ({(num(bo_ntb) + ' new-to-brand') if bo_ntb is not None else 'new-to-brand split withheld by AMC'}; {pct(bo_bs / bo if bo else None)} of them also searched the brand). "
+    obs = (f"No buyer clicked a branded term; {num(go)} clicked generic terms only ({win['a']})." if not (bo + gtb) else
+           f"{num(bo)} buyers clicked only branded terms ({(num(bo_ntb) + ' new-to-brand') if bo_ntb is not None else 'new-to-brand split withheld by AMC'}; {pct(bo_bs / bo if bo else None)} of them also searched the brand). "
            f"{num(gtb)} clicked a generic term first, then a branded one. {num(go)} clicked generic terms only ({win['a']}).")
     if bo + gtb < 150:
         diag, rec = ("Branded click volume is too small to read.",
