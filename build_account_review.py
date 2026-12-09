@@ -279,7 +279,7 @@ def table(head, rows, cls="data compact", breaks=()):
 # ---------------------------------------------------------------- tabs ----
 def tab_overview(f):
     per = f["period"]; rows = {r["key"]: r for r in per["rows"]}; m = f["meta"]
-    months = f["months"]; mlab = [x["month"][2:].replace("-", "/") for x in months]
+    months = f["months"]; mlab = [_month_label(x["month"]) for x in months]
     spec = [("total_sales", "total_sales", "total_sales_ly", PAL[2]), ("ad_sales", "ad_sales", None, PAL[2]),
             ("spend", "spend", None, PAL[0]), ("tacos", "tacos", None, PAL[1]), ("acos", "acos", None, PAL[1]),
             ("cpc", "cpc", None, PAL[3]), ("ctr", "ctr", None, PAL[3]), ("cvr", "cvr", None, PAL[3]),
@@ -332,7 +332,7 @@ def tab_overview(f):
 </section>"""
 
 def tab_trends(f):
-    months = f["months"]; lab = [x["month"][2:].replace("-", "/") for x in months]; has_sc = f["meta"]["has_sc"]
+    months = f["months"]; lab = [_month_label(x["month"]) for x in months]; has_sc = f["meta"]["has_sc"]
     tl = [_month_label(x["month"]) for x in months]
     c12 = ""
     if has_sc:
@@ -370,7 +370,7 @@ def tab_trends(f):
   <h2>Trends</h2>
   {c12}
   <div class="card chart-card"><h3>Last 24 Months: Ad Spend, Ad Sales, ACoS</h3><div class="chart-wrap">{c12b}</div><!--chart-end-->
-  <p class="sub">Ad metrics shown from {f['meta']['ad_start_month']}, the first month of advertising data available; earlier months show "—".</p></div>
+  <p class="sub">{esc(f['meta']['ad_history_note']) if f['meta'].get('ad_history_note') else f"Ad metrics shown from {f['meta']['ad_start_month']}, the first month of advertising data available; earlier months show &quot;—&quot;."}</p></div>
   <div class="card"><h3>Monthly Detail — 24-Month Overview</h3>{mtab}</div>
   <div class="card chart-card"><h3>Last 13 Weeks: Spend, Ad Sales, ACoS</h3><div class="chart-wrap">{cw}</div><!--chart-end--></div>
   <div class="card chart-card"><h3>Last 13 Weeks: Clicks, CTR, CVR</h3><div class="chart-wrap">{cw2}</div><!--chart-end--></div>

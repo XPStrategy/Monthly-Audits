@@ -446,13 +446,16 @@ def merge_history(key, daily_rows, H0, L1):
     first_local = {}
     for r in daily_rows:
         k = fam(r["ad_type"]); first_local[k] = min(first_local.get(k, "9999"), r["date"])
+    old = []
     if hp.exists():
         old = load_json(hp)
         old = old.get("data", []) if isinstance(old, dict) else old
-    else:
-        old = seed_rows(SEEDS / f"{key}.json", min(first_local.values(), default="9999"))
-        if old:
-            log.info("    history: seeded %d months from the last published page", len({r['date'][:7] for r in old}))
+    # months older than anything on file come from the seed (monthly totals of the last Claude-built page)
+    first_known = min([r["date"] for r in old] + list(first_local.values()) + ["9999"])
+    seeded = seed_rows(SEEDS / f"{key}.json", first_known)
+    if seeded:
+        old = seeded + old
+        log.info("    history: %d months before %s seeded from the last published page", len({r['date'][:7] for r in seeded}), first_known)
     keep = [r for r in old if r["date"] < first_local.get(fam(r["ad_type"]), "9999")]
     merged = sorted(keep + daily_rows, key=lambda r: (r["date"], r["ad_type"]))
     dump_json(merged, hp)
@@ -539,7 +542,11 @@ def run_account(key, acfg, amazon, profile, run_date, a, ms, gcfg):
                         competitor_terms=acfg.get("competitor_terms", []), product_terms=acfg.get("product_terms", []), notes=notes)
     if mk != "US":
         cfg["currency"] = acfg.get("currency")
-        json.dump(cfg, open(acct / "config.json", "w"), indent=1)
+    seed_p = SEEDS / f"{hk}.json"
+    ad_src = (load_json(seed_p).get("ad_source") or "") if seed_p.exists() else ""
+    if "Amazon Marketing Cloud (" in ad_src:     # earlier months came from AMC: say so under the 24-month ad chart
+        cfg["ad_history_note"] = "Ad metrics by month: " + ad_src[ad_src.index("Amazon Marketing Cloud ("):].rstrip(".") + "."
+    json.dump(cfg, open(acct / "config.json", "w"), indent=1)
     api = Ads(amazon, profile, acfg.get("ads_region"))
 
     # 2. Amazon Ads reports + local database + review queries

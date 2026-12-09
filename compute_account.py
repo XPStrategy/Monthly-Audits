@@ -514,7 +514,7 @@ def main(acct):
     findings = {
         "meta": {"display_brand": cfg["display_brand"], "marketplace": cfg["marketplace"], "l30": cfg["l30"], "p30": cfg["p30"],
                  "ly": cfg["ly"], "lag": [w0, w1], "has_ly_ads": has_ly_ads, "stale": stale, "report_date": cfg["report_date"], "currency": cfg.get("currency", "USD"), "currency_symbol": SYM, "sales_source": cfg.get("sales_source"), "inventory_forecast": bool(cfg.get("inventory_forecast")), "has_sc": has_sc, "notes": cfg.get("notes", []) + data_notes,
-                 "ad_start_month": ad_start_month, "first_by_type": first_by_type, "brand_terms": brand_terms, "competitor_terms": comp_terms},
+                 "ad_start_month": ad_start_month, "ad_history_note": cfg.get("ad_history_note"), "first_by_type": first_by_type, "brand_terms": brand_terms, "competitor_terms": comp_terms},
         "config": CFG, "alerts": alerts, "period": {"rows": rows}, "months": months, "weekly": weekly,
         "allocation": {"ad_type": ad_type, "targeting": targeting, "placements": placements},
         "strategy_mix": strategy_mix, "campaigns": campaigns, "campaign_types": campaign_types, "campaign_summary": camp_summary,
