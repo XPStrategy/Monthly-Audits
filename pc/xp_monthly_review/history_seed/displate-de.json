@@ -1,0 +1,118 @@
+{
+"account": "Displate|DE",
+"source": "accounts/displate-e6a7e140/2026-12-de.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2025-10",
+"cost": 5678.0,
+"sales": 15187.0,
+"clicks": 24687,
+"impressions": 6330000,
+"orders": 284
+},
+{
+"month": "2025-11",
+"cost": 35804.0,
+"sales": 63581.0,
+"clicks": 65098,
+"impressions": 18599429,
+"orders": 1367
+},
+{
+"month": "2025-12",
+"cost": 14110.0,
+"sales": 37212.0,
+"clicks": 28220,
+"impressions": 10451852,
+"orders": 689
+},
+{
+"month": "2026-01",
+"cost": 4168.0,
+"sales": 14231.0,
+"clicks": 14886,
+"impressions": 2523051,
+"orders": 271
+},
+{
+"month": "2026-02",
+"cost": 3831.0,
+"sales": 11775.0,
+"clicks": 16657,
+"impressions": 3028545,
+"orders": 243
+},
+{
+"month": "2026-03",
+"cost": 5173.0,
+"sales": 23446.0,
+"clicks": 23514,
+"impressions": 4798776,
+"orders": 522
+},
+{
+"month": "2026-04",
+"cost": 3329.0,
+"sales": 12032.0,
+"clicks": 15132,
+"impressions": 3880000,
+"orders": 224
+},
+{
+"month": "2026-05",
+"cost": 4821.0,
+"sales": 24050.0,
+"clicks": 17856,
+"impressions": 4578462,
+"orders": 675
+},
+{
+"month": "2026-06",
+"cost": 5347.0,
+"sales": 25592.0,
+"clicks": 17248,
+"impressions": 4106667,
+"orders": 719
+},
+{
+"month": "2026-07",
+"cost": 5793.0,
+"sales": 25001.0,
+"clicks": 17555,
+"impressions": 3816304,
+"orders": 808
+},
+{
+"month": "2026-08",
+"cost": 8447.0,
+"sales": 29634.0,
+"clicks": 25597,
+"impressions": 5817500,
+"orders": 927
+},
+{
+"month": "2026-09",
+"cost": 8283.0,
+"sales": 29959.0,
+"clicks": 27610,
+"impressions": 7462162,
+"orders": 859
+},
+{
+"month": "2026-10",
+"cost": 9140.0,
+"sales": 32571.0,
+"clicks": 31517,
+"impressions": 8081282,
+"orders": 927
+},
+{
+"month": "2026-11",
+"cost": 11271.0,
+"sales": 64257.0,
+"clicks": 38866,
+"impressions": 10227895,
+"orders": 1663
+}
+]
+}

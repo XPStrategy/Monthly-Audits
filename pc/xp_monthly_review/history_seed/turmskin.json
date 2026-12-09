@@ -1,0 +1,158 @@
+{
+"account": "TurmSkin",
+"source": "accounts/turmskin-04b645cf/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2025-05",
+"cost": 5583.0,
+"sales": 20365.0,
+"clicks": 2173,
+"impressions": 340854,
+"orders": 400
+},
+{
+"month": "2025-06",
+"cost": 9593.0,
+"sales": 27230.0,
+"clicks": 3373,
+"impressions": 474934,
+"orders": 569
+},
+{
+"month": "2025-07",
+"cost": 16503.0,
+"sales": 36357.0,
+"clicks": 5140,
+"impressions": 1083402,
+"orders": 798
+},
+{
+"month": "2025-08",
+"cost": 5774.0,
+"sales": 22315.0,
+"clicks": 3233,
+"impressions": 392258,
+"orders": 542
+},
+{
+"month": "2025-09",
+"cost": 3640.0,
+"sales": 20582.0,
+"clicks": 2603,
+"impressions": 306564,
+"orders": 448
+},
+{
+"month": "2025-10",
+"cost": 6867.0,
+"sales": 28152.0,
+"clicks": 3934,
+"impressions": 357156,
+"orders": 580
+},
+{
+"month": "2025-11",
+"cost": 5436.0,
+"sales": 32919.0,
+"clicks": 4407,
+"impressions": 459868,
+"orders": 687
+},
+{
+"month": "2025-12",
+"cost": 3313.0,
+"sales": 20386.0,
+"clicks": 2593,
+"impressions": 262862,
+"orders": 407
+},
+{
+"month": "2026-01",
+"cost": 2809.0,
+"sales": 12361.0,
+"clicks": 1537,
+"impressions": 238190,
+"orders": 317
+},
+{
+"month": "2026-02",
+"cost": 7007.0,
+"sales": 37979.0,
+"clicks": 4036,
+"impressions": 422422,
+"orders": 1250
+},
+{
+"month": "2026-03",
+"cost": 3421.0,
+"sales": 19458.0,
+"clicks": 2494,
+"impressions": 648253,
+"orders": 757
+},
+{
+"month": "2026-04",
+"cost": 6939.0,
+"sales": 48785.0,
+"clicks": 5330,
+"impressions": 363105,
+"orders": 1735
+},
+{
+"month": "2026-05",
+"cost": 5918.0,
+"sales": 38569.0,
+"clicks": 4142,
+"impressions": 319161,
+"orders": 1219
+},
+{
+"month": "2026-06",
+"cost": 2887.0,
+"sales": 19336.0,
+"clicks": 1761,
+"impressions": 156951,
+"orders": 696
+},
+{
+"month": "2026-07",
+"cost": 1639.0,
+"sales": 11636.0,
+"clicks": 1172,
+"impressions": 237803,
+"orders": 433
+},
+{
+"month": "2026-08",
+"cost": 1069.0,
+"sales": 4042.0,
+"clicks": 494,
+"impressions": 364449,
+"orders": 162
+},
+{
+"month": "2026-09",
+"cost": 3391.0,
+"sales": 13597.0,
+"clicks": 1581,
+"impressions": 335801,
+"orders": 523
+},
+{
+"month": "2026-10",
+"cost": 3627.0,
+"sales": 9324.0,
+"clicks": 1859,
+"impressions": 420823,
+"orders": 364
+},
+{
+"month": "2026-11",
+"cost": 2302.0,
+"sales": 8530.0,
+"clicks": 1301,
+"impressions": 223130,
+"orders": 336
+}
+]
+}

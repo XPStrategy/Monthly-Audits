@@ -1,0 +1,198 @@
+{
+"account": "Steam Clip",
+"source": "accounts/steam-clip-3ba3866d/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 615.0,
+"sales": 0,
+"clicks": 475,
+"impressions": 55374,
+"orders": 0
+},
+{
+"month": "2025-01",
+"cost": 557.0,
+"sales": 0,
+"clicks": 776,
+"impressions": 67177,
+"orders": 0
+},
+{
+"month": "2025-02",
+"cost": 416.0,
+"sales": 0,
+"clicks": 616,
+"impressions": 53628,
+"orders": 0
+},
+{
+"month": "2025-03",
+"cost": 494.0,
+"sales": 0,
+"clicks": 735,
+"impressions": 94065,
+"orders": 0
+},
+{
+"month": "2025-04",
+"cost": 335.0,
+"sales": 0,
+"clicks": 493,
+"impressions": 59549,
+"orders": 0
+},
+{
+"month": "2025-05",
+"cost": 890.0,
+"sales": 0,
+"clicks": 1305,
+"impressions": 92660,
+"orders": 0
+},
+{
+"month": "2025-06",
+"cost": 755.0,
+"sales": 0,
+"clicks": 1413,
+"impressions": 98524,
+"orders": 0
+},
+{
+"month": "2025-07",
+"cost": 884.0,
+"sales": 0,
+"clicks": 1652,
+"impressions": 103127,
+"orders": 0
+},
+{
+"month": "2025-08",
+"cost": 495.0,
+"sales": 0,
+"clicks": 1058,
+"impressions": 68494,
+"orders": 0
+},
+{
+"month": "2025-09",
+"cost": 612.0,
+"sales": 0,
+"clicks": 1205,
+"impressions": 65970,
+"orders": 0
+},
+{
+"month": "2025-10",
+"cost": 433.0,
+"sales": 0,
+"clicks": 929,
+"impressions": 51653,
+"orders": 0
+},
+{
+"month": "2025-11",
+"cost": 618.0,
+"sales": 0,
+"clicks": 937,
+"impressions": 85804,
+"orders": 0
+},
+{
+"month": "2025-12",
+"cost": 527.0,
+"sales": 0,
+"clicks": 645,
+"impressions": 69171,
+"orders": 0
+},
+{
+"month": "2026-01",
+"cost": 505.0,
+"sales": 0,
+"clicks": 747,
+"impressions": 55126,
+"orders": 0
+},
+{
+"month": "2026-02",
+"cost": 297.0,
+"sales": 0,
+"clicks": 378,
+"impressions": 30882,
+"orders": 0
+},
+{
+"month": "2026-03",
+"cost": 250.0,
+"sales": 276.0,
+"clicks": 360,
+"impressions": 22951,
+"orders": 16
+},
+{
+"month": "2026-04",
+"cost": 294.0,
+"sales": 246.0,
+"clicks": 490,
+"impressions": 32831,
+"orders": 14
+},
+{
+"month": "2026-05",
+"cost": 228.0,
+"sales": 478.0,
+"clicks": 418,
+"impressions": 29674,
+"orders": 29
+},
+{
+"month": "2026-06",
+"cost": 579.0,
+"sales": 508.0,
+"clicks": 920,
+"impressions": 72125,
+"orders": 30
+},
+{
+"month": "2026-07",
+"cost": 367.0,
+"sales": 125.0,
+"clicks": 477,
+"impressions": 49487,
+"orders": 6
+},
+{
+"month": "2026-08",
+"cost": 304.0,
+"sales": 410.0,
+"clicks": 594,
+"impressions": 53400,
+"orders": 24
+},
+{
+"month": "2026-09",
+"cost": 667.0,
+"sales": 904.0,
+"clicks": 1221,
+"impressions": 109787,
+"orders": 43
+},
+{
+"month": "2026-10",
+"cost": 701.0,
+"sales": 567.0,
+"clicks": 1265,
+"impressions": 113617,
+"orders": 33
+},
+{
+"month": "2026-11",
+"cost": 439.0,
+"sales": 283.0,
+"clicks": 834,
+"impressions": 77028,
+"orders": 18
+}
+]
+}

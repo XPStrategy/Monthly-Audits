@@ -1,0 +1,30 @@
+{
+"account": "Badass Moto|CA",
+"source": "accounts/badass-moto-c91d6e48/2026-12-ca.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-09",
+"cost": 4291.0,
+"sales": 19927.0,
+"clicks": 2861,
+"impressions": 550192,
+"orders": 210
+},
+{
+"month": "2026-10",
+"cost": 4643.0,
+"sales": 22939.0,
+"clicks": 2866,
+"impressions": 623043,
+"orders": 238
+},
+{
+"month": "2026-11",
+"cost": 4351.0,
+"sales": 18688.0,
+"clicks": 2754,
+"impressions": 888387,
+"orders": 189
+}
+]
+}

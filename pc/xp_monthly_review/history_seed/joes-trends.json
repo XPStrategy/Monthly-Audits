@@ -1,0 +1,30 @@
+{
+"account": "Joe's Trends",
+"source": "accounts/joes-trend-58c2f75b/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-09",
+"cost": 9073.0,
+"sales": 14653.0,
+"clicks": 5493,
+"impressions": 2188525,
+"orders": 181
+},
+{
+"month": "2026-10",
+"cost": 2360.0,
+"sales": 5571.0,
+"clicks": 2269,
+"impressions": 683295,
+"orders": 82
+},
+{
+"month": "2026-11",
+"cost": 3397.0,
+"sales": 14411.0,
+"clicks": 5596,
+"impressions": 1170657,
+"orders": 350
+}
+]
+}

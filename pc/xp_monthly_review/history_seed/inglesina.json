@@ -1,0 +1,174 @@
+{
+"account": "Inglesina",
+"source": "accounts/inglesina-77b5c745/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 27684.0,
+"sales": 34534.0,
+"clicks": 9900,
+"impressions": 15279193,
+"orders": 143
+},
+{
+"month": "2025-01",
+"cost": 21231.0,
+"sales": 0,
+"clicks": 8174,
+"impressions": 8444618,
+"orders": 0
+},
+{
+"month": "2025-02",
+"cost": 17945.0,
+"sales": 0,
+"clicks": 9625,
+"impressions": 13004955,
+"orders": 0
+},
+{
+"month": "2025-03",
+"cost": 16058.0,
+"sales": 26994.0,
+"clicks": 8706,
+"impressions": 11973144,
+"orders": 132
+},
+{
+"month": "2025-04",
+"cost": 7578.0,
+"sales": 0,
+"clicks": 4359,
+"impressions": 3818848,
+"orders": 0
+},
+{
+"month": "2025-07",
+"cost": 4774.0,
+"sales": 0,
+"clicks": 2499,
+"impressions": 1711547,
+"orders": 0
+},
+{
+"month": "2025-08",
+"cost": 13325.0,
+"sales": 0,
+"clicks": 5722,
+"impressions": 4181608,
+"orders": 0
+},
+{
+"month": "2025-09",
+"cost": 12948.0,
+"sales": 0,
+"clicks": 6555,
+"impressions": 1872882,
+"orders": 0
+},
+{
+"month": "2025-10",
+"cost": 16467.0,
+"sales": 0,
+"clicks": 7299,
+"impressions": 2340829,
+"orders": 0
+},
+{
+"month": "2025-11",
+"cost": 14846.0,
+"sales": 0,
+"clicks": 5893,
+"impressions": 2237986,
+"orders": 0
+},
+{
+"month": "2025-12",
+"cost": 16978.0,
+"sales": 0,
+"clicks": 6025,
+"impressions": 2519127,
+"orders": 0
+},
+{
+"month": "2026-01",
+"cost": 18217.0,
+"sales": 0,
+"clicks": 6909,
+"impressions": 2270657,
+"orders": 0
+},
+{
+"month": "2026-02",
+"cost": 10534.0,
+"sales": 0,
+"clicks": 5023,
+"impressions": 2046487,
+"orders": 0
+},
+{
+"month": "2026-03",
+"cost": 5539.0,
+"sales": 16050.0,
+"clicks": 5531,
+"impressions": 878399,
+"orders": 106
+},
+{
+"month": "2026-04",
+"cost": 5640.0,
+"sales": 19396.0,
+"clicks": 3068,
+"impressions": 914972,
+"orders": 91
+},
+{
+"month": "2026-05",
+"cost": 4930.0,
+"sales": 15112.0,
+"clicks": 3760,
+"impressions": 741717,
+"orders": 75
+},
+{
+"month": "2026-06",
+"cost": 5684.0,
+"sales": 26324.0,
+"clicks": 3572,
+"impressions": 648710,
+"orders": 117
+},
+{
+"month": "2026-07",
+"cost": 1437.0,
+"sales": 2636.0,
+"clicks": 1824,
+"impressions": 191089,
+"orders": 25
+},
+{
+"month": "2026-09",
+"cost": 722.0,
+"sales": 1015.0,
+"clicks": 935,
+"impressions": 96795,
+"orders": 11
+},
+{
+"month": "2026-10",
+"cost": 1331.0,
+"sales": 2138.0,
+"clicks": 1300,
+"impressions": 195305,
+"orders": 22
+},
+{
+"month": "2026-11",
+"cost": 558.0,
+"sales": 1964.0,
+"clicks": 757,
+"impressions": 72822,
+"orders": 21
+}
+]
+}

@@ -1,0 +1,30 @@
+{
+"account": "Badass Moto|UK",
+"source": "accounts/badass-moto-c91d6e48/2026-12-uk.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-09",
+"cost": 202.0,
+"sales": 330.0,
+"clicks": 224,
+"impressions": 64000,
+"orders": 5
+},
+{
+"month": "2026-10",
+"cost": 319.0,
+"sales": 1004.0,
+"clicks": 375,
+"impressions": 113636,
+"orders": 14
+},
+{
+"month": "2026-11",
+"cost": 337.0,
+"sales": 1069.0,
+"clicks": 374,
+"impressions": 106857,
+"orders": 17
+}
+]
+}

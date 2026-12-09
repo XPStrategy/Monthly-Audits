@@ -1,0 +1,54 @@
+{
+"account": "Reliable Home",
+"source": "accounts/md-buildingproducts-41fda16f/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-03",
+"cost": 6496.0,
+"sales": 50537.0,
+"clicks": 12781,
+"impressions": 1217107,
+"orders": 1304
+},
+{
+"month": "2026-04",
+"cost": 3930.0,
+"sales": 27782.0,
+"clicks": 7746,
+"impressions": 636326,
+"orders": 717
+},
+{
+"month": "2026-05",
+"cost": 70.0,
+"sales": 865.0,
+"clicks": 144,
+"impressions": 11827,
+"orders": 23
+},
+{
+"month": "2026-09",
+"cost": 795.0,
+"sales": 9643.0,
+"clicks": 1602,
+"impressions": 192115,
+"orders": 248
+},
+{
+"month": "2026-10",
+"cost": 7986.0,
+"sales": 53122.0,
+"clicks": 15696,
+"impressions": 1933394,
+"orders": 1372
+},
+{
+"month": "2026-11",
+"cost": 15099.0,
+"sales": 85515.0,
+"clicks": 28195,
+"impressions": 3359023,
+"orders": 3333
+}
+]
+}

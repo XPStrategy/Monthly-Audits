@@ -1,0 +1,198 @@
+{
+"account": "Ultimate Footwear",
+"source": "accounts/ultimate-footwear-fc24ed07/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 247266.0,
+"sales": 1605295.0,
+"clicks": 668157,
+"impressions": 85359077,
+"orders": 53319
+},
+{
+"month": "2025-01",
+"cost": 142614.0,
+"sales": 848122.0,
+"clicks": 402858,
+"impressions": 47511950,
+"orders": 28724
+},
+{
+"month": "2025-02",
+"cost": 143026.0,
+"sales": 970382.0,
+"clicks": 419070,
+"impressions": 44151217,
+"orders": 31975
+},
+{
+"month": "2025-03",
+"cost": 171191.0,
+"sales": 1232877.0,
+"clicks": 476859,
+"impressions": 49647832,
+"orders": 39245
+},
+{
+"month": "2025-04",
+"cost": 188746.0,
+"sales": 1221681.0,
+"clicks": 499209,
+"impressions": 62459172,
+"orders": 39487
+},
+{
+"month": "2025-05",
+"cost": 183357.0,
+"sales": 1062055.0,
+"clicks": 515263,
+"impressions": 59292509,
+"orders": 33441
+},
+{
+"month": "2025-06",
+"cost": 204052.0,
+"sales": 1071828.0,
+"clicks": 546337,
+"impressions": 61365705,
+"orders": 34802
+},
+{
+"month": "2025-07",
+"cost": 196581.0,
+"sales": 1050023.0,
+"clicks": 568123,
+"impressions": 60916759,
+"orders": 33576
+},
+{
+"month": "2025-08",
+"cost": 245624.0,
+"sales": 1462475.0,
+"clicks": 662895,
+"impressions": 78864546,
+"orders": 46204
+},
+{
+"month": "2025-09",
+"cost": 254888.0,
+"sales": 1377647.0,
+"clicks": 615440,
+"impressions": 76226213,
+"orders": 43142
+},
+{
+"month": "2025-10",
+"cost": 335820.0,
+"sales": 1867315.0,
+"clicks": 789825,
+"impressions": 97148143,
+"orders": 60896
+},
+{
+"month": "2025-11",
+"cost": 484141.0,
+"sales": 2762011.0,
+"clicks": 1090360,
+"impressions": 146524688,
+"orders": 93771
+},
+{
+"month": "2025-12",
+"cost": 735071.0,
+"sales": 3997835.0,
+"clicks": 1528903,
+"impressions": 204849772,
+"orders": 133932
+},
+{
+"month": "2026-01",
+"cost": 329106.0,
+"sales": 1663049.0,
+"clicks": 722452,
+"impressions": 104010011,
+"orders": 51294
+},
+{
+"month": "2026-02",
+"cost": 371994.0,
+"sales": 1984869.0,
+"clicks": 758077,
+"impressions": 118369180,
+"orders": 61935
+},
+{
+"month": "2026-03",
+"cost": 404521.0,
+"sales": 2409702.0,
+"clicks": 834099,
+"impressions": 115089571,
+"orders": 75569
+},
+{
+"month": "2026-04",
+"cost": 453896.0,
+"sales": 2183903.0,
+"clicks": 795362,
+"impressions": 103416631,
+"orders": 68719
+},
+{
+"month": "2026-05",
+"cost": 575127.0,
+"sales": 2345603.0,
+"clicks": 959811,
+"impressions": 142691396,
+"orders": 75825
+},
+{
+"month": "2026-06",
+"cost": 607873.0,
+"sales": 2207062.0,
+"clicks": 1007166,
+"impressions": 163911392,
+"orders": 76847
+},
+{
+"month": "2026-07",
+"cost": 538764.0,
+"sales": 2069139.0,
+"clicks": 992237,
+"impressions": 124316695,
+"orders": 71838
+},
+{
+"month": "2026-08",
+"cost": 459341.0,
+"sales": 2251478.0,
+"clicks": 937188,
+"impressions": 86982854,
+"orders": 78630
+},
+{
+"month": "2026-09",
+"cost": 419462.0,
+"sales": 1986160.0,
+"clicks": 902923,
+"impressions": 80628447,
+"orders": 71963
+},
+{
+"month": "2026-10",
+"cost": 426324.0,
+"sales": 2203556.0,
+"clicks": 996689,
+"impressions": 91988374,
+"orders": 76346
+},
+{
+"month": "2026-11",
+"cost": 539292.0,
+"sales": 2562733.0,
+"clicks": 1187439,
+"impressions": 112611033,
+"orders": 92383
+}
+]
+}

@@ -8,7 +8,7 @@
 - PDF: render_pdf() writes <page>.pdf next to each published page; the button downloads it, or opens
   the print dialog when no PDF exists yet.
 """
-import json, os, re
+import json, os, pathlib, re
 
 MARK_A, MARK_B = "<!--xp-site-enhance-->", "<!--/xp-site-enhance-->"
 
@@ -109,7 +109,7 @@ def render_pdf(html_path, pdf_path):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 900})
-        pg.goto("file://" + os.path.abspath(html_path)); pg.wait_for_timeout(400)
+        pg.goto(pathlib.Path(html_path).resolve().as_uri()); pg.wait_for_timeout(400)   # file:///C:/... on Windows
         pg.add_style_tag(content=".linkbar,.xp-act,nav.tabs,.xpc-tip{display:none!important}"
                                  ".xph-hero,.xph-stick{position:static!important}")
         pg.emulate_media(media="screen")

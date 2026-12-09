@@ -1,0 +1,198 @@
+{
+"account": "Spring Mount",
+"source": "accounts/spring-mount-supply-329e5a10/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 9656.0,
+"sales": 100118.0,
+"clicks": 58269,
+"impressions": 11615589,
+"orders": 4836
+},
+{
+"month": "2025-01",
+"cost": 4132.0,
+"sales": 49747.0,
+"clicks": 35874,
+"impressions": 8261717,
+"orders": 2612
+},
+{
+"month": "2025-02",
+"cost": 3389.0,
+"sales": 44125.0,
+"clicks": 32781,
+"impressions": 6381648,
+"orders": 2082
+},
+{
+"month": "2025-03",
+"cost": 2812.0,
+"sales": 30519.0,
+"clicks": 24004,
+"impressions": 4536574,
+"orders": 1505
+},
+{
+"month": "2025-04",
+"cost": 2905.0,
+"sales": 33853.0,
+"clicks": 23418,
+"impressions": 4847978,
+"orders": 1782
+},
+{
+"month": "2025-05",
+"cost": 4989.0,
+"sales": 59028.0,
+"clicks": 36167,
+"impressions": 7956660,
+"orders": 2991
+},
+{
+"month": "2025-06",
+"cost": 4891.0,
+"sales": 57058.0,
+"clicks": 32979,
+"impressions": 7209771,
+"orders": 2698
+},
+{
+"month": "2025-07",
+"cost": 3859.0,
+"sales": 43762.0,
+"clicks": 24593,
+"impressions": 5828920,
+"orders": 1955
+},
+{
+"month": "2025-08",
+"cost": 3168.0,
+"sales": 36827.0,
+"clicks": 19992,
+"impressions": 4200259,
+"orders": 1691
+},
+{
+"month": "2025-09",
+"cost": 2297.0,
+"sales": 29549.0,
+"clicks": 14085,
+"impressions": 2250167,
+"orders": 1316
+},
+{
+"month": "2025-10",
+"cost": 2351.0,
+"sales": 30556.0,
+"clicks": 11902,
+"impressions": 2512630,
+"orders": 1338
+},
+{
+"month": "2025-11",
+"cost": 2944.0,
+"sales": 33564.0,
+"clicks": 20328,
+"impressions": 3187336,
+"orders": 1699
+},
+{
+"month": "2025-12",
+"cost": 3746.0,
+"sales": 67856.0,
+"clicks": 26669,
+"impressions": 3712615,
+"orders": 3942
+},
+{
+"month": "2026-01",
+"cost": 3323.0,
+"sales": 35609.0,
+"clicks": 20475,
+"impressions": 3489086,
+"orders": 1890
+},
+{
+"month": "2026-02",
+"cost": 2609.0,
+"sales": 26000.0,
+"clicks": 17164,
+"impressions": 2679538,
+"orders": 1311
+},
+{
+"month": "2026-03",
+"cost": 2934.0,
+"sales": 29418.0,
+"clicks": 16672,
+"impressions": 3398635,
+"orders": 1786
+},
+{
+"month": "2026-04",
+"cost": 2974.0,
+"sales": 31565.0,
+"clicks": 14546,
+"impressions": 3167138,
+"orders": 1987
+},
+{
+"month": "2026-05",
+"cost": 3425.0,
+"sales": 36243.0,
+"clicks": 18285,
+"impressions": 4192527,
+"orders": 2267
+},
+{
+"month": "2026-06",
+"cost": 3362.0,
+"sales": 30200.0,
+"clicks": 18922,
+"impressions": 4180341,
+"orders": 1731
+},
+{
+"month": "2026-07",
+"cost": 4872.0,
+"sales": 41151.0,
+"clicks": 25136,
+"impressions": 5440937,
+"orders": 2740
+},
+{
+"month": "2026-08",
+"cost": 7123.0,
+"sales": 57982.0,
+"clicks": 32229,
+"impressions": 6508420,
+"orders": 3800
+},
+{
+"month": "2026-09",
+"cost": 4861.0,
+"sales": 39798.0,
+"clicks": 24964,
+"impressions": 5056335,
+"orders": 2609
+},
+{
+"month": "2026-10",
+"cost": 4490.0,
+"sales": 43202.0,
+"clicks": 24696,
+"impressions": 5529839,
+"orders": 2897
+},
+{
+"month": "2026-11",
+"cost": 6912.0,
+"sales": 72263.0,
+"clicks": 38241,
+"impressions": 7978535,
+"orders": 5140
+}
+]
+}

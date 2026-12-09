@@ -1,0 +1,78 @@
+{
+"account": "TrailHeads|CA",
+"source": "accounts/trailheads-apparel-0ce99b2a/2026-12-ca.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-03",
+"cost": 1779.0,
+"sales": 2176.0,
+"clicks": 2310,
+"impressions": 745161,
+"orders": 61
+},
+{
+"month": "2026-04",
+"cost": 867.0,
+"sales": 1424.0,
+"clicks": 1806,
+"impressions": 451500,
+"orders": 42
+},
+{
+"month": "2026-05",
+"cost": 1959.0,
+"sales": 3574.0,
+"clicks": 3160,
+"impressions": 770732,
+"orders": 99
+},
+{
+"month": "2026-06",
+"cost": 1692.0,
+"sales": 6130.0,
+"clicks": 3254,
+"impressions": 756744,
+"orders": 168
+},
+{
+"month": "2026-07",
+"cost": 508.0,
+"sales": 2784.0,
+"clicks": 1016,
+"impressions": 282222,
+"orders": 81
+},
+{
+"month": "2026-08",
+"cost": 646.0,
+"sales": 2643.0,
+"clicks": 1318,
+"impressions": 329500,
+"orders": 80
+},
+{
+"month": "2026-09",
+"cost": 307.0,
+"sales": 1649.0,
+"clicks": 653,
+"impressions": 155476,
+"orders": 48
+},
+{
+"month": "2026-10",
+"cost": 329.0,
+"sales": 1105.0,
+"clicks": 558,
+"impressions": 155000,
+"orders": 33
+},
+{
+"month": "2026-11",
+"cost": 293.0,
+"sales": 879.0,
+"clicks": 353,
+"impressions": 220625,
+"orders": 24
+}
+]
+}

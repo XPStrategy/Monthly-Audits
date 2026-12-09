@@ -1,0 +1,1190 @@
+{
+ "_help": "One entry per account x market. Key = account name (markets as 'Account|CA'). bot_name = name in xp_budget_bot\\config.json (Ads profile + client Slack channel); profile_id overrides it; profile_name finds the profile in the Ads API profile list when neither is set. merchantspring = Seller Central source. sheet_id = account data sheet (Google Sheets). batch = 1/2/3 (5th/10th/15th). brand_terms / competitor_terms / product_terms drive the Strategy split: review them once per account.",
+ "window_day": 3,
+ "github": {
+  "repo_dir": "C:\\XP\\Monthly-Audits",
+  "token_file": "C:\\XP\\secrets\\github_token.txt",
+  "user_name": "XP Monthly Review Bot",
+  "user_email": "guilherme@xpstrategy.com"
+ },
+ "google": {
+  "service_account_file": "C:\\XP\\secrets\\xp-monthly-review-sa.json"
+ },
+ "slack": {
+  "alerts_channel": "C05T0RDLYBS",
+  "token_from": "..\\xp_tacos_bot\\config.json",
+  "client_channels_from": "..\\xp_budget_bot\\config.json"
+ },
+ "accounts": {
+  "Advanced Bionutritionals": {
+   "bot_name": "Advanced Bionutritionals",
+   "client": "advanced-bionutritionals",
+   "slug": "advanced-bionutritionals-77c9bffa",
+   "display_brand": "Advanced Bionutritionals",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "94801626",
+    "merchantId": "A3VGRJ3VPH51V1 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1U0lskjlhdKoWJMon3P1BUn6P5rbbtlkAcDFua0m2KNY",
+   "drive_folder": "1fACA1G7xSAFvJNq8EL-YIELlRxoqMQhZ",
+   "brand_terms": [
+    "bionutritional",
+    "bio nutritional",
+    "advanced bio",
+    "shallenberger",
+    "advanced amino formula",
+    "advanced amino powder",
+    "advanced memory formula",
+    "advance memory formula",
+    "advanced mind and memory",
+    "advanced hydration formula",
+    "advanced mitochondrial formula",
+    "advanced muscle plus",
+    "advanced collagen plus",
+    "advanced vision formula",
+    "advanced hearing formula",
+    "advanced adrenal factor",
+    "ultimate bone support",
+    "integrative digestive formula",
+    "circ02",
+    "circo2",
+    "pep tonic",
+    "peptonic",
+    "brainamp",
+    "brain amp"
+   ],
+   "product_terms": [
+    "advanced amino formula",
+    "advanced amino powder",
+    "advanced memory formula",
+    "advance memory formula",
+    "advanced mind and memory",
+    "advanced hydration formula",
+    "advanced mitochondrial formula",
+    "advanced muscle plus",
+    "advanced collagen plus",
+    "advanced vision formula",
+    "advanced hearing formula",
+    "advanced adrenal factor",
+    "ultimate bone support",
+    "integrative digestive formula",
+    "circ02",
+    "circo2",
+    "pep tonic",
+    "peptonic",
+    "brainamp",
+    "brain amp"
+   ],
+   "competitor_terms": [
+    "prevagen",
+    "neuriva",
+    "true you health",
+    "muscle code",
+    "bens natural health",
+    "ben's natural health"
+   ],
+   "auto_brand_terms": true,
+   "notes": [
+    "Main US Ads profile and US Seller Central only; the CA and MX Ads profiles (access revoked) and the CA, MX and BR seller accounts are not included."
+   ],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "Badass Moto": {
+   "bot_name": "Badass Moto",
+   "client": "badass-moto",
+   "slug": "badass-moto-c91d6e48",
+   "display_brand": "Badass Moto",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "120889857",
+    "merchantId": "A20KO674Z5KLVG @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1JJKgjDa1aXZWL62NSaxpOrHf7fRj16RO8RTuxrXKo8A",
+   "drive_folder": "1JhJexPAGOx8yGmVJ7kh9iEdYnzN8qkcm",
+   "brand_terms": [
+    "badass moto"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "Badass Moto|CA": {
+   "bot_name": "Badass Moto",
+   "client": "badass-moto",
+   "slug": "badass-moto-c91d6e48",
+   "display_brand": "Badass Moto",
+   "marketplace": "CA",
+   "currency": "CAD",
+   "ads_region": "NA",
+   "profile_id": "3669640256423889",
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "49283444",
+    "merchantId": "A20KO674Z5KLVG @ A2EUQ1WTGCTBG2",
+    "vendor": false
+   },
+   "sheet_id": "1lenbLp_Z-9DDBipbqr5ra14tLpFd4ueZNsWIH5hFFXI",
+   "drive_folder": "1JhJexPAGOx8yGmVJ7kh9iEdYnzN8qkcm",
+   "brand_terms": [
+    "badass moto"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 2
+  },
+  "Badass Moto|UK": {
+   "bot_name": "Badass Moto",
+   "client": "badass-moto",
+   "slug": "badass-moto-c91d6e48",
+   "display_brand": "Badass Moto",
+   "marketplace": "UK",
+   "currency": "GBP",
+   "ads_region": "EU",
+   "profile_id": null,
+   "profile_name": "badass",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "121025127",
+    "merchantId": "A1X4RSTYPF7GAM @ A1F83G8C2ARO7P",
+    "vendor": false
+   },
+   "sheet_id": "1x615__SNGLKPKoXGeVz0h3LAw662sb59U0zf5qHBWew",
+   "drive_folder": "1JhJexPAGOx8yGmVJ7kh9iEdYnzN8qkcm",
+   "brand_terms": [
+    "badass",
+    "badass moto"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 2
+  },
+  "BingO1525": {
+   "bot_name": null,
+   "client": "bingo1525",
+   "slug": "bingo1525-2b40878e",
+   "display_brand": "BingO1525",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": "bingo",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "42580271",
+    "merchantId": "A3GILW1PEAW8N1 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1PtNc24oXVDAUPlQm6NAeJCHXjSo03P3kETmDEV3ngpc",
+   "drive_folder": "1NiEUuTYtScNnrt2TC_BTpzf06GXey4Ce",
+   "brand_terms": [
+    "bingo",
+    "bingo1525"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Boroux": {
+   "bot_name": null,
+   "client": "boroux",
+   "slug": "boroux-c027fc12",
+   "display_brand": "Boroux",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": "boroux",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "20313310",
+    "merchantId": "A2OWYI9FEAGEZI @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "10DtFZ-Z_3ru9CS8VmCyXVDL3qSDL6zwNC2S_U4vs4dU",
+   "drive_folder": "1i2kCeOwYC1Mdginurk6qVNrzauKLfddp",
+   "brand_terms": [
+    "boroux"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "Cosmo": {
+   "bot_name": "Cosmo",
+   "client": "cosmo-technologies",
+   "slug": "cosmo-technologies-f3d06b88",
+   "display_brand": "JrTrack by Cosmo",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "13585440",
+    "merchantId": "A3SFRTQB8BHJ17 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1emozJDGkxpgPx_JsoBL405hiBF9lCasMmh9t7CItINs",
+   "drive_folder": "1FdQNe4q46fVjRptSucfg2PlrtS8DXE5d",
+   "brand_terms": [
+    "cosmo technologies",
+    "jrtrack by cosmo"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "DEZINE": {
+   "bot_name": "DEZINE",
+   "client": "dzg-products",
+   "slug": "dzg-products-3197871c",
+   "display_brand": "DZG Products",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "48122808",
+    "merchantId": "AJMBRIE7I40TE @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1S1YQ64tA4t5PjXSLNwaeStk2PXF5DOqbnxZxjcWhBwM",
+   "drive_folder": "1wNoo8iq9LJWzmeE_J2JbUg1c39fECuXW",
+   "brand_terms": [
+    "dzg products"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Displate": {
+   "bot_name": "Displate",
+   "client": "displate",
+   "slug": "displate-e6a7e140",
+   "display_brand": "Displate",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "93574878",
+    "merchantId": "A39OX4UU50EIE8 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1t-9I8kfEPjxxIPCaYn8VM7WN0CieZOizCJvpRX28eNw",
+   "drive_folder": "1_1ZxUsIVyo1nmppImbI3IIo3vxWqqPHD",
+   "brand_terms": [
+    "displate"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Displate|DE": {
+   "bot_name": "Displate",
+   "client": "displate",
+   "slug": "displate-e6a7e140",
+   "display_brand": "Displate",
+   "marketplace": "DE",
+   "currency": "EUR",
+   "ads_region": "EU",
+   "profile_id": null,
+   "profile_name": "displate",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "93575195",
+    "merchantId": "A2G6BDDJCYWRM3 @ A1PA6795UKMFR9",
+    "vendor": false
+   },
+   "sheet_id": "1cCi_ZO_dPk07xVsPYZxKLFckMoivH5DqtEkCGrp9JVg",
+   "drive_folder": "1_1ZxUsIVyo1nmppImbI3IIo3vxWqqPHD",
+   "brand_terms": [
+    "displate"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 3
+  },
+  "Displate|FR": {
+   "bot_name": "Displate",
+   "client": "displate",
+   "slug": "displate-e6a7e140",
+   "display_brand": "Displate",
+   "marketplace": "FR",
+   "currency": "EUR",
+   "ads_region": "EU",
+   "profile_id": null,
+   "profile_name": "displate",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "93575424",
+    "merchantId": "A2G6BDDJCYWRM3 @ A13V1IB3VIYZZH",
+    "vendor": false
+   },
+   "sheet_id": "1_RcVu0ZbudDoUAmTscMwBBJiGmBdDQiocq55BzEnDI8",
+   "drive_folder": "1_1ZxUsIVyo1nmppImbI3IIo3vxWqqPHD",
+   "brand_terms": [
+    "displate"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 3
+  },
+  "Inglesina": {
+   "bot_name": "Inglesina",
+   "client": "inglesina",
+   "slug": "inglesina-77b5c745",
+   "display_brand": "Inglesina",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "16035967",
+    "merchantId": "amzn1.vg.389640 @ ATVPDKIKX0DER",
+    "vendor": true
+   },
+   "sheet_id": null,
+   "drive_folder": "173XQjjHwpPwvTI3WlKExKKlD6qFMaQKz",
+   "brand_terms": [
+    "inglesina"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "Joe's Trends": {
+   "bot_name": "Joe's Trends",
+   "client": "joes-trend",
+   "slug": "joes-trend-58c2f75b",
+   "display_brand": "Joe's Trends",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "117718061",
+    "merchantId": "AQ57VMFC9WZYL @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1Nr6OzgpUg86SMjTLFE3fYd78_EgKaz12crOcS31pFPA",
+   "drive_folder": "1VTqGVT8q2bZ4NWIWMUH-uoWBTTYukjvT",
+   "brand_terms": [
+    "joe's trends",
+    "joes trend"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "Kensington": {
+   "bot_name": "Kensington",
+   "client": "kensingtonvalleytrading",
+   "slug": "kensingtonvalleytrading-c9d77a22",
+   "display_brand": "Kensington Valley Trading",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "13427311",
+    "merchantId": "A18JPPFXUL05RJ @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1kDvO2ls1S9VVC_ryfQgru3ac0XxYnwIC1nGidAvU9qw",
+   "drive_folder": "1oS74AmdMsmumccZDuICmxSYuYrh_RQ0p",
+   "brand_terms": [
+    "kensington valley trading",
+    "kensingtonvalleytrading"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Leading Choice": {
+   "bot_name": "Leading Choice",
+   "client": "leading-choice-products",
+   "slug": "leading-choice-products-fd0d9aab",
+   "display_brand": "Leading Choice Products",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "13145540",
+    "merchantId": "A2RRC0BVAFAEHN @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1dx5sHQp7mhEzSobRYV1Z2gP_F7MXDYutsBlbZ7t31gY",
+   "drive_folder": "1fbZe0hjaCIOGiMppTteZvPsqGJgWe4r0",
+   "brand_terms": [
+    "leading choice products"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "Reliable Home": {
+   "bot_name": "Reliable Home",
+   "client": "md-buildingproducts",
+   "slug": "md-buildingproducts-41fda16f",
+   "display_brand": "M-D Building Products",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "107106228",
+    "merchantId": "amzn1.vg.236370 @ ATVPDKIKX0DER",
+    "vendor": true
+   },
+   "sheet_id": null,
+   "drive_folder": "1OC15-JK-FHvsSbW1ft3Zvh4C3GCwmUDm",
+   "brand_terms": [
+    "m-d building products",
+    "md buildingproducts"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "Nature Blends|UK": {
+   "bot_name": null,
+   "client": "nature-blends",
+   "slug": "nature-blends-a763315a",
+   "display_brand": "Nature Blends",
+   "marketplace": "UK",
+   "currency": "GBP",
+   "ads_region": "EU",
+   "profile_id": null,
+   "profile_name": "fs-ecomm",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "100722276",
+    "merchantId": "A28ZTIM37FTWLR @ A1F83G8C2ARO7P",
+    "vendor": false
+   },
+   "sheet_id": "1s-GykgqGNZhH62uBbQBRvFtp7hLdZgzIMLpfWE6dNac",
+   "drive_folder": "1t4X75sP4xoYfVn5J6yjJHY_h4hxEJ9aI",
+   "brand_terms": [
+    "fs-ecomm",
+    "nature blends"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Nutrivein": {
+   "bot_name": "Nutrivein",
+   "client": "nutrivein",
+   "slug": "nutrivein-9028f477",
+   "display_brand": "Nutrivein",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "102432899",
+    "merchantId": "A23O7XHKYF1R8P @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1LnJDjF5NrGWUlvgJ8FQlIHWgBA5o4gBeM4G6sKia0oo",
+   "drive_folder": "1wXyxHee_9rFGysWKu8Nq2z7Ho_65r8PA",
+   "brand_terms": [
+    "nutrivein"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "SavonGoods": {
+   "bot_name": "SavonGoods",
+   "client": "savongoods",
+   "slug": "savongoods-c6b29536",
+   "display_brand": "SavonGoods",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "13467156",
+    "merchantId": "A2DBOQ9PWF2U4N @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1MxdeSRqyfPThtb_j1SoNA3SuAWH1EqQwaokmbHXr4Ns",
+   "drive_folder": "1Ple_RP34Rg2AumkxA4zID-GdM8KeMYCg",
+   "brand_terms": [
+    "savongoods"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "Shine Water": {
+   "bot_name": "Shine Water",
+   "client": "shinewater",
+   "slug": "shinewater-0f65e673",
+   "display_brand": "ShineWater",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "95420482",
+    "merchantId": "A2DLCH05BQ1VJ1 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1ghfHdusKGf0V-tKwrSzHOA9fnt8yX2KYSITnkaeOY9U",
+   "drive_folder": "1O-rPhEyVp0M0fRUyvrL1wgK1I9besUae",
+   "brand_terms": [
+    "shinewater"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Sidekick": {
+   "bot_name": null,
+   "client": "sidekick",
+   "slug": "sidekick-87663fea",
+   "display_brand": "Sidekick",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": "sidekick",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "118847691",
+    "merchantId": "A10QF9OYFMSYRO @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "19HxtjW4HVGG9VaeHDf-xUAf9hyuMjblXtDEeJRn5sE4",
+   "drive_folder": "1djoRQwwwUqEYIra8sLddWJlExOAL1B3p",
+   "brand_terms": [
+    "sidekick"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "SkySail": {
+   "bot_name": "SkySail",
+   "client": "skysailconsumer",
+   "slug": "skysailconsumer-3ee1dd28",
+   "display_brand": "SkySail Consumer",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "81889729",
+    "merchantId": "A15QG952ZZVDBL @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1wtnkN19vJEW4Is0gQyKxxnrs2hfASWK_OnYQMFyFouk",
+   "drive_folder": "1p0RRPw1xa5jHA76H518DxkVRANrObNEl",
+   "brand_terms": [
+    "skysail consumer",
+    "skysailconsumer"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "Smart Cookie": {
+   "bot_name": "Smart Cookie",
+   "client": "smart-cookie",
+   "slug": "smart-cookie-f769d7eb",
+   "display_brand": "Smart Cookie",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "118710086",
+    "merchantId": "A2CDQHKWKCD9Z @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1B9M1-EoOMJ6-P6HQUTOhxBDf1LgOyKe9y_3n37Ig5hM",
+   "drive_folder": "1tucfdU4LpaIBvLegHw9l6ln0gF0NJff0",
+   "brand_terms": [
+    "smart cookie"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "Smart Cookie|CA": {
+   "bot_name": "Smart Cookie",
+   "client": "smart-cookie",
+   "slug": "smart-cookie-f769d7eb",
+   "display_brand": "Smart Cookie",
+   "marketplace": "CA",
+   "currency": "CAD",
+   "ads_region": "NA",
+   "profile_id": "4338786718163541",
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "118710280",
+    "merchantId": "A2CDQHKWKCD9Z @ A2EUQ1WTGCTBG2",
+    "vendor": false
+   },
+   "sheet_id": "1jXgl4uWuQZd3IyqNxllIHZutGPx7Zu-O76kJs7PF7ww",
+   "drive_folder": "1tucfdU4LpaIBvLegHw9l6ln0gF0NJff0",
+   "brand_terms": [
+    "smart cookie"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 2
+  },
+  "Smart Cookie|UK": {
+   "bot_name": "Smart Cookie",
+   "client": "smart-cookie",
+   "slug": "smart-cookie-f769d7eb",
+   "display_brand": "Smart Cookie",
+   "marketplace": "UK",
+   "currency": "GBP",
+   "ads_region": "EU",
+   "profile_id": null,
+   "profile_name": "smart cookie",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "118806711",
+    "merchantId": "ASIYR4PTVEWGQ @ A1F83G8C2ARO7P",
+    "vendor": false
+   },
+   "sheet_id": "1tMBnqcNek2GkaPkbC4dnmowtHOUxNcuOjrtczE4-uvo",
+   "drive_folder": "1tucfdU4LpaIBvLegHw9l6ln0gF0NJff0",
+   "brand_terms": [
+    "smart cookie"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 2
+  },
+  "Southern Dental": {
+   "bot_name": null,
+   "client": "southerndental",
+   "slug": "southerndental-ba83d4d8",
+   "display_brand": "Southern Dental (FireFly)",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": "southern dental",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "47349140",
+    "merchantId": "A3UACI1DKLHUO0 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1ALav0KynTHEBfQM4lMe5a0_ZHNitT1-R67-F6DnZ0L0",
+   "drive_folder": "18Tgp9P-IUDL-z4W2wpCG4V4x2gLcdHpR",
+   "brand_terms": [
+    "southern dental",
+    "southern dental (firefly)",
+    "southerndental"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Spring Mount": {
+   "bot_name": "Spring Mount",
+   "client": "spring-mount-supply",
+   "slug": "spring-mount-supply-329e5a10",
+   "display_brand": "Spring Mount Supply",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "13428328",
+    "merchantId": "A1IOF3UMEVY9VT @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1zAkeBOgQ8lqJqgQhHfovZlsC8UNVlSyVLi4tdUnC2W8",
+   "drive_folder": "1mFp2HpaHeJuQL-ztTLTs0r5Gd57u-HrN",
+   "brand_terms": [
+    "spring mount supply"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "Steam Clip": {
+   "bot_name": "Steam Clip",
+   "client": "steam-clip",
+   "slug": "steam-clip-3ba3866d",
+   "display_brand": "Steam Clip",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "31389730",
+    "merchantId": "A3S4R8MPIT5AJ @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1zGQekRAFMy8T5RtGJPPPXqVT3kZPJzPrRVCx8cqOz-U",
+   "drive_folder": "15qJmxGx95HBq4FqFubk6kOUOQsEcS3ru",
+   "brand_terms": [
+    "steam clip"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  },
+  "TrailHeads": {
+   "bot_name": "TrailHeads",
+   "client": "trailheads-apparel",
+   "slug": "trailheads-apparel-0ce99b2a",
+   "display_brand": "TrailHeads Apparel",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "101314217",
+    "merchantId": "A3OEHKBKBLOD9V @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1-xJ1jZMlzmQQisjT-My1m4H8Lv7I0ngZTzABbGYEuO4",
+   "drive_folder": "1bRwxBOvOU1tO-VyAOK-2ZW83Mrath8Gc",
+   "brand_terms": [
+    "trailheads apparel"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "TrailHeads|CA": {
+   "bot_name": "TrailHeads",
+   "client": "trailheads-apparel",
+   "slug": "trailheads-apparel-0ce99b2a",
+   "display_brand": "TrailHeads Apparel",
+   "marketplace": "CA",
+   "currency": "CAD",
+   "ads_region": "NA",
+   "profile_id": "2283256790863234",
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "101314722",
+    "merchantId": "A3OEHKBKBLOD9V @ A2EUQ1WTGCTBG2",
+    "vendor": false
+   },
+   "sheet_id": "17Kdyc1fZ7ECyDbDkjCnXwKFe-4j-gvkVcGTdVNahc7U",
+   "drive_folder": "1bRwxBOvOU1tO-VyAOK-2ZW83Mrath8Gc",
+   "brand_terms": [
+    "trailheads apparel"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 1
+  },
+  "TrailHeads|UK": {
+   "bot_name": "TrailHeads",
+   "client": "trailheads-apparel",
+   "slug": "trailheads-apparel-0ce99b2a",
+   "display_brand": "TrailHeads Apparel",
+   "marketplace": "UK",
+   "currency": "GBP",
+   "ads_region": "EU",
+   "profile_id": null,
+   "profile_name": "trailheads",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "101316755",
+    "merchantId": "A25AKRWN94RBUH @ A1F83G8C2ARO7P",
+    "vendor": false
+   },
+   "sheet_id": "1VC8fXhgObp61bPBzzfzs5kfu08TSVvsVBTle5JhbDpI",
+   "drive_folder": "1bRwxBOvOU1tO-VyAOK-2ZW83Mrath8Gc",
+   "brand_terms": [
+    "trailheads",
+    "trailheads apparel"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 1
+  },
+  "TrailHeads|DE": {
+   "bot_name": "TrailHeads",
+   "client": "trailheads-apparel",
+   "slug": "trailheads-apparel-0ce99b2a",
+   "display_brand": "TrailHeads Apparel",
+   "marketplace": "DE",
+   "currency": "EUR",
+   "ads_region": "EU",
+   "profile_id": null,
+   "profile_name": "trailheads",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "101316280",
+    "merchantId": "A25AKRWN94RBUH @ A1PA6795UKMFR9",
+    "vendor": false
+   },
+   "sheet_id": "1RQSJQONOQVjGQq3CQC0gdJadcbj_BTgj-Mmd_p2n-qc",
+   "drive_folder": "1bRwxBOvOU1tO-VyAOK-2ZW83Mrath8Gc",
+   "brand_terms": [
+    "trailheads",
+    "trailheads apparel"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 1
+  },
+  "TrailHeads|AU": {
+   "bot_name": "TrailHeads",
+   "client": "trailheads-apparel",
+   "slug": "trailheads-apparel-0ce99b2a",
+   "display_brand": "TrailHeads Apparel",
+   "marketplace": "AU",
+   "currency": "AUD",
+   "ads_region": "FE",
+   "profile_id": null,
+   "profile_name": "trailheads",
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "101316996",
+    "merchantId": "A3LDH8TIWDBBNJ @ A39IBJ37TRP1C6",
+    "vendor": false
+   },
+   "sheet_id": "1JE7YhCjNppGVxJEWavdrNo6uS05hqQ6ZY6XXyqIGzP4",
+   "drive_folder": "1bRwxBOvOU1tO-VyAOK-2ZW83Mrath8Gc",
+   "brand_terms": [
+    "trailheads",
+    "trailheads apparel"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 1
+  },
+  "TurmSkin": {
+   "bot_name": "TurmSkin",
+   "client": "turmskin",
+   "slug": "turmskin-04b645cf",
+   "display_brand": "Turmskin",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "118288902",
+    "merchantId": "A2GGXJNHW40BL1 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1tu1DqWmoCcGJQ-21brbw21zDbtMUnZjluxKDg1SO6RE",
+   "drive_folder": "1MIYSHlWjqfDF6GO4eU-2MCboJbOJXnsP",
+   "brand_terms": [
+    "turmskin"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Ultimate Footwear": {
+   "bot_name": "Ultimate Footwear",
+   "client": "ultimate-footwear",
+   "slug": "ultimate-footwear-fc24ed07",
+   "display_brand": "Ultimate Footwear (Josmo)",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": "992771789726947",
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "13419844",
+    "merchantId": "A3JLQNJVE1SB87 @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1yGJWuryUbmlG-Xp0CdJk8sS8R4Her7g4IpF4bjwIfQ4",
+   "drive_folder": "1nihR3sxhH4iEvUJLOtrj31XNBddsNaDr",
+   "brand_terms": [
+    "ultimate footwear",
+    "ultimate footwear (josmo)"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 1
+  },
+  "Ultimate Washer": {
+   "bot_name": "Ultimate Washer",
+   "client": "ultimate-washer",
+   "slug": "ultimate-washer-1fbdd20a",
+   "display_brand": "Ultimate Washer",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": null,
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "114883607",
+    "merchantId": "A1ULD1V62BBF6C @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1lCiEz5VtjmaL_2lenX58nYJOR2CtDIMJPQPWaPeRZFc",
+   "drive_folder": "1iUmXA472yRKf4LbseD28EJn41Olq_YtM",
+   "brand_terms": [
+    "ultimate washer"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 3
+  },
+  "Ultimate Washer|CA": {
+   "bot_name": "Ultimate Washer",
+   "client": "ultimate-washer",
+   "slug": "ultimate-washer-1fbdd20a",
+   "display_brand": "Ultimate Washer",
+   "marketplace": "CA",
+   "currency": "CAD",
+   "ads_region": "NA",
+   "profile_id": "1003297775597640",
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "114883738",
+    "merchantId": "A1ULD1V62BBF6C @ A2EUQ1WTGCTBG2",
+    "vendor": false
+   },
+   "sheet_id": "1TyQ4iovMhyECZep56GOjzLtRQr0_OVD9V41QY-f74Us",
+   "drive_folder": "1iUmXA472yRKf4LbseD28EJn41Olq_YtM",
+   "brand_terms": [
+    "ultimate washer"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "market",
+   "batch": 3
+  },
+  "VersaGroup": {
+   "bot_name": "VersaGroup",
+   "client": "versa-group",
+   "slug": "versa-group-3e9dacd8",
+   "display_brand": "VersaGroup",
+   "marketplace": "US",
+   "currency": "USD",
+   "ads_region": "NA",
+   "profile_id": "886650556744187",
+   "profile_name": null,
+   "sp_account_id": null,
+   "merchantspring": {
+    "channelId": "66964067",
+    "merchantId": "A38SDJOMY6LDYZ @ ATVPDKIKX0DER",
+    "vendor": false
+   },
+   "sheet_id": "1iM4G5Jxkp2GcIYtMPtyinGBmvSe70glQWhe9fTz_vQM",
+   "drive_folder": "1s0q7Wl5NbLTs907T-PhDVQmtvWbiOt-4",
+   "brand_terms": [
+    "versa group",
+    "versagroup"
+   ],
+   "product_terms": [],
+   "competitor_terms": [],
+   "auto_brand_terms": true,
+   "notes": [],
+   "enabled": true,
+   "page": "month",
+   "batch": 2
+  }
+ }
+}

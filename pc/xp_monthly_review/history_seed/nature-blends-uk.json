@@ -1,0 +1,94 @@
+{
+"account": "Nature Blends|UK",
+"source": "accounts/nature-blends-a763315a/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-01",
+"cost": 71.0,
+"sales": 1125.0,
+"clicks": 169,
+"impressions": 35028,
+"orders": 35
+},
+{
+"month": "2026-02",
+"cost": 56.0,
+"sales": 840.0,
+"clicks": 134,
+"impressions": 11688,
+"orders": 25
+},
+{
+"month": "2026-03",
+"cost": 2058.0,
+"sales": 4765.0,
+"clicks": 1349,
+"impressions": 238679,
+"orders": 203
+},
+{
+"month": "2026-04",
+"cost": 2947.0,
+"sales": 7086.0,
+"clicks": 2209,
+"impressions": 558607,
+"orders": 305
+},
+{
+"month": "2026-05",
+"cost": 2060.0,
+"sales": 6663.0,
+"clicks": 1847,
+"impressions": 753339,
+"orders": 269
+},
+{
+"month": "2026-06",
+"cost": 2056.0,
+"sales": 5404.0,
+"clicks": 1816,
+"impressions": 576306,
+"orders": 233
+},
+{
+"month": "2026-07",
+"cost": 1859.0,
+"sales": 3570.0,
+"clicks": 1454,
+"impressions": 475753,
+"orders": 176
+},
+{
+"month": "2026-08",
+"cost": 3129.0,
+"sales": 5416.0,
+"clicks": 2412,
+"impressions": 520539,
+"orders": 286
+},
+{
+"month": "2026-09",
+"cost": 2855.0,
+"sales": 4689.0,
+"clicks": 2624,
+"impressions": 481541,
+"orders": 240
+},
+{
+"month": "2026-10",
+"cost": 2183.0,
+"sales": 4915.0,
+"clicks": 2294,
+"impressions": 384960,
+"orders": 235
+},
+{
+"month": "2026-11",
+"cost": 1842.0,
+"sales": 5045.0,
+"clicks": 2043,
+"impressions": 393844,
+"orders": 234
+}
+]
+}

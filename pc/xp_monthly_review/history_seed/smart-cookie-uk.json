@@ -1,0 +1,30 @@
+{
+"account": "Smart Cookie|UK",
+"source": "accounts/smart-cookie-f769d7eb/2026-12-uk.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-09",
+"cost": 1542.0,
+"sales": 2586.0,
+"clicks": 886,
+"impressions": 316429,
+"orders": 158
+},
+{
+"month": "2026-10",
+"cost": 2488.0,
+"sales": 2489.0,
+"clicks": 1430,
+"impressions": 376316,
+"orders": 154
+},
+{
+"month": "2026-11",
+"cost": 1509.0,
+"sales": 1350.0,
+"clicks": 747,
+"impressions": 257586,
+"orders": 80
+}
+]
+}

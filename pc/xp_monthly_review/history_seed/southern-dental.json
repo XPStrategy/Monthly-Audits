@@ -1,0 +1,198 @@
+{
+"account": "Southern Dental",
+"source": "accounts/southerndental-ba83d4d8/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 33755.0,
+"sales": 121209.0,
+"clicks": 33916,
+"impressions": 7516264,
+"orders": 8740
+},
+{
+"month": "2025-01",
+"cost": 41273.0,
+"sales": 154804.0,
+"clicks": 43534,
+"impressions": 9971014,
+"orders": 10191
+},
+{
+"month": "2025-02",
+"cost": 30018.0,
+"sales": 103848.0,
+"clicks": 27971,
+"impressions": 6118846,
+"orders": 6059
+},
+{
+"month": "2025-03",
+"cost": 19432.0,
+"sales": 71317.0,
+"clicks": 15666,
+"impressions": 2762072,
+"orders": 3492
+},
+{
+"month": "2025-04",
+"cost": 22999.0,
+"sales": 77401.0,
+"clicks": 16467,
+"impressions": 2459063,
+"orders": 4784
+},
+{
+"month": "2025-05",
+"cost": 29210.0,
+"sales": 90925.0,
+"clicks": 22679,
+"impressions": 3587706,
+"orders": 5529
+},
+{
+"month": "2025-06",
+"cost": 25335.0,
+"sales": 88536.0,
+"clicks": 23054,
+"impressions": 3979490,
+"orders": 5623
+},
+{
+"month": "2025-07",
+"cost": 24650.0,
+"sales": 86090.0,
+"clicks": 24280,
+"impressions": 4604502,
+"orders": 5359
+},
+{
+"month": "2025-08",
+"cost": 33027.0,
+"sales": 112429.0,
+"clicks": 29222,
+"impressions": 4590596,
+"orders": 8568
+},
+{
+"month": "2025-09",
+"cost": 41050.0,
+"sales": 140006.0,
+"clicks": 35877,
+"impressions": 4624866,
+"orders": 11800
+},
+{
+"month": "2025-10",
+"cost": 32361.0,
+"sales": 112676.0,
+"clicks": 29487,
+"impressions": 3809450,
+"orders": 9451
+},
+{
+"month": "2025-11",
+"cost": 35744.0,
+"sales": 126833.0,
+"clicks": 33250,
+"impressions": 4111277,
+"orders": 10830
+},
+{
+"month": "2025-12",
+"cost": 39195.0,
+"sales": 136374.0,
+"clicks": 35795,
+"impressions": 4442426,
+"orders": 12031
+},
+{
+"month": "2026-01",
+"cost": 37373.0,
+"sales": 141707.0,
+"clicks": 33745,
+"impressions": 4382724,
+"orders": 11035
+},
+{
+"month": "2026-02",
+"cost": 37580.0,
+"sales": 136191.0,
+"clicks": 31875,
+"impressions": 4471376,
+"orders": 10130
+},
+{
+"month": "2026-03",
+"cost": 42881.0,
+"sales": 158456.0,
+"clicks": 36925,
+"impressions": 5301446,
+"orders": 11750
+},
+{
+"month": "2026-04",
+"cost": 43037.0,
+"sales": 164873.0,
+"clicks": 38006,
+"impressions": 5493131,
+"orders": 11725
+},
+{
+"month": "2026-05",
+"cost": 43814.0,
+"sales": 175195.0,
+"clicks": 42017,
+"impressions": 6286512,
+"orders": 13143
+},
+{
+"month": "2026-06",
+"cost": 45005.0,
+"sales": 163255.0,
+"clicks": 40722,
+"impressions": 6399583,
+"orders": 12884
+},
+{
+"month": "2026-07",
+"cost": 48645.0,
+"sales": 169561.0,
+"clicks": 43358,
+"impressions": 5526091,
+"orders": 15240
+},
+{
+"month": "2026-08",
+"cost": 57229.0,
+"sales": 188044.0,
+"clicks": 45428,
+"impressions": 7785683,
+"orders": 13610
+},
+{
+"month": "2026-09",
+"cost": 69928.0,
+"sales": 211867.0,
+"clicks": 52050,
+"impressions": 9041343,
+"orders": 14683
+},
+{
+"month": "2026-10",
+"cost": 66217.0,
+"sales": 195521.0,
+"clicks": 45454,
+"impressions": 7742721,
+"orders": 13777
+},
+{
+"month": "2026-11",
+"cost": 61643.0,
+"sales": 191702.0,
+"clicks": 48895,
+"impressions": 6481171,
+"orders": 17187
+}
+]
+}

@@ -1,0 +1,198 @@
+{
+"account": "Advanced Bionutritionals",
+"source": "accounts/advanced-bionutritionals-77c9bffa/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 39927.0,
+"sales": 93724.0,
+"clicks": 12020,
+"impressions": 4414430,
+"orders": 1710
+},
+{
+"month": "2025-01",
+"cost": 49654.0,
+"sales": 117887.0,
+"clicks": 15757,
+"impressions": 6565063,
+"orders": 2185
+},
+{
+"month": "2025-02",
+"cost": 32701.0,
+"sales": 71404.0,
+"clicks": 10209,
+"impressions": 6642422,
+"orders": 1322
+},
+{
+"month": "2025-03",
+"cost": 37039.0,
+"sales": 111762.0,
+"clicks": 13758,
+"impressions": 5715123,
+"orders": 2011
+},
+{
+"month": "2025-04",
+"cost": 41382.0,
+"sales": 115347.0,
+"clicks": 14140,
+"impressions": 4915013,
+"orders": 2015
+},
+{
+"month": "2025-05",
+"cost": 53802.0,
+"sales": 138053.0,
+"clicks": 17435,
+"impressions": 6001402,
+"orders": 2345
+},
+{
+"month": "2025-06",
+"cost": 46520.0,
+"sales": 131741.0,
+"clicks": 14911,
+"impressions": 5915997,
+"orders": 2284
+},
+{
+"month": "2025-07",
+"cost": 47512.0,
+"sales": 112831.0,
+"clicks": 13164,
+"impressions": 6244524,
+"orders": 1971
+},
+{
+"month": "2025-08",
+"cost": 40017.0,
+"sales": 117804.0,
+"clicks": 12687,
+"impressions": 4162046,
+"orders": 2060
+},
+{
+"month": "2025-09",
+"cost": 43222.0,
+"sales": 93522.0,
+"clicks": 12641,
+"impressions": 2791498,
+"orders": 1535
+},
+{
+"month": "2025-10",
+"cost": 48756.0,
+"sales": 106006.0,
+"clicks": 14779,
+"impressions": 5232443,
+"orders": 1717
+},
+{
+"month": "2025-11",
+"cost": 61623.0,
+"sales": 115031.0,
+"clicks": 14755,
+"impressions": 4923293,
+"orders": 1908
+},
+{
+"month": "2025-12",
+"cost": 52739.0,
+"sales": 89387.0,
+"clicks": 12481,
+"impressions": 5077311,
+"orders": 1470
+},
+{
+"month": "2026-01",
+"cost": 63989.0,
+"sales": 108327.0,
+"clicks": 15368,
+"impressions": 4551937,
+"orders": 1840
+},
+{
+"month": "2026-02",
+"cost": 78245.0,
+"sales": 111037.0,
+"clicks": 15882,
+"impressions": 4946597,
+"orders": 1903
+},
+{
+"month": "2026-03",
+"cost": 92724.0,
+"sales": 123253.0,
+"clicks": 18946,
+"impressions": 5096208,
+"orders": 1991
+},
+{
+"month": "2026-04",
+"cost": 73873.0,
+"sales": 118612.0,
+"clicks": 25288,
+"impressions": 5909725,
+"orders": 1904
+},
+{
+"month": "2026-05",
+"cost": 83078.0,
+"sales": 131029.0,
+"clicks": 21034,
+"impressions": 5446841,
+"orders": 2173
+},
+{
+"month": "2026-06",
+"cost": 96556.0,
+"sales": 144115.0,
+"clicks": 23595,
+"impressions": 4621361,
+"orders": 2480
+},
+{
+"month": "2026-07",
+"cost": 76442.0,
+"sales": 137371.0,
+"clicks": 22881,
+"impressions": 4781332,
+"orders": 2332
+},
+{
+"month": "2026-08",
+"cost": 79200.0,
+"sales": 143362.0,
+"clicks": 18393,
+"impressions": 3046093,
+"orders": 2474
+},
+{
+"month": "2026-09",
+"cost": 65950.0,
+"sales": 121901.0,
+"clicks": 17043,
+"impressions": 3281093,
+"orders": 2084
+},
+{
+"month": "2026-10",
+"cost": 59097.0,
+"sales": 101393.0,
+"clicks": 14047,
+"impressions": 3010947,
+"orders": 1658
+},
+{
+"month": "2026-11",
+"cost": 72456.0,
+"sales": 97656.0,
+"clicks": 15690,
+"impressions": 4104469,
+"orders": 1605
+}
+]
+}

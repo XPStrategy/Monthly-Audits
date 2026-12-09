@@ -1,0 +1,38 @@
+{
+"account": "Sidekick",
+"source": "accounts/sidekick-87663fea/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2026-08",
+"cost": 4689.0,
+"sales": 44775.0,
+"clicks": 2115,
+"impressions": 79048,
+"orders": 510
+},
+{
+"month": "2026-09",
+"cost": 9065.0,
+"sales": 82135.0,
+"clicks": 4141,
+"impressions": 178253,
+"orders": 935
+},
+{
+"month": "2026-10",
+"cost": 8585.0,
+"sales": 71737.0,
+"clicks": 3998,
+"impressions": 239881,
+"orders": 815
+},
+{
+"month": "2026-11",
+"cost": 10607.0,
+"sales": 72904.0,
+"clicks": 5334,
+"impressions": 300099,
+"orders": 946
+}
+]
+}

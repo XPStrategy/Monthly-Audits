@@ -1,0 +1,198 @@
+{
+"account": "Boroux",
+"source": "accounts/boroux-c027fc12/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 6288.0,
+"sales": 48583.0,
+"clicks": 2823,
+"impressions": 396682,
+"orders": 286
+},
+{
+"month": "2025-01",
+"cost": 6378.0,
+"sales": 68252.0,
+"clicks": 3231,
+"impressions": 348990,
+"orders": 395
+},
+{
+"month": "2025-02",
+"cost": 5169.0,
+"sales": 53727.0,
+"clicks": 2278,
+"impressions": 191688,
+"orders": 313
+},
+{
+"month": "2025-03",
+"cost": 6001.0,
+"sales": 59727.0,
+"clicks": 3182,
+"impressions": 311100,
+"orders": 353
+},
+{
+"month": "2025-04",
+"cost": 6026.0,
+"sales": 42650.0,
+"clicks": 2734,
+"impressions": 429476,
+"orders": 229
+},
+{
+"month": "2025-05",
+"cost": 6983.0,
+"sales": 72924.0,
+"clicks": 3157,
+"impressions": 465594,
+"orders": 337
+},
+{
+"month": "2025-06",
+"cost": 6304.0,
+"sales": 54744.0,
+"clicks": 2778,
+"impressions": 434354,
+"orders": 267
+},
+{
+"month": "2025-07",
+"cost": 7603.0,
+"sales": 53276.0,
+"clicks": 2984,
+"impressions": 467098,
+"orders": 282
+},
+{
+"month": "2025-08",
+"cost": 6533.0,
+"sales": 59499.0,
+"clicks": 2769,
+"impressions": 362001,
+"orders": 316
+},
+{
+"month": "2025-09",
+"cost": 5779.0,
+"sales": 61100.0,
+"clicks": 3199,
+"impressions": 323957,
+"orders": 340
+},
+{
+"month": "2025-10",
+"cost": 7065.0,
+"sales": 75974.0,
+"clicks": 3893,
+"impressions": 406913,
+"orders": 397
+},
+{
+"month": "2025-11",
+"cost": 6618.0,
+"sales": 51847.0,
+"clicks": 4389,
+"impressions": 417650,
+"orders": 282
+},
+{
+"month": "2025-12",
+"cost": 6806.0,
+"sales": 55928.0,
+"clicks": 4275,
+"impressions": 442731,
+"orders": 324
+},
+{
+"month": "2026-01",
+"cost": 5721.0,
+"sales": 65447.0,
+"clicks": 3935,
+"impressions": 402149,
+"orders": 365
+},
+{
+"month": "2026-02",
+"cost": 5128.0,
+"sales": 56028.0,
+"clicks": 3159,
+"impressions": 376159,
+"orders": 319
+},
+{
+"month": "2026-03",
+"cost": 5769.0,
+"sales": 71591.0,
+"clicks": 3454,
+"impressions": 436648,
+"orders": 383
+},
+{
+"month": "2026-04",
+"cost": 5639.0,
+"sales": 82812.0,
+"clicks": 4033,
+"impressions": 596114,
+"orders": 419
+},
+{
+"month": "2026-05",
+"cost": 5754.0,
+"sales": 56231.0,
+"clicks": 5153,
+"impressions": 653744,
+"orders": 304
+},
+{
+"month": "2026-06",
+"cost": 5533.0,
+"sales": 59689.0,
+"clicks": 3307,
+"impressions": 1079106,
+"orders": 319
+},
+{
+"month": "2026-07",
+"cost": 5665.0,
+"sales": 55863.0,
+"clicks": 4098,
+"impressions": 534050,
+"orders": 288
+},
+{
+"month": "2026-08",
+"cost": 5770.0,
+"sales": 48085.0,
+"clicks": 5315,
+"impressions": 805828,
+"orders": 254
+},
+{
+"month": "2026-09",
+"cost": 5541.0,
+"sales": 68183.0,
+"clicks": 5705,
+"impressions": 895843,
+"orders": 316
+},
+{
+"month": "2026-10",
+"cost": 6419.0,
+"sales": 61061.0,
+"clicks": 6718,
+"impressions": 1275860,
+"orders": 303
+},
+{
+"month": "2026-11",
+"cost": 7308.0,
+"sales": 50799.0,
+"clicks": 6432,
+"impressions": 1061352,
+"orders": 221
+}
+]
+}

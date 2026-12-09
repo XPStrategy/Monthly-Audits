@@ -1,0 +1,166 @@
+{
+"account": "Ultimate Washer",
+"source": "accounts/ultimate-washer-1fbdd20a/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2025-02",
+"cost": 1191.0,
+"sales": 0,
+"clicks": 748,
+"impressions": 273375,
+"orders": 0
+},
+{
+"month": "2025-03",
+"cost": 14570.0,
+"sales": 31285.0,
+"clicks": 8541,
+"impressions": 3324266,
+"orders": 702
+},
+{
+"month": "2025-04",
+"cost": 27375.0,
+"sales": 31942.0,
+"clicks": 14516,
+"impressions": 7244749,
+"orders": 589
+},
+{
+"month": "2025-07",
+"cost": 68.0,
+"sales": 0,
+"clicks": 61,
+"impressions": 8547,
+"orders": 0
+},
+{
+"month": "2025-08",
+"cost": 1365.0,
+"sales": 0,
+"clicks": 1261,
+"impressions": 166295,
+"orders": 0
+},
+{
+"month": "2025-09",
+"cost": 3450.0,
+"sales": 15733.0,
+"clicks": 3284,
+"impressions": 496938,
+"orders": 195
+},
+{
+"month": "2025-10",
+"cost": 3850.0,
+"sales": 12862.0,
+"clicks": 3403,
+"impressions": 526318,
+"orders": 161
+},
+{
+"month": "2025-11",
+"cost": 599.0,
+"sales": 0,
+"clicks": 494,
+"impressions": 108261,
+"orders": 0
+},
+{
+"month": "2025-12",
+"cost": 761.0,
+"sales": 0,
+"clicks": 569,
+"impressions": 151443,
+"orders": 0
+},
+{
+"month": "2026-01",
+"cost": 1497.0,
+"sales": 0,
+"clicks": 1035,
+"impressions": 308065,
+"orders": 0
+},
+{
+"month": "2026-02",
+"cost": 6788.0,
+"sales": 0,
+"clicks": 4441,
+"impressions": 1175735,
+"orders": 0
+},
+{
+"month": "2026-03",
+"cost": 6320.0,
+"sales": 7972.0,
+"clicks": 3081,
+"impressions": 986220,
+"orders": 106
+},
+{
+"month": "2026-04",
+"cost": 5159.0,
+"sales": 0,
+"clicks": 1832,
+"impressions": 420669,
+"orders": 0
+},
+{
+"month": "2026-05",
+"cost": 3799.0,
+"sales": 0,
+"clicks": 1361,
+"impressions": 370389,
+"orders": 0
+},
+{
+"month": "2026-06",
+"cost": 3697.0,
+"sales": 10901.0,
+"clicks": 1267,
+"impressions": 253240,
+"orders": 109
+},
+{
+"month": "2026-07",
+"cost": 1984.0,
+"sales": 0,
+"clicks": 803,
+"impressions": 142823,
+"orders": 0
+},
+{
+"month": "2026-08",
+"cost": 3136.0,
+"sales": 0,
+"clicks": 1550,
+"impressions": 194207,
+"orders": 0
+},
+{
+"month": "2026-09",
+"cost": 3143.0,
+"sales": 8338.0,
+"clicks": 1408,
+"impressions": 178879,
+"orders": 116
+},
+{
+"month": "2026-10",
+"cost": 1887.0,
+"sales": 6967.0,
+"clicks": 982,
+"impressions": 94780,
+"orders": 112
+},
+{
+"month": "2026-11",
+"cost": 1621.0,
+"sales": 5497.0,
+"clicks": 1209,
+"impressions": 95095,
+"orders": 121
+}
+]
+}

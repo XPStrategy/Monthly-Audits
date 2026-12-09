@@ -1,0 +1,198 @@
+{
+"account": "Shine Water",
+"source": "accounts/shinewater-0f65e673/2026-12.html Monthly Detail (as published Dec 2026)",
+"months": [
+{
+"month": "2024-12",
+"cost": 4893.0,
+"sales": 10778.0,
+"clicks": 3981,
+"impressions": 3238383,
+"orders": 396
+},
+{
+"month": "2025-01",
+"cost": 10200.0,
+"sales": 18159.0,
+"clicks": 6576,
+"impressions": 3983888,
+"orders": 664
+},
+{
+"month": "2025-02",
+"cost": 12853.0,
+"sales": 26306.0,
+"clicks": 8174,
+"impressions": 2578927,
+"orders": 957
+},
+{
+"month": "2025-03",
+"cost": 14485.0,
+"sales": 29946.0,
+"clicks": 8282,
+"impressions": 4028103,
+"orders": 1179
+},
+{
+"month": "2025-04",
+"cost": 12168.0,
+"sales": 23107.0,
+"clicks": 6287,
+"impressions": 3286051,
+"orders": 927
+},
+{
+"month": "2025-05",
+"cost": 14266.0,
+"sales": 26743.0,
+"clicks": 7888,
+"impressions": 4414029,
+"orders": 1012
+},
+{
+"month": "2025-06",
+"cost": 13841.0,
+"sales": 27673.0,
+"clicks": 7287,
+"impressions": 4331200,
+"orders": 1078
+},
+{
+"month": "2025-07",
+"cost": 6291.0,
+"sales": 20838.0,
+"clicks": 3395,
+"impressions": 2151416,
+"orders": 687
+},
+{
+"month": "2025-08",
+"cost": 3314.0,
+"sales": 14626.0,
+"clicks": 1834,
+"impressions": 1215950,
+"orders": 473
+},
+{
+"month": "2025-09",
+"cost": 5354.0,
+"sales": 12396.0,
+"clicks": 2362,
+"impressions": 1403280,
+"orders": 418
+},
+{
+"month": "2025-10",
+"cost": 6266.0,
+"sales": 16689.0,
+"clicks": 4988,
+"impressions": 1331333,
+"orders": 526
+},
+{
+"month": "2025-11",
+"cost": 9550.0,
+"sales": 19792.0,
+"clicks": 5295,
+"impressions": 1853905,
+"orders": 732
+},
+{
+"month": "2025-12",
+"cost": 9934.0,
+"sales": 17585.0,
+"clicks": 5417,
+"impressions": 1997445,
+"orders": 644
+},
+{
+"month": "2026-01",
+"cost": 14039.0,
+"sales": 23015.0,
+"clicks": 8602,
+"impressions": 2274272,
+"orders": 838
+},
+{
+"month": "2026-02",
+"cost": 14047.0,
+"sales": 23762.0,
+"clicks": 7681,
+"impressions": 1986786,
+"orders": 860
+},
+{
+"month": "2026-03",
+"cost": 13730.0,
+"sales": 30570.0,
+"clicks": 9511,
+"impressions": 2324244,
+"orders": 1086
+},
+{
+"month": "2026-04",
+"cost": 12298.0,
+"sales": 32943.0,
+"clicks": 9707,
+"impressions": 2310179,
+"orders": 1163
+},
+{
+"month": "2026-05",
+"cost": 14256.0,
+"sales": 37772.0,
+"clicks": 10812,
+"impressions": 3192042,
+"orders": 1329
+},
+{
+"month": "2026-06",
+"cost": 6752.0,
+"sales": 24767.0,
+"clicks": 5627,
+"impressions": 1236138,
+"orders": 790
+},
+{
+"month": "2026-07",
+"cost": 4772.0,
+"sales": 18652.0,
+"clicks": 4724,
+"impressions": 901947,
+"orders": 595
+},
+{
+"month": "2026-08",
+"cost": 5090.0,
+"sales": 17271.0,
+"clicks": 5018,
+"impressions": 1084206,
+"orders": 543
+},
+{
+"month": "2026-09",
+"cost": 4654.0,
+"sales": 17007.0,
+"clicks": 5232,
+"impressions": 990177,
+"orders": 547
+},
+{
+"month": "2026-10",
+"cost": 4598.0,
+"sales": 12439.0,
+"clicks": 5209,
+"impressions": 1147408,
+"orders": 411
+},
+{
+"month": "2026-11",
+"cost": 5748.0,
+"sales": 9695.0,
+"clicks": 4316,
+"impressions": 997452,
+"orders": 369
+}
+]
+}
