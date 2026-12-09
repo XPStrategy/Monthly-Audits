@@ -155,10 +155,12 @@ RESERVED_PAGES = {
     "path-to-conversion": ("Path to Conversion", "AMC ad types buyers saw before purchase, month by month"),
     "time-to-conversion": ("Time to Conversion", "AMC time from ad click to purchase by ad type"),
 }
+# Published only where the AMC action pack has run (no placeholder for every account).
+OPTIONAL_PAGES = {"amc-actions": ("AMC Actions", "AMC observation, diagnosis and recommendation per report")}
 # Home page sections for non-review pages, in display order. A page's section comes from SECTION_OF[key]
 # (default "other"). Add e.g. ("category", "Category Reviews") here and map its keys below.
 SECTIONS = [("amc", "AMC Reviews"), ("inventory", "Inventory Forecast"), ("category", "Category & SEO Reviews"), ("other", "Other Reports")]
-SECTION_OF = {"new-to-brand": "amc", "repeat-purchase": "amc", "path-to-conversion": "amc", "time-to-conversion": "amc",
+SECTION_OF = {"amc-actions": "amc", "new-to-brand": "amc", "repeat-purchase": "amc", "path-to-conversion": "amc", "time-to-conversion": "amc",
               "category-review": "category", "category-review-atv": "category", "listing-review": "category",
               "inventory-forecast": "inventory"}
 # second-profile AMC pages (e.g. vc-new-to-brand) belong to the same section
@@ -192,7 +194,7 @@ def placeholder_html(meta, key, label, note):
 
 def _sort_pages(pages):
     months = sorted([p for p in pages if p.get("kind") != "page"], key=lambda p: p["key"], reverse=True)
-    order = list(RESERVED_PAGES)
+    order = ["amc-actions"] + list(RESERVED_PAGES)
     extra = sorted([p for p in pages if p.get("kind") == "page"],
                    key=lambda p: (order.index(p["key"]) if p["key"] in order else len(order), p["label"]))
     return months + extra

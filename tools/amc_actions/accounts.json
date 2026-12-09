@@ -1,0 +1,157 @@
+{
+ "advanced-bionutritionals": {
+  "name": "Advanced Bionutritionals",
+  "brand": "Advanced Bionutritionals",
+  "slug": "advanced-bionutritionals-77c9bffa",
+  "marketplace": "US",
+  "instance_id": "amcncbj7exs",
+  "entity": "ENTITY1RRTJ5HMYJP9I",
+  "instance_db_id": "e81612d0-5912-469d-b5e4-535758ddccdc",
+  "brand_patterns": [
+   "bionutritional",
+   "bio nutritional",
+   "advanced bio",
+   "shallenberger",
+   "advanced amino formula",
+   "advanced amino powder",
+   "advanced memory formula",
+   "advance memory formula",
+   "advanced mind and memory",
+   "advanced hydration formula",
+   "advanced mitochondrial formula",
+   "advanced muscle plus",
+   "advanced collagen plus",
+   "advanced vision formula",
+   "advanced hearing formula",
+   "advanced adrenal factor",
+   "ultimate bone support",
+   "integrative digestive formula",
+   "circ02",
+   "circo2",
+   "pep tonic",
+   "peptonic",
+   "brainamp",
+   "brain amp",
+   "advanced amino",
+   "advanced hydration",
+   "advance amino",
+   "advance hydration"
+  ],
+  "paid": false
+ },
+ "cosmo-technologies": {
+  "name": "Cosmo",
+  "brand": "JrTrack by Cosmo",
+  "slug": "cosmo-technologies-f3d06b88",
+  "marketplace": "US",
+  "instance_id": "amcdaiiffnz",
+  "entity": "ENTITY42S2EDTW44DH",
+  "instance_db_id": "0a972222-c1ca-4371-a739-de40242a3718",
+  "brand_patterns": [
+   "cosmo",
+   "jrtrack",
+   "jr track"
+  ],
+  "paid": true
+ },
+ "smart-cookie": {
+  "name": "Smart Cookie",
+  "brand": "Smart Cookie",
+  "slug": "smart-cookie-f769d7eb",
+  "marketplace": "US",
+  "instance_id": "amcre2zivtq",
+  "entity": "ENTITY259DGUMCZVYAL",
+  "instance_db_id": "399e5e18-585c-4efa-84fb-6409e00f635e",
+  "brand_patterns": [
+   "gout and you",
+   "nutrigout",
+   "nutri gout",
+   "smart cookie"
+  ],
+  "paid": false
+ },
+ "trailheads-apparel": {
+  "name": "TrailHeads",
+  "brand": "TrailHeads Apparel",
+  "slug": "trailheads-apparel-0ce99b2a",
+  "marketplace": "US",
+  "instance_id": "amceyia6y2m",
+  "entity": "ENTITY24VBJK3N4I7X2",
+  "instance_db_id": "09d19ac8-2abc-4546-9596-4e0698a84be1",
+  "brand_patterns": [
+   "trailheads",
+   "trail heads"
+  ],
+  "paid": false
+ },
+ "shinewater": {
+  "name": "Shine Water",
+  "brand": "ShineWater",
+  "slug": "shinewater-0f65e673",
+  "marketplace": "US",
+  "instance_id": "amcuphvnwmi",
+  "entity": "ENTITY17GINGSZ3DI6F",
+  "instance_db_id": "291d928b-224b-4014-a25d-1a432aa487ba",
+  "brand_patterns": [
+   "shinewater",
+   "shine water"
+  ],
+  "paid": false
+ },
+ "dzg-products": {
+  "name": "DEZINE",
+  "brand": "DZG Products",
+  "slug": "dzg-products-3197871c",
+  "marketplace": "US",
+  "instance_id": "amcezgkwh8w",
+  "entity": "ENTITYRC5EI1HTV3D2",
+  "instance_db_id": "e639d088-4774-43d2-b77b-2b51a3d87e88",
+  "brand_patterns": [
+   "max cylinder",
+   "dezine",
+   "dzg"
+  ],
+  "paid": false
+ },
+ "displate": {
+  "name": "Displate",
+  "brand": "Displate",
+  "slug": "displate-e6a7e140",
+  "marketplace": "US",
+  "instance_id": "amcfhjyf3ja",
+  "entity": "ENTITY3FVCMZGGHIINU",
+  "instance_db_id": "7f079b4c-bf46-4805-a454-10950264ed38",
+  "brand_patterns": [
+   "displate"
+  ],
+  "paid": false
+ },
+ "nutrivein": {
+  "name": "Nutrivein",
+  "brand": "Nutrivein",
+  "slug": "nutrivein-9028f477",
+  "marketplace": "US",
+  "instance_id": "amcqdnpnyhj",
+  "entity": "ENTITYB0JLI8TJCUZI",
+  "instance_db_id": "5a729b8b-c0fe-4016-acda-ca30cce14350",
+  "brand_patterns": [
+   "nutrivein",
+   "nutri vein"
+  ],
+  "paid": true
+ },
+ "southerndental": {
+  "name": "Southern Dental",
+  "brand": "Southern Dental (FireFly)",
+  "slug": "southerndental-ba83d4d8",
+  "marketplace": "US",
+  "instance_id": "amcnfrgvmwk",
+  "entity": "ENTITYBPP6CTITPX4B",
+  "instance_db_id": "10ce1b54-eca3-4c7e-9fcc-dc9a100bfe05",
+  "brand_patterns": [
+   "southern dental",
+   "southerndental"
+  ],
+  "paid": false
+ }
+}
