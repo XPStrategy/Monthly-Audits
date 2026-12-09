@@ -725,6 +725,8 @@ def main():
     month = run_date[:7]
     month_label = dt.date.fromisoformat(run_date).strftime("%B %Y")
     tag = f"b{a.batch}" if a.batch else "manual"
+    if a.batch and month < rc.get("first_month", "0000-00"):
+        log.info("Scheduled batches start in %s (review_config.json first_month); nothing to do for %s", rc["first_month"], month); return
     if a.notify:
         notify_published(rc, bot, tacos, month, tag, a.dry_slack); return
     keys = pick(rc, a)

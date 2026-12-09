@@ -1,6 +1,7 @@
 {
  "_help": "One entry per account x market. Key = account name (markets as 'Account|CA'). bot_name = name in xp_budget_bot\\config.json (Ads profile + client Slack channel); profile_id overrides it; profile_name finds the profile in the Ads API profile list when neither is set. merchantspring = Seller Central source. sheet_id = account data sheet (Google Sheets). batch = 1/2/3 (5th/10th/15th). brand_terms / competitor_terms / product_terms drive the Strategy split: review them once per account. publish_mode: 'claude' = the PC builds and Claude publishes (sheets, hub); 'pc' = the PC publishes with a GitHub token and a Google service account.",
  "window_day": 3,
+ "first_month": "2027-01",
  "github": {
   "repo_dir": "C:\\XP\\Monthly-Audits",
   "token_file": null,
