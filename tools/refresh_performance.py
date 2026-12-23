@@ -346,10 +346,16 @@ def main():
         if h:
             r.update(am=h["am"], ppc=h["ppc"], status=h["status"], note=h["note"])
 
-    # checks
+    # checks (accounts listed in tools/perf_skip.json report as notes, so they never block the refresh)
+    try:
+        skip = json.load(open(os.path.join(a.repo, "tools", "perf_skip.json"), encoding="utf-8")).get("skip", {})
+    except FileNotFoundError:
+        skip = {}
     for r in rows:
         if not r.get("s") or r.get("src") not in ("MerchantSpring", "Marketplace Ad Pros"):
             continue
+        if r["client"] in skip:
+            before = len(fails)
         s = r["s"]; us = (r.get("mkt") or "US") == "US"
         name = r["brand"] + ("" if us else " " + r["mkt"])
         if not s["W"] or s["W"][-1]["k"] != wk:
@@ -365,6 +371,9 @@ def main():
                 fails.append(f"{name}: no month to date")
             if r["id"] in pc and r["id"] not in per and s["W"] and s["W"][-1]["sp"] is None:
                 fails.append(f"{name}: no ad spend for week {wk} (PC file incomplete?)")
+        if r["client"] in skip:
+            notes += [f"skipped check ({skip[r['client']]}): {x}" for x in fails[before:]]
+            del fails[before:]
 
     mtd = {"start": W["mtd"]["cur"][0].isoformat(), "end": mtd_end.isoformat(),
            "pstart": W["mtd"]["prior"][0].isoformat(), "pend": W["mtd"]["prior"][1].isoformat()}

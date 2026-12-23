@@ -104,6 +104,10 @@ weeks, the last full month and the month before, and month to date (plus its pri
    `refresh_performance.py` builds and checks the page. Exit 0 = commit and push; exit 1 = do not publish.
 3. Badass Moto stays on MAP (`--raw`, g W / M / D rows for the same windows).
 
+`tools/perf_skip.json` lists accounts whose checks never block the refresh (for example an account whose ads access was
+revoked). Their failed checks print as `NOTE: skipped check (...)` lines and the row stays on the page with the data
+that is available. Remove the entry when the data is back or the row is retired.
+
 An ad value comes from the PC only when every day of that period is in `ads_daily.json`; otherwise the page keeps
 its value. Weeks and months that change source are listed as NOTE lines when PC spend differs from the page by more
 than 2%. The full rebuild below (`build_performance.py` from 24 weeks / 24 months of MerchantSpring files) still works
