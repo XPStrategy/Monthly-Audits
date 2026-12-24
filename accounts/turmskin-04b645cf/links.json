@@ -3,8 +3,8 @@
   "client": "turmskin",
   "slug": "turmskin-04b645cf",
   "marketplace": "US",
-  "updated": "2026-12-23T10:51:24+00:00",
-  "updated_date": "2026-12-23",
+  "updated": "2026-12-24T14:26:50+00:00",
+  "updated_date": "2026-12-24",
   "items": [
     {
       "key": "drive_folder",
@@ -72,6 +72,22 @@
       "note": "Jan \u2013 Nov 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
       "section": "amc"
+    },
+    {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 24, 2026 \u00b7 Facial Serums: sales trend, category, peers, buy box, packs, inventory, website, S&S, recommendations",
+      "kind": "page",
+      "section": "category"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 24, 2026 \u00b7 1 ASIN (B0DZ22Q9DZ): content, retail readiness, search visibility, written AI scorecard \u00b7 live page not read (Amazon blocked the browser)",
+      "kind": "page",
+      "section": "category"
     }
   ],
   "names": {
@@ -123,6 +139,22 @@
       "note": "Jan \u2013 Nov 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
       "section": "amc"
+    },
+    {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 24, 2026 \u00b7 Facial Serums: sales trend, category, peers, buy box, packs, inventory, website, S&S, recommendations",
+      "kind": "page",
+      "section": "category"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 24, 2026 \u00b7 1 ASIN (B0DZ22Q9DZ): content, retail readiness, search visibility, written AI scorecard \u00b7 live page not read (Amazon blocked the browser)",
+      "kind": "page",
+      "section": "category"
     }
   ]
 }
