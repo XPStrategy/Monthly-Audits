@@ -1,6 +1,7 @@
 {
  "_note": "Accounts whose Performance Overview checks report as notes instead of blocking the weekly refresh. Their rows stay on the page with the data available. Remove an entry when the account's data is back or the row is retired.",
  "skip": {
-  "dzg-products": "ads access revoked Dec 22, 2026"
+  "dzg-products": "ads access revoked Dec 22, 2026",
+  "bingo1525": "store no longer connected in MerchantSpring (checked Dec 24, 2026); alerts sheet: client cancelled, access removed Nov 26, 2026"
  }
 }

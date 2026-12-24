@@ -237,6 +237,10 @@ def main():
 
     ch = load_channels(a.ms) if a.ms else {}
     fails, notes, changes = [], [], []
+    try:   # accounts in tools/perf_skip.json never block the refresh, including a store that is gone from MerchantSpring
+        SKIP = json.load(open(os.path.join(a.repo, "tools", "perf_skip.json"), encoding="utf-8")).get("skip", {})
+    except FileNotFoundError:
+        SKIP = {}
     by_row_stores = defaultdict(list)
     for c_, rid in row_stores().items():
         by_row_stores[rid].append(c_)
@@ -294,7 +298,7 @@ def main():
                             agg[k] += x
                 if not got:
                     if g == "W" and key == wk:
-                        fails.append(f"{name}: no MerchantSpring period file for week {wk}")
+                        (notes if client in SKIP else fails).append(f"{name}: no MerchantSpring period file for week {wk}")
                     continue
                 ts, sp, asl = agg["ts"], round(agg["sp"], 2), round(agg["asl"], 2)
                 if rid in pc and client not in PARTIAL_PC:        # non-US row whose ads the PC pulls: ads from the PC
