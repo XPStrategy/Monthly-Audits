@@ -45,6 +45,13 @@ AMC_KEYS = [k for k, s in P.SECTION_OF.items() if s == "amc"]
 
 
 TEAM_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "account_team.json")
+# Reports that are not built for an account for a known reason (section -> reason). Shown as "Not reviewed" with the reason.
+FLAG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "report_flags.json")
+
+
+def report_flags():
+    d = json.load(open(FLAG_FILE)) if os.path.exists(FLAG_FILE) else {}
+    return {k: v for k, v in d.items() if not k.startswith("_")}
 
 
 def team():
@@ -52,7 +59,7 @@ def team():
 
 
 def rows(repo):
-    T = team()
+    T = team(); FL = report_flags()
     out = []
     for lj in sorted(glob.glob(os.path.join(repo, "accounts", "*", "links.json"))):
         m = json.load(open(lj)); slug = m["slug"]
@@ -64,7 +71,7 @@ def rows(repo):
         keys = {p.get("key"): p for p in pages if p.get("status") != "placeholder"}
         out.append({"brand": m["brand"], "slug": slug, "client": client, "mkt0": m.get("marketplace") or "US",
                     "cat": keys.get("category-review") or keys.get("category-review-atv"), "lst": keys.get("listing-review"),
-                    "inv": keys.get("inventory-forecast"), "allkeys": keys, 
+                    "inv": keys.get("inventory-forecast"), "allkeys": keys, "flags": FL.get(client, {}),
                     "latest": reviews[0] if reviews else None, "n_reviews": len(reviews),
                     "amc_live": sum(1 for p in amc if p.get("status") != "placeholder"), "amc_total": len(amc),
                     "amc_first": next((p["file"] for p in amc), None),
@@ -191,10 +198,13 @@ def page(rs, today, repo="."):
                        f'{cov(one("listing-review"), "Listing")} {cov(one("inventory-forecast"), "Inventory")}')
             elif r["primary"]:
                 lat = (f'<a href="{h}{esc(r["latest"]["file"])}">{esc(r["latest"]["label"])}</a>') if r["latest"] else '<span class="pill miss">No review</span>'
-                cov = lambda p, lab: (f'<a href="{h}{esc(p["file"])}"><span class="pill on">{lab}</span></a>' if p else f'<span class="pill miss">{lab}</span>')
+                fl = r.get("flags") or {}
+                flg = lambda sec, lab: f'<span class="pill flag" title="{esc(fl[sec])}">{lab}: not reviewed</span>'
+                cov = lambda p, lab, sec=None: (f'<a href="{h}{esc(p["file"])}"><span class="pill on">{lab}</span></a>' if p
+                                                else flg(sec, lab) if sec and fl.get(sec) else f'<span class="pill miss">{lab}</span>')
                 amc = (f'<a href="{h}{esc(r["amc_first"])}"><span class="pill on">AMC {r["amc_live"]}/{r["amc_total"]}</span></a>'
-                       if r["amc_live"] else '<span class="pill miss">AMC</span>')
-                rep = f'<div style="margin-bottom:4px">{lat}</div>{amc} {cov(r["cat"], "Category")} {cov(r["lst"], "Listing")} {cov(r["inv"], "Inventory")}'
+                       if r["amc_live"] else flg("amc", "AMC") if fl.get("amc") else '<span class="pill miss">AMC</span>')
+                rep = f'<div style="margin-bottom:4px">{lat}</div>{amc} {cov(r["cat"], "Category", "category")} {cov(r["lst"], "Listing", "category")} {cov(r["inv"], "Inventory", "inventory")}'
             else:
                 mk_l = r["mkt"].lower() + ("-vc" if r["ch"] == "VC" else "")
                 mpg = sorted([k for k in r.get("allkeys", {}) if re.fullmatch(r"\d{4}-\d{2}-" + re.escape(mk_l), k or "")])
@@ -205,7 +215,8 @@ def page(rs, today, repo="."):
                     rep = '<span class="pill miss">No market review</span>'
             trs.append(f'<tr data-slug="{esc(r["slug"])}" data-sec="{sk}" data-q="{esc((r["brand"] + " " + r["note"] + " " + r["mkt"]).lower())}" data-am="{esc(r["am"])}"'
                        f' data-ppc="|{esc("|".join(r["ppc"]))}|" data-st="{r["status"]}" data-mk="{r["mkt"]}"'
-                       + (f' data-sub="{esc(r["sub"])}" data-subkey="{esc(r["subkey"])}"' if r["subkey"] else "") + ">"
+                       + (f' data-sub="{esc(r["sub"])}" data-subkey="{esc(r["subkey"])}"' if r["subkey"] else "")
+                       + (f' data-fl="{esc(json.dumps(r["flags"]))}"' if r.get("flags") else "") + ">"
                        f'<td data-l="Account"><a class="hubl" href="{h}">{esc(r["brand"])}</a>{st}{note}</td>'
                        f'<td data-l="Market"><span class="mk">{FLAG.get(r["mkt"], r["mkt"])}</span>{ch}'
                        + (f' <span class="pill">{esc(r["sub"])}</span>' if r["subkey"] else "") + "</td>"
@@ -224,6 +235,7 @@ def page(rs, today, repo="."):
 <style>{P.HUB_CSS}{H.HEADER_CSS}{CSS}
 .pill.st-offboarding {{ border-color: {B.ACCENT}; color: {B.DARK}; }}
 .pill.st-inactive {{ background: #f1f2f4; }}
+.pill.flag {{ border-style: dashed; border-color: #b7791f; color: #8a5a00; background: #fff8e6; cursor: help; }}
 .pill.miss {{ border-style: dashed; color: #b23b3b; border-color: #e3b4b4; }}
 .pill.ok {{ border-color: #3a8a4f; color: #2d6e3e; }}
 .pill.bad {{ border-color: #c0392b; color: #b23b3b; }}

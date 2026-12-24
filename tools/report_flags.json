@@ -1,0 +1,22 @@
+{
+ "_note": "Reports that are not built for an account for a known reason. Key = client (folder name without the 8-hex suffix); inside, section (amc | category | inventory) -> reason, one or two sentences with the check date. The hub shows the section as 'Not reviewed' with the reason instead of 'Not run'. A flag only shows while the section has no published page. Remove the entry when the reason no longer holds. The hub rebuilds on the next publish or with tools/build_master.py.",
+ "inglesina": {
+  "amc": "Too few buyers for AMC to report: 0 of 11 months in 2026 reached AMC's floor of about 100 ad-attributed shoppers (highest month 97). Checked Dec 24, 2026.",
+  "inventory": "Vendor Central account: no inventory forecast. The forecast is built from Seller Central FBA inventory, which a vendor account does not have."
+ },
+ "md-buildingproducts": {
+  "inventory": "Vendor Central account: no inventory forecast. The forecast is built from Seller Central FBA inventory, which a vendor account does not have."
+ },
+ "joes-trend": {
+  "amc": "Too few buyers for AMC to report through October 2026 (under about 100 ad-attributed shoppers a month, except September). November (366 shoppers) and December (1,052 through Dec 21) clear the floor, so the first AMC pack can run after Jan 15, 2027. Checked Dec 24, 2026."
+ },
+ "skysailconsumer": {
+  "amc": "Too few buyers for AMC to report: 1 of 9 months (Jan to Sep 2026) reached AMC's floor of about 100 ad-attributed shoppers. Checked Nov 13, 2026."
+ },
+ "steam-clip": {
+  "amc": "Too few buyers for AMC to report: 0 of 9 months (Jan to Sep 2026) reached AMC's floor of about 100 ad-attributed shoppers. Checked Nov 13, 2026."
+ },
+ "ultimate-washer": {
+  "amc": "Too few buyers for AMC to report: 3 of 9 months (Jan to Sep 2026) reached AMC's floor of about 100 ad-attributed shoppers. Checked Nov 13, 2026."
+ }
+}

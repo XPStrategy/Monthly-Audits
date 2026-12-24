@@ -41,6 +41,9 @@ body.navoff nav{display:none}
 .mi.grp.open svg{transform:rotate(180deg)}
 .mi:disabled{color:#8b8f9a;cursor:default;background:transparent}
 .mi:disabled .tag{color:var(--bad)}
+.mi .tag.fg{color:#8a5a00}.mi.on .tag.fg{color:#f3d9a0}
+.mi .tag.fg i{width:8px;height:8px;border-radius:50%;background:#d9911a;display:inline-block}
+.empty .why{display:block;max-width:560px;margin:10px auto 0;color:var(--ink);font-size:14px;line-height:1.5}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 select,input[type=text],input[type=search]{font-size:13px;padding:9px 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--tx);min-width:0;width:100%}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 4px 0;min-height:32px}
@@ -220,14 +223,15 @@ function parseIndex(html){
     var d = tr.dataset, td = tr.querySelectorAll("td"), a = tr.querySelector("a.hubl"), na = td[0] ? td[0].querySelector(".na") : null;
     var rev = null; tr.querySelectorAll("a[href]").forEach(function(x){ if (!rev && /\/\d{4}-\d{2}(-[a-z]{2})?\.html$/.test(x.getAttribute("href"))) rev = x.textContent.trim(); });
     var vc = d.sec === "US-VC";
-    S.rows.push({n:n, slug:d.slug, mk:d.mk, sec:d.sec, sub:d.subkey || "", key:d.subkey || d.mk + (vc ? "-VC" : ""), mlab:d.sub || d.mk + (vc ? " VC" : ""),
+    var fl = {}; try { fl = d.fl ? JSON.parse(d.fl) : {}; } catch (x) {}
+    S.rows.push({n:n, slug:d.slug, mk:d.mk, sec:d.sec, fl:fl, sub:d.subkey || "", key:d.subkey || d.mk + (vc ? "-VC" : ""), mlab:d.sub || d.mk + (vc ? " VC" : ""),
       am:d.am || "", ppc:(d.ppc || "").split("|").filter(Boolean), st:d.st === "active" ? "active" : "inactive",
       name:a ? a.textContent.trim() : d.slug, note:na ? na.textContent.trim() : "", review:rev});
   });
   S.rows.forEach(function(r){
     var a = S.bySlug[r.slug];
     if (!a){ a = S.bySlug[r.slug] = {slug:r.slug, name:r.name, am:r.am, ppc:[], st:"inactive", rows:[]}; S.accts.push(a); }
-    a.rows.push(r); if (r.sub) a.subs = true; if (r.st === "active") a.st = "active"; if (!a.am) a.am = r.am;
+    a.rows.push(r); if (r.sub) a.subs = true; if (!a.fl) a.fl = {}; Object.keys(r.fl).forEach(function(k){ a.fl[k] = r.fl[k]; }); if (r.st === "active") a.st = "active"; if (!a.am) a.am = r.am;
     r.ppc.forEach(function(p){ if (a.ppc.indexOf(p) < 0) a.ppc.push(p); });
   });
   var rank = function(r){ return r.mk === "US" ? (r.sec === "US-VC" ? 1 : 0) : 2; };          // the default marketplace is US
@@ -325,6 +329,8 @@ function renderNav(L){
   GROUPS.forEach(function(x){
     var ps = g[x[0]] || []; if (x[0] === "other" && !ps.length) return;
     var has = ps.some(function(p){ return on(p.key); }), open = S.open[x[0]] != null ? S.open[x[0]] : has;
+    var why = L && !ps.length && a.fl ? a.fl[x[0]] : "";
+    if (why){ h += '<button class="mi' + (on("flag-" + x[0]) ? " on" : "") + '" data-page="flag-' + x[0] + '" title="' + esc(why) + '"><span>' + esc(x[1]) + '</span><span class="tag fg"><i aria-hidden="true"></i>Not reviewed</span></button>'; return; }
     h += '<button class="mi grp' + (open && ps.length ? " open" : "") + (has ? " has" : "") + '" data-grp="' + x[0] + '" aria-expanded="' + (open && ps.length ? "true" : "false") + '"' + (L && !ps.length ? " disabled" : "") + "><span>" + esc(x[1]) + '</span><span class="tag">' + (ps.length ? ps.length + (ps.length > 1 ? " pages" : " page") + CHEV : L ? "Not run" : "") + "</span></button>";
     if (open) ps.forEach(function(p){ h += '<button class="mi child' + (on(p.key) ? " on" : "") + '" data-page="' + esc(p.key) + '"><span>' + esc(p.label) + '</span><span class="tag"></span></button>'; });
   });
@@ -429,6 +435,7 @@ function renderOverview(a, row, L){
        kv("Spend cap", t.cap && t.cap.length ? esc(t.cap.join(", ")) : "Not set") + kv("CPA target", t.cpa && t.cpa.length ? esc(t.cpa.join(", ")) : "Not set");
   (t.notes || []).forEach(function(n){ h += kv("Note", esc(n), "n"); });
   h += '</section><section class="card sm" style="flex:1 1 300px"><h2>Account setup</h2>' + kv("AM", esc(a.am || "\u2014")) + kv("PPC", esc(a.ppc.join(", ") || "\u2014")) + kv(a.subs ? "Amazon accounts" : "Marketplaces", esc(a.rows.map(function(x){ return x.mlab; }).join(" \u00b7 "))) + kv("Status", a.st === "active" ? "Current account" : "Inactive") + (row.note ? kv("Hub note", esc(row.note), "n") : "");
+  GROUPS.forEach(function(x){ if (a.fl && a.fl[x[0]]) h += kv(x[1], "Not reviewed. " + esc(a.fl[x[0]]), "n"); });
   (t.channels || []).forEach(function(x){ h += '<div class="chn"><b>' + esc(x.name) + "</b><span>" + esc([x.type, x.status, x.cur].filter(Boolean).join(" \u00b7 ")) + "</span></div>"; });
   h += "</section></div>";
   var M = row.p && row.p.s ? (row.p.s.M || []).filter(function(x){ return x.k <= S.perf.month; }).slice(-6) : [];
@@ -458,6 +465,9 @@ function renderAcctPage(a, row, L){
       '<select id="revMonth" aria-label="Review month">' + revs.map(function(x){ return '<option value="' + x.month + '"' + (x === cur ? " selected" : "") + ">" + mlabel(x.month) + "</option>"; }).join("") + "</select>" + tools(cur.file));
     return showFrame(base + cur.file);
   }
+  var fm = /^flag-([a-z]+)$/.exec(r.page);
+  if (fm){ var gl = GROUPS.filter(function(x){ return x[0] === fm[1]; })[0], why = a.fl && a.fl[fm[1]];
+    if (gl && why){ head(scope, gl[1] + " \u00b7 Not reviewed", "", ""); return showNative('<div class="empty"><b>' + esc(gl[1]) + " is not reviewed for " + esc(a.name) + '</b><span class="why">' + esc(why) + "</span></div>"); } }
   var pg = (L.pages || []).filter(function(p){ return p.key === r.page && (!row.sub || (p.sub || "") === row.sub); })[0];
   if (!pg){ head(scope, "Not run", "", ""); return showNative('<div class="empty"><b>This report has not been run for ' + esc(a.name) + (row.sub ? " \u00b7 " + esc(row.mlab) : "") + " yet</b><span>Pick another report in the menu.</span></div>"); }
   head(scope, pg.label, pg.note && pg.note !== pg.label ? pg.note : "", tools(pg.file));
