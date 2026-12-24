@@ -397,7 +397,7 @@ function renderAccounts(){
   });
   h += "</tbody></table></div>";
   h += '<div class="foot">' + esc(plabel()) + ". Sales and ads from the Performance Overview. Targets from the XPS PPC Alerts Master Sheet" + (S.tgt && S.tgt.asOf ? ", read " + esc(S.tgt.asOf) : "") + ". Over target means up to 30% above it.</div>";
-  head(ftext() ? "All accounts \u00b7 " + ftext() : "All accounts", "Account list", ALL[0][2], "");
+  head(ftext() ? "All accounts \u00b7 " + ftext() : "All accounts", "Account list", ALL[0][2], '<a class="btn" target="_blank" rel="noopener" href="index.html?classic">Classic table \u2197</a>');
   showNative(h);
 }
 function renderOverview(a, row, L){

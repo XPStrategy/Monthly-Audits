@@ -204,6 +204,8 @@ def page(rs, today, repo="."):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>XP Strategy Analysis - Account Hubs</title>
+<!-- The hub home is the new layout (hub/app.html), which reads this page for its account list. Add ?classic to stay here. -->
+<script>if (window.top === window.self && !/[?&]classic\\b/.test(location.search)) location.replace("app.html" + location.hash);</script>
 <style>{P.HUB_CSS}{H.HEADER_CSS}{CSS}
 .pill.st-offboarding {{ border-color: {B.ACCENT}; color: {B.DARK}; }}
 .pill.st-inactive {{ background: #f1f2f4; }}
