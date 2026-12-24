@@ -1,5 +1,5 @@
 {
- "_note": "Marketplaces per hub account, used by tools/build_master.py to group the Account Hubs page by market. One entry per account x market x channel. perf = row id on hub/performance.html (latest full month comes from there; non-US rows are listed in tools/performance_markets.json); map_profile = Amazon Ads profile id in Marketplace Ad Pros for markets that are not a Performance Overview row (L30 ad spend / ACoS); none of the two = market is managed but not connected in MAP or MerchantSpring. goal: per market targets, fraction (0.30 = 30%), null = not set. Edit goals here; the hub rebuilds on the next publish or with tools/build_master.py.",
+ "_note": "Marketplaces per hub account, used by tools/build_master.py to group the Account Hubs page by market. One entry per account x market x channel. perf = row id on hub/performance.html (latest full month comes from there; non-US rows are listed in tools/performance_markets.json); map_profile = Amazon Ads profile id in Marketplace Ad Pros for markets that are not a Performance Overview row (L30 ad spend / ACoS); none of the two = market is managed but not connected in MAP or MerchantSpring. goal: per market targets, fraction (0.30 = 30%), null = not set. Edit goals here; the hub rebuilds on the next publish or with tools/build_master.py. sub / subkey (optional): the client runs several Amazon accounts in the same market (Altun); each entry is one of them, shown in the hub in place of the marketplace, and that account's pages carry \"sub\": <subkey> in links.json.",
  "_ads_window": "2026-11-03 to 2026-12-02",
  "_ads_l30": {
   "3669640256423889": {
@@ -49,12 +49,36 @@
    {
     "mkt": "US",
     "ch": "SC",
+    "sub": "Zesty Snackz",
+    "subkey": "zesty-snackz",
     "perf": "altun",
     "goal": {
      "acos": null,
      "tacos": null
     },
-    "note": "4 Amazon accounts; only Zesty Snackz in MAP"
+    "note": "Seller name Altun Enterprises · in MAP (brand off) · AMC instance"
+   },
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "sub": "GlanceLED",
+    "subkey": "glanceled",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Client login · MerchantSpring only"
+   },
+   {
+    "mkt": "US",
+    "ch": "SC",
+    "sub": "Tizon Sazon",
+    "subkey": "tizon-sazon",
+    "goal": {
+     "acos": null,
+     "tacos": null
+    },
+    "note": "Client login · MerchantSpring only"
    }
   ],
   "badass-moto": [

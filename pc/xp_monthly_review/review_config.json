@@ -302,7 +302,7 @@
    "competitor_terms": [],
    "auto_brand_terms": true,
    "notes": [],
-   "enabled": true,
+   "enabled": false,
    "page": "month",
    "batch": 3
   },

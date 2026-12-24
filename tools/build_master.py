@@ -120,7 +120,8 @@ def market_rows(repo, rs):
             else:
                 sec = m["mkt"]
             out.append(dict(r, mkt=m["mkt"], ch=m.get("ch", "SC"), sec=sec, primary=(i == 0), met=met,
-                            goal=m.get("goal") or {}, mnote=m.get("note", "")))
+                            goal=m.get("goal") or {}, mnote=m.get("note", ""),
+                            sub=m.get("sub", ""), subkey=m.get("subkey", "")))
     if any(r["status"] == "inactive" for r in rs):
         out = [o for o in out if not (o["sec"] == "INACTIVE" and not o["primary"])]
     return out, month, cfg.get("_ads_window", "")
@@ -166,6 +167,8 @@ def page(rs, today, repo="."):
                              f'<div class="kp"><span>ACoS</span>{pct(mt["acos"])}</div>'
                              + (f'<div class="kp"><span>TACoS</span>{pct(mt["tacos"])}</div>' if mt["tacos"] is not None else "")
                              + f'<div class="na" style="font-size:11px">{mlab if mt["src"] == "M" else "Last 30 days, ads only"}</div>')
+                if r["subkey"]:
+                    perf_html += f'<div class="na" style="font-size:11px">All {esc(r["brand"])} accounts combined</div>'
             else:
                 perf_html = '<span class="na">No data connected</span>'
             g = r["goal"]; gl = []
@@ -176,7 +179,17 @@ def page(rs, today, repo="."):
                     pill = "" if ok is None else (' <span class="pill ok">On target</span>' if ok else ' <span class="pill bad">Over</span>')
                     gl.append(f'<div>{lab} ≤ {g[k]*100:.0f}%{pill}</div>')
             goal_html = "".join(gl) or '<span class="na">Not set</span>'
-            if r["primary"]:
+            if r["subkey"]:
+                sp = [p for p in r.get("allkeys", {}).values() if p.get("sub") == r["subkey"]]
+                rv = sorted([p for p in sp if p.get("kind") != "page"], key=lambda p: p["key"])
+                one = lambda pre: next((p for p in sp if p.get("kind") == "page" and p["key"].startswith(pre)), None)
+                am = [p for p in sp if p.get("section") == "amc"]
+                cov = lambda p, lab: (f'<a href="{h}{esc(p["file"])}"><span class="pill on">{lab}</span></a>' if p else f'<span class="pill miss">{lab}</span>')
+                lat = (f'<a href="{h}{esc(rv[-1]["file"])}">{esc(rv[-1]["label"])}</a>') if rv else '<span class="pill miss">No review</span>'
+                amc = (f'<a href="{h}{esc(am[0]["file"])}"><span class="pill on">AMC {len(am)}</span></a>' if am else '<span class="pill miss">AMC</span>')
+                rep = (f'<div style="margin-bottom:4px">{lat}</div>{amc} {cov(one("category-review"), "Category")} '
+                       f'{cov(one("listing-review"), "Listing")} {cov(one("inventory-forecast"), "Inventory")}')
+            elif r["primary"]:
                 lat = (f'<a href="{h}{esc(r["latest"]["file"])}">{esc(r["latest"]["label"])}</a>') if r["latest"] else '<span class="pill miss">No review</span>'
                 cov = lambda p, lab: (f'<a href="{h}{esc(p["file"])}"><span class="pill on">{lab}</span></a>' if p else f'<span class="pill miss">{lab}</span>')
                 amc = (f'<a href="{h}{esc(r["amc_first"])}"><span class="pill on">AMC {r["amc_live"]}/{r["amc_total"]}</span></a>'
@@ -191,9 +204,11 @@ def page(rs, today, repo="."):
                 else:
                     rep = '<span class="pill miss">No market review</span>'
             trs.append(f'<tr data-slug="{esc(r["slug"])}" data-sec="{sk}" data-q="{esc((r["brand"] + " " + r["note"] + " " + r["mkt"]).lower())}" data-am="{esc(r["am"])}"'
-                       f' data-ppc="|{esc("|".join(r["ppc"]))}|" data-st="{r["status"]}" data-mk="{r["mkt"]}">'
+                       f' data-ppc="|{esc("|".join(r["ppc"]))}|" data-st="{r["status"]}" data-mk="{r["mkt"]}"'
+                       + (f' data-sub="{esc(r["sub"])}" data-subkey="{esc(r["subkey"])}"' if r["subkey"] else "") + ">"
                        f'<td data-l="Account"><a class="hubl" href="{h}">{esc(r["brand"])}</a>{st}{note}</td>'
-                       f'<td data-l="Market"><span class="mk">{FLAG.get(r["mkt"], r["mkt"])}</span>{ch}</td>'
+                       f'<td data-l="Market"><span class="mk">{FLAG.get(r["mkt"], r["mkt"])}</span>{ch}'
+                       + (f' <span class="pill">{esc(r["sub"])}</span>' if r["subkey"] else "") + "</td>"
                        f'<td data-l="AM">{esc(r["am"]) or "<span class=na>—</span>"}</td>'
                        f'<td data-l="PPC">{esc(", ".join(r["ppc"])) or "<span class=na>—</span>"}</td>'
                        f'<td data-l="Performance">{perf_html}</td><td data-l="Goal">{goal_html}</td>'

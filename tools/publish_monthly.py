@@ -340,15 +340,21 @@ def publish(repo, client, brand, month, review, marketplace="US", drive_folder=N
     return home
 
 
-def add_page(repo, client, brand, key, label, src, note=None):
-    if not re.fullmatch(r"[a-z0-9-]+", key):
-        sys.exit("--key: lowercase letters, digits and dashes only")
+def add_page(repo, client, brand, key, label, src, note=None, sub=None):
+    """sub: for a client with several Amazon accounts (tools/markets.json "subkey"), the account the page belongs to.
+    The page is saved as <key>-<sub>.html and shows in the hub only under that account."""
+    if not re.fullmatch(r"[a-z0-9-]+", key) or (sub and not re.fullmatch(r"[a-z0-9-]+", sub)):
+        sys.exit("--key / --sub: lowercase letters, digits and dashes only")
+    extra = {}
+    if sub:
+        extra = {"sub": sub, "section": SECTION_OF.get(key, "other")}
+        key = f"{key}-{sub}"
     slug = folder_slug(client)
     out = os.path.join(repo, "accounts", slug)
     os.makedirs(out, exist_ok=True)
     shutil.copyfile(src, os.path.join(out, f"{key}.html"))
     slug, meta = write_hub(repo, client, brand, add_pages=[{"key": key, "file": f"{key}.html", "label": label,
-                                                          "note": note or label, "kind": "page"}])
+                                                          "note": note or label, "kind": "page", **extra}])
     print(json.dumps({"page": f"{PAGES_BASE}/accounts/{slug}/{key}.html", "slug": slug}))
 
 
@@ -368,6 +374,7 @@ def main():
     p.add_argument("--drive-folder")
     p.add_argument("--slack-channel-id", help=argparse.SUPPRESS)  # accepted and ignored (Slack links removed)
     p.add_argument("--note")
+    p.add_argument("--sub", help="page: the client's Amazon account this page belongs to (subkey in tools/markets.json), e.g. glanceled")
     p.add_argument("--commit", action="store_true")
     p.add_argument("--push", action="store_true")
     a = p.parse_args()
@@ -378,7 +385,7 @@ def main():
     if a.mode == "page":
         if not (a.key and a.label and a.file):
             sys.exit("page needs --key, --label and --file")
-        add_page(a.repo, a.client, a.brand, a.key, a.label, a.file, a.note)
+        add_page(a.repo, a.client, a.brand, a.key, a.label, a.file, a.note, a.sub)
         return
     if not (a.month and a.review):
         sys.exit("review needs --month and --review")

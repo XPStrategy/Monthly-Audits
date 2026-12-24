@@ -33,7 +33,8 @@
       "label": "New-to-Brand",
       "note": "Jan \u2013 Nov 2026 \u00b7 NTB customers and orders by month and ad type, and the search terms that bring them",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     },
     {
       "key": "repeat-purchase",
@@ -41,7 +42,8 @@
       "label": "Repeat Purchase",
       "note": "Jan \u2013 Nov 2026 \u00b7 Subscribe & Save, repeat and one-time buyers by month and by ASIN",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     },
     {
       "key": "path-to-conversion",
@@ -49,7 +51,8 @@
       "label": "Path to Conversion",
       "note": "Jan \u2013 Nov 2026 \u00b7 Ad types buyers saw in the 30 days before purchase, month by month",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     },
     {
       "key": "time-to-conversion",
@@ -57,7 +60,8 @@
       "label": "Time to Conversion",
       "note": "Jan \u2013 Nov 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     }
   ],
   "names": {
@@ -70,7 +74,8 @@
       "label": "New-to-Brand",
       "note": "Jan \u2013 Nov 2026 \u00b7 NTB customers and orders by month and ad type, and the search terms that bring them",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     },
     {
       "key": "repeat-purchase",
@@ -78,7 +83,8 @@
       "label": "Repeat Purchase",
       "note": "Jan \u2013 Nov 2026 \u00b7 Subscribe & Save, repeat and one-time buyers by month and by ASIN",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     },
     {
       "key": "path-to-conversion",
@@ -86,7 +92,8 @@
       "label": "Path to Conversion",
       "note": "Jan \u2013 Nov 2026 \u00b7 Ad types buyers saw in the 30 days before purchase, month by month",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     },
     {
       "key": "time-to-conversion",
@@ -94,7 +101,8 @@
       "label": "Time to Conversion",
       "note": "Jan \u2013 Nov 2026 \u00b7 Time from ad click to purchase by ad type",
       "kind": "page",
-      "section": "amc"
+      "section": "amc",
+      "sub": "zesty-snackz"
     }
   ]
 }
