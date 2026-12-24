@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>XP Strategy - Account Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#111318;--tx:#1a1d24;--mut:#5b6070;--line:#e6e4de;--bd:#c9ccd2;--bg:#fafaf7;--or:#FF9900;--ok:#1a7f37;--warn:#8a5a00;--bad:#b42318;--sel:#fff3dc}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--tx);background:var(--bg);line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.top{flex:none;background:var(--ink);border-bottom:3px solid var(--or);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.top .l{display:flex;align-items:center;gap:14px}
+.top .tog{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid #3a3e49;border-radius:8px;color:#fff}
+.top img{height:30px;width:auto;display:block}
+.top .wm{color:#fff;font-weight:700;font-size:18px}
+.top .sep{width:1px;height:26px;background:#3a3e49}
+.top .ttl{font-size:16px;font-weight:600;color:#fff}
+.top .meta{font-size:13px;color:#c9ccd2}
+.shell{flex:1;min-height:0;display:flex}
+nav{flex:none;width:310px;background:#fff;border-right:1px solid var(--line);padding:16px 14px 28px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+body.navoff nav{display:none}
+.sh{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);padding:2px 4px}
+.sh.rule{border-top:1px solid var(--line);margin-top:10px;padding-top:16px}
+.mi{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;text-align:left;border:0;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:500;background:transparent;color:var(--tx)}
+.mi:hover{background:#f3f2ee}
+.mi.on{background:var(--ink);color:#fff;font-weight:600}
+.mi .tag{font-size:11.5px;font-weight:500;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mi.on .tag{color:#e6e4de}
+.mi.child{padding-left:28px}
+.mi.grp.open{background:#f3f2ee}
+.mi.grp.has{font-weight:700}
+.mi.grp svg{transition:transform .15s}
+.mi.grp.open svg{transform:rotate(180deg)}
+.mi:disabled{color:#8b8f9a;cursor:default;background:transparent}
+.mi:disabled .tag{color:var(--bad)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+select,input[type=text],input[type=search]{font-size:13px;padding:9px 8px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--tx);min-width:0;width:100%}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 4px 0;min-height:32px}
+.chk input{width:16px;height:16px;accent-color:var(--ink)}
+.fnote{font-size:12px;color:var(--mut);padding:2px 4px 0}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:10px 12px;color:var(--ink)}
+.acct b{display:block;font-size:15px}
+.acct span{display:block;font-size:12px;color:var(--mut)}
+.panel{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:8px}
+.alist{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.ai{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:8px 10px;background:transparent;color:var(--ink)}
+.ai:hover{background:#f3f2ee}
+.ai.on{background:#ffe9c2}
+.ai b{display:block;font-size:13.5px;font-weight:600}
+.ai span{display:block;font-size:11.5px;color:var(--mut)}
+.pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 4px 4px}
+.pills .lb{font-size:12px;color:var(--mut)}
+.pill{font-size:11.5px;font-weight:700;border-radius:4px;padding:4px 9px;border:1px solid var(--ink);background:#fff;color:var(--ink);min-height:28px}
+.pill.on{background:var(--ink);color:#fff}
+.lk{display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:4px 12px;font-size:14px;text-decoration:none;border-radius:6px}
+.lk:hover{background:#f3f2ee}
+.lk span{color:var(--mut)}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.mh{flex:none;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;padding:16px 24px 12px;border-bottom:2px solid var(--line);background:var(--bg)}
+.scope{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--warn)}
+h1{margin:2px 0 3px;font-size:24px;font-weight:700;color:var(--ink)}
+.note{font-size:13px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.acts select{width:auto;font-size:14px;min-height:40px;padding:6px 10px}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
+.btn.dk{background:var(--ink);border-color:var(--ink);color:#fff}
+#native{flex:1;min-height:0;overflow:auto;padding:18px 24px 40px}
+#frame{flex:1;min-height:0;width:100%;border:0;background:var(--bg)}
+[hidden]{display:none!important}
+.hint{font-size:13px;background:var(--sel);border:1px solid #f0d9a8;border-radius:6px;padding:10px 14px;margin-bottom:14px}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:clip}
+.t th,.t td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:13.5px;vertical-align:middle}
+.t thead th{background:var(--ink);color:#fff;font-size:12px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
+.t.lt thead th{background:#f3f2ee;color:var(--tx);text-transform:none;letter-spacing:0;font-weight:700}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t .r{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.sec td{background:#f3f2ee;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--tx)}
+.t tr.cur td,.t tr.cur th{background:var(--sel)}
+.t tr.off td,.t tr.off th{color:#8b8f9a}
+.nm{border:0;background:transparent;padding:6px 0;min-height:36px;font-size:14px;font-weight:600;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:4px}
+.sub{font-size:11.5px;color:var(--mut)}
+.st{font-size:11.5px;font-weight:600}
+.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}.st.none,.st.nodata,.st.mixed{color:var(--mut)}
+.mkb{display:inline-block;font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:4px;padding:2px 7px}
+.foot{font-size:12.5px;color:var(--mut);margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.seg button{border:0;background:#fff;padding:8px 14px;font-size:13px;font-weight:600;color:var(--tx);min-height:38px}
+.seg button.on{background:var(--ink);color:#fff}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.tile{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.tile .k{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.tile .v{font-size:27px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .d{font-size:12.5px;color:var(--mut)}
+.cards{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.card h2,h2.h{margin:0 0 10px;font-size:17px;font-weight:700;color:var(--ink)}
+.card .hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card .hd h2{margin:0}
+.kv{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;margin-top:6px}
+.kv .k{flex:0 0 150px;color:var(--mut)}
+.kv .v{flex:1 1 220px;font-weight:600;color:var(--ink)}
+.kv .v.bad{color:var(--bad)}
+.kv .v.n{font-weight:500;color:var(--tx)}
+.card.sm .kv .k{flex:0 0 96px}.card.sm .kv .v{flex:1 1 120px}
+.chn{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:8px}
+.chn b{display:block;font-size:13.5px}
+.chn span{font-size:12.5px;color:var(--mut)}
+.reps{display:flex;flex-wrap:wrap;gap:10px}
+.rep{flex:1 1 180px;min-height:60px;text-align:left;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px 14px;color:var(--ink)}
+.rep b{display:block;font-size:14px;font-weight:600}
+.rep span{display:block;font-size:12px;color:var(--mut)}
+.rep:disabled{color:#8b8f9a;cursor:default}
+.rep:disabled span{color:var(--bad)}
+.empty{border:1.5px dashed var(--bd);border-radius:8px;background:#fff;padding:48px 28px;text-align:center}
+.empty b{display:block;font-size:17px;color:var(--ink)}
+.empty span{font-size:14px;color:var(--mut)}
+@media (max-width:860px){nav{position:absolute;z-index:5;top:67px;bottom:0;left:0;box-shadow:4px 0 16px rgba(0,0,0,.15)}.top .meta{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="l">
+    <button class="tog" id="tog" aria-label="Show or hide the menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
+    <span id="brand"><span class="wm">XP Strategy</span></span>
+    <span class="sep"></span>
+    <span class="ttl">Account Hub</span>
+  </div>
+  <div class="meta" id="meta">Internal, XP team only</div>
+</header>
+<div class="shell">
+<nav aria-label="Hub menu">
+  <div class="sh">All accounts</div>
+  <div id="menuAll"></div>
+  <div class="f2">
+    <select id="fAm" aria-label="Filter by account manager"></select>
+    <select id="fPpc" aria-label="Filter by PPC specialist"></select>
+  </div>
+  <label class="chk"><input type="checkbox" id="fInactive"> Show inactive accounts</label>
+  <div class="fnote" id="fNote"></div>
+
+  <div class="sh rule">Account</div>
+  <button class="acct" id="acctBtn" aria-expanded="false" aria-controls="acctPanel"></button>
+  <div class="panel" id="acctPanel" hidden>
+    <input type="search" id="fQ" placeholder="Search accounts" aria-label="Search accounts">
+    <div class="fnote" id="aCount"></div>
+    <div class="alist" id="aList"></div>
+  </div>
+  <div class="pills" id="mkPills"></div>
+  <div id="menuAcct"></div>
+  <div id="linksWrap" hidden>
+    <div class="sh rule">Account links</div>
+    <div id="acctLinks"></div>
+  </div>
+</nav>
+<main>
+  <div class="mh">
+    <div><div class="scope" id="scope"></div><h1 id="title">Loading</h1><div class="note" id="note"></div></div>
+    <div class="acts" id="acts"></div>
+  </div>
+  <div id="native"></div>
+  <iframe id="frame" title="Report" hidden></iframe>
+</main>
+</div>
+<script>
+(function(){
+"use strict";
+/* ---------- settings ---------- */
+var HIDDEN_PAGES = [];                          // page keys to leave out of the account menu (the pages themselves stay published)
+var ALL = [["accounts","Account list","All accounts with their latest KPIs against target",""],
+           ["performance","Performance Overview","Month to date and last full month: Total Sales, Ad Spend, Ad Sales, ACoS and TACoS against target","performance.html"],
+           ["changes","Weekly Changes","Changes over the last 7 days and work sessions over the last 30 days. Password protected","changes.html"],
+           ["t12","T12 Overview","Black Friday and Cyber Monday event against the two years before","t12.html"]];
+var GROUPS = [["amc","AMC"],["category","Category & SEO"],["inventory","Inventory"],["other","Other"]];
+var EMBED_CSS = ".xph-hero,.tabs-top,.linkbar{display:none!important}.xph-stick{top:0!important}";
+var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var WORD = {ok:"on target",warn:"over target",bad:"30%+ over target",none:"no target",nodata:"no data",mixed:"targets differ by channel"};
+var CHEV = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>';
+
+/* ---------- state ---------- */
+var S = {rows:[], accts:[], bySlug:{}, secs:{}, perf:null, tgt:null, links:{}, f:{am:"",ppc:"",inactive:false,q:""},
+         route:{kind:"all",page:"accounts"}, open:{}, panel:false, view:"mtd"};
+var $ = function(id){ return document.getElementById(id); };
+function esc(x){ return String(x == null ? "" : x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function money(v, cur){ if (v == null || isNaN(v)) return "\u2014"; cur = (cur || "$").trim(); var a = Math.abs(v);
+  return cur + (a >= 1e6 ? (v/1e6).toFixed(2) + "M" : a >= 1000 ? (v/1000).toFixed(1) + "k" : v.toFixed(0)); }
+function pct(v){ return v == null || isNaN(v) ? "\u2014" : (v*100).toFixed(1) + "%"; }
+function chg(a, b){ if (a == null || b == null || !b) return ""; var x = (a/b - 1)*100; return (x >= 0 ? "+" : "") + x.toFixed(0) + "%"; }
+function pts(a, b){ if (a == null || b == null) return ""; var x = (a - b)*100; return (x >= 0 ? "+" : "") + x.toFixed(1) + " pts"; }
+function mlabel(k){ return MN[+k.slice(5,7) - 1] + " " + k.slice(0,4); }
+function dlabel(d){ return MN[+d.slice(5,7) - 1] + " " + (+d.slice(8,10)); }
+
+/* ---------- load the pages the hub already publishes ---------- */
+function getText(u){ return fetch(u, {cache:"no-cache"}).then(function(r){ if (!r.ok) throw new Error(u + " " + r.status); return r.text(); }); }
+function jsonAfter(src, marker){
+  var i = src.indexOf(marker); if (i < 0) return null;
+  i = src.indexOf("{", i); if (i < 0) return null;
+  var d = 0, q = false, e = false;
+  for (var j = i; j < src.length; j++){ var c = src[j];
+    if (q){ if (e) e = false; else if (c === "\\") e = true; else if (c === '"') q = false; }
+    else if (c === '"') q = true; else if (c === "{") d++; else if (c === "}"){ d--; if (!d){ try { return JSON.parse(src.slice(i, j + 1)); } catch (x) { return null; } } } }
+  return null;
+}
+function parseIndex(html){
+  var doc = new DOMParser().parseFromString(html, "text/html");
+  var logo = doc.querySelector(".xph-brand img, .xph-hero img");
+  if (logo && logo.getAttribute("src")) $("brand").innerHTML = '<img alt="XP Strategy" src="' + esc(logo.getAttribute("src")) + '">';
+  var meta = doc.querySelector(".xph-meta"), md = meta ? /(\d{4})-(\d{2})-(\d{2})/.exec(meta.textContent) : null;
+  if (md) S.metaText = "Hub updated " + MN[+md[2] - 1] + " " + (+md[3]) + ", " + md[1];
+  doc.querySelectorAll("tr.sec").forEach(function(tr){ S.secs[tr.getAttribute("data-sec")] = tr.textContent.replace(/[\u00b7\s]+$/,"").replace(/\s+/g," ").trim(); });
+  doc.querySelectorAll("tr[data-slug]").forEach(function(tr, n){
+    var d = tr.dataset, td = tr.querySelectorAll("td"), a = tr.querySelector("a.hubl"), na = td[0] ? td[0].querySelector(".na") : null;
+    var rev = null; tr.querySelectorAll("a[href]").forEach(function(x){ if (!rev && /\/\d{4}-\d{2}(-[a-z]{2})?\.html$/.test(x.getAttribute("href"))) rev = x.textContent.trim(); });
+    var vc = d.sec === "US-VC";
+    S.rows.push({n:n, slug:d.slug, mk:d.mk, sec:d.sec, key:d.mk + (vc ? "-VC" : ""), mlab:d.mk + (vc ? " VC" : ""),
+      am:d.am || "", ppc:(d.ppc || "").split("|").filter(Boolean), st:d.st === "active" ? "active" : "inactive",
+      name:a ? a.textContent.trim() : d.slug, note:na ? na.textContent.trim() : "", review:rev});
+  });
+  S.rows.forEach(function(r){
+    var a = S.bySlug[r.slug];
+    if (!a){ a = S.bySlug[r.slug] = {slug:r.slug, name:r.name, am:r.am, ppc:[], st:"inactive", rows:[]}; S.accts.push(a); }
+    a.rows.push(r); if (r.st === "active") a.st = "active"; if (!a.am) a.am = r.am;
+    r.ppc.forEach(function(p){ if (a.ppc.indexOf(p) < 0) a.ppc.push(p); });
+  });
+  var rank = function(r){ return r.mk === "US" ? (r.sec === "US-VC" ? 1 : 0) : 2; };          // the default marketplace is US
+  S.accts.forEach(function(a){ a.rows.sort(function(x, y){ return rank(x) - rank(y) || x.n - y.n; }); });
+  S.accts.sort(function(x, y){ return x.name.toLowerCase() < y.name.toLowerCase() ? -1 : 1; });
+}
+function joinPerf(){
+  if (!S.perf) return;
+  S.rows.forEach(function(r){
+    var acct = S.bySlug[r.slug], sameMk = acct.rows.filter(function(x){ return x.mk === r.mk; });
+    if (sameMk.length > 1 && r.sec === "US-VC") return;                    // the Seller Central row carries the numbers
+    r.p = S.perf.rows.filter(function(p){ return p.slug === r.slug && (p.mkt || "US") === r.mk; })[0] || null;
+    r.t = r.p && S.tgt && S.tgt.rows ? S.tgt.rows[r.p.id] || null : null;
+  });
+}
+function tval(r, m){ var t = r.t && r.t.targets ? r.t.targets[m] : null; return t ? (t.mixed ? "mixed" : t.v) : null; }
+function tstat(v, t){ if (t === "mixed") return "mixed"; if (t == null) return "none"; if (v == null) return "nodata";
+  var mult = (S.tgt && S.tgt.alertMult) || 1.3; return v <= t ? "ok" : v <= t*mult ? "warn" : "bad"; }
+function tline(v, t){ var s = tstat(v, t); return '<div class="st ' + s + '">' + (t != null && t !== "mixed" ? "Target " + +(t*100).toFixed(1) + "% \u00b7 " : "") + WORD[s] + "</div>"; }
+function period(r){                                  // current and comparison values for the chosen view
+  if (!r.p || !r.p.s) return [null, null];
+  if (S.view === "mtd" && r.p.s.MTD) return [r.p.s.MTD.cur, r.p.s.MTD.prior];
+  var M = {}; (r.p.s.M || []).forEach(function(x){ M[x.k] = x; }); return [M[S.perf.month] || null, M[S.perf.prev] || null];
+}
+function plabel(){ if (!S.perf) return ""; var m = S.perf.mtd;
+  return S.view === "mtd" ? "Month to date, " + dlabel(m.start) + " to " + dlabel(m.end) + ", against " + dlabel(m.pstart) + " to " + dlabel(m.pend) : mlabel(S.perf.month) + " against " + mlabel(S.perf.prev); }
+
+/* ---------- filters ---------- */
+function teamAccts(){ return S.accts.filter(function(a){ return (S.f.inactive || a.st === "active") && (!S.f.am || a.am === S.f.am) && (!S.f.ppc || a.ppc.indexOf(S.f.ppc) >= 0); }); }
+function teamRows(){ return S.rows.filter(function(r){ return (S.f.inactive || r.st === "active") && (!S.f.am || r.am === S.f.am) && (!S.f.ppc || r.ppc.indexOf(S.f.ppc) >= 0); }); }
+function ftext(){ var a = []; if (S.f.am) a.push("AM " + S.f.am); if (S.f.ppc) a.push("PPC " + S.f.ppc); return a.join(" \u00b7 "); }
+
+/* ---------- routing ---------- */
+function hashOf(r){ return r.kind === "all" ? "#/all/" + r.page : "#/a/" + r.slug + "/" + r.mk + "/" + r.page + (r.month ? "/" + r.month : ""); }
+function readHash(){
+  var p = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  if (p[0] === "a" && S.bySlug[p[1]]){ var a = S.bySlug[p[1]], mk = a.rows.some(function(x){ return x.key === p[2]; }) ? p[2] : a.rows[0].key;
+    return {kind:"acct", slug:a.slug, mk:mk, page:p[3] || "overview", month:p[4] || ""}; }
+  if (p[0] === "all" && ALL.some(function(x){ return x[0] === p[1]; })) return {kind:"all", page:p[1]};
+  return {kind:"all", page:"accounts"};
+}
+function go(r){ S.route = r; S.panel = false; var h = hashOf(r); if (location.hash !== h) history.pushState(null, "", h); render(); }
+function pickAcct(slug, page, mk){ var a = S.bySlug[slug]; if (!a) return;
+  var keep = S.route.kind === "acct" && S.route.slug === slug ? S.route.mk : a.rows[0].key;
+  go({kind:"acct", slug:slug, mk:mk || keep, page:page || "overview", month:""}); }
+function acctOf(){ return S.route.kind === "acct" ? S.bySlug[S.route.slug] : (S.last ? S.bySlug[S.last] : null); }
+function rowOf(a, key){ return a.rows.filter(function(x){ return x.key === key; })[0] || a.rows[0]; }
+
+/* ---------- account pages (links.json) ---------- */
+function loadLinks(slug){
+  if (S.links[slug]) return Promise.resolve(S.links[slug]);
+  return fetch("../accounts/" + slug + "/links.json", {cache:"no-cache"}).then(function(r){ return r.ok ? r.json() : {pages:[], items:[]}; })
+    .catch(function(){ return {pages:[], items:[]}; }).then(function(j){ S.links[slug] = j; return j; });
+}
+function reviewsFor(a, row, L){                      // monthly reviews of one market, newest first
+  var base = row === a.rows[0], suf = "-" + row.mk.toLowerCase(), out = [];
+  (L.pages || []).forEach(function(p){
+    var m = /^(\d{4}-\d{2})(-[a-z]{2})?$/.exec(p.key); if (!m || p.status === "placeholder") return;
+    if (base ? !m[2] : m[2] === suf && row.sec !== "US-VC") out.push({month:m[1], file:p.file, note:p.note || ""});
+  });
+  return out.sort(function(x, y){ return x.month < y.month ? 1 : -1; });
+}
+function groupPages(L){
+  var g = {}; GROUPS.forEach(function(x){ g[x[0]] = []; });
+  (L.pages || []).forEach(function(p){
+    if (/^\d{4}-\d{2}(-[a-z]{2})?$/.test(p.key) || p.kind === "review" || p.status === "placeholder" || HIDDEN_PAGES.indexOf(p.key) >= 0) return;
+    (g[p.section] || g.other).push(p);
+  });
+  return g;
+}
+
+/* ---------- sidebar ---------- */
+function opt(sel, label, vals, cur){ sel.innerHTML = '<option value="">' + label + ": all</option>" + vals.map(function(v){ return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + label + ": " + esc(v) + "</option>"; }).join(""); }
+function renderNav(L){
+  var r = S.route, team = teamAccts(), all = S.accts.filter(function(a){ return S.f.inactive || a.st === "active"; });
+  $("menuAll").innerHTML = ALL.map(function(x){ var on = r.kind === "all" && r.page === x[0];
+    return '<button class="mi' + (on ? " on" : "") + '" data-all="' + x[0] + '"><span>' + x[1] + '</span><span class="tag">' + (x[0] === "accounts" ? team.length : "") + "</span></button>"; }).join("");
+  var ams = [], ppcs = []; S.accts.forEach(function(a){ if (a.am && ams.indexOf(a.am) < 0) ams.push(a.am); a.ppc.forEach(function(p){ if (ppcs.indexOf(p) < 0) ppcs.push(p); }); });
+  opt($("fAm"), "AM", ams.sort(), S.f.am); opt($("fPpc"), "PPC", ppcs.sort(), S.f.ppc);
+  $("fNote").textContent = ftext() ? "Showing " + team.length + " of " + all.length + " accounts: " + ftext() : "Showing all " + all.length + " accounts";
+  var a = acctOf(), row = a ? rowOf(a, r.kind === "acct" ? r.mk : a.rows[0].key) : null;
+  $("acctBtn").innerHTML = "<span>" + (a ? "<b>" + esc(a.name) + "</b><span>AM " + esc(a.am || "\u2014") + " \u00b7 PPC " + esc(a.ppc.join(", ") || "\u2014") + "</span>" : "<b>Pick an account</b><span>Search or filter by AM and PPC</span>") + '</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4"></path><path d="M8 15l4 4 4-4"></path></svg>';
+  $("acctBtn").setAttribute("aria-expanded", S.panel ? "true" : "false"); $("acctPanel").hidden = !S.panel;
+  renderAcctList();
+  $("mkPills").innerHTML = a ? '<span class="lb">Marketplace</span>' + a.rows.map(function(x){ return '<button class="pill' + (row === x ? " on" : "") + '" data-mk="' + esc(x.key) + '">' + esc(x.mlab) + "</button>"; }).join("") : "";
+  if (!a){ $("menuAcct").innerHTML = ""; $("linksWrap").hidden = true; return; }
+  var on = function(k){ return r.kind === "acct" && r.page === k; }, h = '<div class="sh" style="padding-top:10px">This account</div>';
+  h += '<button class="mi' + (on("overview") ? " on" : "") + '" data-page="overview"><span>Overview</span><span class="tag"></span></button>';
+  var revs = L ? reviewsFor(a, row, L) : [];
+  h += '<button class="mi' + (on("review") ? " on" : "") + '" data-page="review"' + (L && !revs.length ? " disabled" : "") + '><span>Monthly Review</span><span class="tag">' + (revs.length ? mlabel(revs[0].month) : L ? "Not run" : "") + "</span></button>";
+  var g = L ? groupPages(L) : {};
+  GROUPS.forEach(function(x){
+    var ps = g[x[0]] || []; if (x[0] === "other" && !ps.length) return;
+    var has = ps.some(function(p){ return on(p.key); }), open = S.open[x[0]] != null ? S.open[x[0]] : has;
+    h += '<button class="mi grp' + (open && ps.length ? " open" : "") + (has ? " has" : "") + '" data-grp="' + x[0] + '" aria-expanded="' + (open && ps.length ? "true" : "false") + '"' + (L && !ps.length ? " disabled" : "") + "><span>" + esc(x[1]) + '</span><span class="tag">' + (ps.length ? ps.length + (ps.length > 1 ? " pages" : " page") + CHEV : L ? "Not run" : "") + "</span></button>";
+    if (open) ps.forEach(function(p){ h += '<button class="mi child' + (on(p.key) ? " on" : "") + '" data-page="' + esc(p.key) + '"><span>' + esc(p.label) + '</span><span class="tag"></span></button>'; });
+  });
+  $("menuAcct").innerHTML = h;
+  var items = L ? (L.items || []).filter(function(i){ return i.url; }) : [];
+  $("linksWrap").hidden = !items.length;
+  $("acctLinks").innerHTML = items.map(function(i){ return '<a class="lk" target="_blank" rel="noopener" href="' + esc(i.url) + '">' + esc(i.label) + ' <span aria-hidden="true">\u2197</span></a>'; }).join("");
+}
+function renderAcctList(){
+  var q = S.f.q.trim().toLowerCase(), cur = acctOf(), list = teamAccts().filter(function(a){ return !q || a.name.toLowerCase().indexOf(q) >= 0; });
+  $("aCount").textContent = list.length + " of " + S.accts.length + " accounts";
+  $("aList").innerHTML = list.map(function(a){ return '<button class="ai' + (cur === a ? " on" : "") + '" data-slug="' + esc(a.slug) + '"><b>' + esc(a.name) + (a.st !== "active" ? " (inactive)" : "") + "</b><span>" + esc(a.rows.map(function(x){ return x.mlab; }).join(" \u00b7 ")) + " \u00b7 " + esc(a.am || "\u2014") + " \u00b7 " + esc(a.ppc.join(", ") || "\u2014") + "</span></button>"; }).join("");
+}
+
+/* ---------- main pane ---------- */
+function head(scope, title, note, acts){ $("scope").textContent = scope; $("title").textContent = title; $("note").textContent = note || ""; $("acts").innerHTML = acts || ""; document.title = "XP Strategy - " + title; }
+function showNative(html){ $("frame").hidden = true; $("frame").removeAttribute("src"); S.src = ""; $("native").hidden = false; $("native").innerHTML = html; $("native").scrollTop = 0; }
+function showFrame(src){
+  var f = $("frame"); $("native").hidden = true; f.hidden = false;
+  if (S.src === src){ syncFrame(); return; }
+  S.src = src; f.style.visibility = "hidden"; f.src = src;
+}
+function syncFrame(){                                // pass the sidebar filters to the hub page inside the frame
+  var d; try { d = $("frame").contentDocument; } catch (x) { return; } if (!d || S.route.kind !== "all") return;
+  [["am", S.f.am], ["ppc", S.f.ppc], ["st", S.f.inactive ? "" : "current"]].forEach(function(p){
+    var el = d.getElementById(p[0]); if (!el || el.tagName !== "SELECT") return;
+    var ok = Array.prototype.some.call(el.options, function(o){ return o.value === p[1]; });
+    var v = ok ? p[1] : ""; if (el.value !== v){ el.value = v; el.dispatchEvent(new Event("change", {bubbles:true})); }
+  });
+}
+function frameLoaded(){
+  var f = $("frame"), d; try { d = f.contentDocument; } catch (x) { d = null; }
+  if (d && d.head){
+    var st = d.createElement("style"); st.textContent = EMBED_CSS; d.head.appendChild(st);
+    d.addEventListener("click", function(ev){
+      var a = ev.target.closest ? ev.target.closest("a[href]") : null; if (!a) return;
+      var u; try { u = new URL(a.getAttribute("href"), d.location.href); } catch (x) { return; }
+      if (u.origin !== location.origin) return;
+      var m = /\/accounts\/([a-z0-9-]+-[0-9a-f]{8})\/([^\/?#]*)$/.exec(u.pathname);
+      if (m && S.bySlug[m[1]]){
+        var file = m[2] || "index.html"; if (!/\.html$/.test(file)) return;          // PDFs, CSVs and bulk files open as usual
+        ev.preventDefault();
+        var rv = /^(\d{4}-\d{2})(?:-([a-z]{2}))?\.html$/.exec(file), a2 = S.bySlug[m[1]];
+        if (file === "index.html") return pickAcct(m[1], "overview");
+        if (rv){ var rw = rv[2] ? a2.rows.filter(function(x){ return x.mk.toLowerCase() === rv[2] && x.sec !== "US-VC"; })[0] : a2.rows[0];
+          return go({kind:"acct", slug:m[1], mk:(rw || a2.rows[0]).key, page:"review", month:rv[1]}); }
+        return pickAcct(m[1], file.replace(/\.html$/, ""));
+      }
+      var hb = /\/hub\/(index|performance|changes|t12)?(?:\.html)?$/.exec(u.pathname);
+      if (hb){ ev.preventDefault(); go({kind:"all", page:!hb[1] || hb[1] === "index" ? "accounts" : hb[1]}); }
+    }, true);
+    syncFrame();
+  }
+  f.style.visibility = "";
+}
+
+function renderAccounts(){
+  var rows = teamRows(), cur = S.route.kind === "acct" ? S.route.slug : S.last, order = [], bySec = {};
+  rows.forEach(function(r){ var k = r.st === "active" ? r.sec : "INACTIVE"; if (!bySec[k]){ bySec[k] = []; order.push(k); } bySec[k].push(r); });
+  var h = '<div class="hint">Every account stays listed here, whichever account is picked in the sidebar. The AM and PPC filters narrow the list. Click an account name to pick it and open its overview.</div>';
+  h += '<div class="seg" role="group" aria-label="Period"><button data-view="mtd" class="' + (S.view === "mtd" ? "on" : "") + '">Month to date</button><button data-view="month" class="' + (S.view === "month" ? "on" : "") + '">Last full month</button></div>';
+  h += '<div class="tw"><table class="t" style="min-width:900px"><thead><tr><th style="width:24%">Account</th><th style="width:7%">Market</th><th style="width:9%">AM</th><th style="width:14%">PPC</th><th class="r" style="width:10%">Total sales</th><th class="r" style="width:10%">Ad spend</th><th class="r" style="width:13%">ACoS</th><th class="r" style="width:13%">TACoS</th></tr></thead><tbody>';
+  order.forEach(function(k){
+    h += '<tr class="sec"><td colspan="8">' + esc(S.secs[k] || k) + " \u00b7 " + bySec[k].length + "</td></tr>";
+    bySec[k].forEach(function(r){
+      var p = period(r), c = p[0], cu = r.p ? r.p.cur : "$";
+      h += '<tr class="' + (r.slug === cur ? "cur" : "") + (r.st !== "active" ? " off" : "") + '"><th scope="row"><button class="nm" data-slug="' + esc(r.slug) + '" data-mk="' + esc(r.key) + '">' + esc(r.name) + "</button>" + (r.note ? '<div class="sub">' + esc(r.note) + "</div>" : "") + "</th>" +
+        '<td><span class="mkb">' + esc(r.mlab) + "</span></td><td>" + esc(r.am || "\u2014") + "</td><td>" + esc(r.ppc.join(", ") || "\u2014") + "</td>" +
+        '<td class="r">' + (c ? money(c.ts, cu) : "\u2014") + '</td><td class="r">' + (c ? money(c.sp, cu) : "\u2014") + "</td>" +
+        '<td class="r">' + (c ? pct(c.acos) : "\u2014") + (r.p ? tline(c ? c.acos : null, tval(r, "acos")) : '<div class="st none">no data connected</div>') + "</td>" +
+        '<td class="r">' + (c ? pct(c.tacos) : "\u2014") + (r.p ? tline(c ? c.tacos : null, tval(r, "tacos")) : "") + "</td></tr>";
+    });
+  });
+  h += "</tbody></table></div>";
+  h += '<div class="foot">' + esc(plabel()) + ". Sales and ads from the Performance Overview. Targets from the XPS PPC Alerts Master Sheet" + (S.tgt && S.tgt.asOf ? ", read " + esc(S.tgt.asOf) : "") + ". Over target means up to 30% above it.</div>";
+  head(ftext() ? "All accounts \u00b7 " + ftext() : "All accounts", "Account list", ALL[0][2], "");
+  showNative(h);
+}
+function renderOverview(a, row, L){
+  var p = period(row), c = p[0], b = p[1], cu = row.p ? row.p.cur : "$", t = row.t || {};
+  var h = '<div class="seg" role="group" aria-label="Period"><button data-view="mtd" class="' + (S.view === "mtd" ? "on" : "") + '">Month to date</button><button data-view="month" class="' + (S.view === "month" ? "on" : "") + '">Last full month</button></div>';
+  if (!row.p || !row.p.s) h += '<div class="hint">No sales or ad data is connected for this account and marketplace on the Performance Overview yet.</div>';
+  var tile = function(k, v, d, x){ return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + (d ? d + " vs prior" : "No prior period") + "</div>" + (x || "") + "</div>"; };
+  h += '<div class="tiles">' +
+    tile("Total sales", c ? money(c.ts, cu) : "\u2014", c && b ? chg(c.ts, b.ts) : "") + tile("Ad spend", c ? money(c.sp, cu) : "\u2014", c && b ? chg(c.sp, b.sp) : "") +
+    tile("Ad sales", c ? money(c.asl, cu) : "\u2014", c && b ? chg(c.asl, b.asl) : "") +
+    tile("ACoS", c ? pct(c.acos) : "\u2014", c && b ? pts(c.acos, b.acos) : "", tline(c ? c.acos : null, tval(row, "acos"))) +
+    tile("TACoS", c ? pct(c.tacos) : "\u2014", c && b ? pts(c.tacos, b.tacos) : "", tline(c ? c.tacos : null, tval(row, "tacos"))) + "</div>";
+  var sheet = S.tgt && S.tgt.sheet ? S.tgt.sheet + (S.tgt.gid && S.tgt.gid.Targets ? "#gid=" + S.tgt.gid.Targets : "") : "";
+  h += '<div class="cards"><section class="card" style="flex:2 1 460px"><div class="hd"><h2>Targets and constraints</h2>' + (sheet ? '<a target="_blank" rel="noopener" href="' + esc(sheet) + '" style="font-size:13px;font-weight:600">Open master sheet \u2197</a>' : "") + "</div>";
+  var bc = t.byChannel || [], pend = t.pending || [];
+  if (bc.length || pend.length){
+    h += '<div class="tw"><table class="t lt" style="min-width:480px"><thead><tr><th style="width:34%">Channel</th><th style="width:14%">Metric</th><th class="r" style="width:14%">Target</th><th class="r" style="width:14%">Previous</th><th style="width:24%">Status</th></tr></thead><tbody>';
+    bc.forEach(function(x){ h += '<tr><th scope="row">' + esc(x.channel) + "</th><td>" + esc(x.metric) + '</td><td class="r"><b>' + +(x.value*100).toFixed(1) + '%</b></td><td class="r">' + (x.prev != null ? +(x.prev*100).toFixed(1) + "%" : "\u2014") + "</td><td>In force" + (x.note ? '<div class="sub">' + esc(x.note) + "</div>" : "") + "</td></tr>"; });
+    pend.forEach(function(x){ h += '<tr><th scope="row">' + esc(x.channel || "") + "</th><td>" + esc(x.metric) + '</td><td class="r"><b>' + +(x.new*100).toFixed(1) + '%</b></td><td class="r">\u2014</td><td><span class="st warn">Pending approval</span>' + (x.note ? '<div class="sub">' + esc(x.note) + "</div>" : "") + "</td></tr>"; });
+    h += "</tbody></table></div>";
+  } else h += '<div class="kv"><span class="v bad">No account-level ACoS or TACoS target in the master sheet for this account and marketplace.</span></div>';
+  var kv = function(k, v, cls){ return '<div class="kv"><span class="k">' + k + '</span><span class="v ' + (cls || "") + '">' + v + "</span></div>"; };
+  h += kv("Objective", "Not set. The master sheet has no objective field yet.", "bad") + kv("ASIN-level targets", t.asin ? t.asin + " with their own target" : "None") +
+       kv("Spend cap", t.cap && t.cap.length ? esc(t.cap.join(", ")) : "Not set") + kv("CPA target", t.cpa && t.cpa.length ? esc(t.cpa.join(", ")) : "Not set");
+  (t.notes || []).forEach(function(n){ h += kv("Note", esc(n), "n"); });
+  h += '</section><section class="card sm" style="flex:1 1 300px"><h2>Account setup</h2>' + kv("AM", esc(a.am || "\u2014")) + kv("PPC", esc(a.ppc.join(", ") || "\u2014")) + kv("Marketplaces", esc(a.rows.map(function(x){ return x.mlab; }).join(" \u00b7 "))) + kv("Status", a.st === "active" ? "Current account" : "Inactive") + (row.note ? kv("Hub note", esc(row.note), "n") : "");
+  (t.channels || []).forEach(function(x){ h += '<div class="chn"><b>' + esc(x.name) + "</b><span>" + esc([x.type, x.status, x.cur].filter(Boolean).join(" \u00b7 ")) + "</span></div>"; });
+  h += "</section></div>";
+  var M = row.p && row.p.s ? (row.p.s.M || []).filter(function(x){ return x.k <= S.perf.month; }).slice(-6) : [];
+  if (M.length){
+    h += '<h2 class="h">Last six months</h2><div class="tw" style="margin-bottom:18px"><table class="t" style="min-width:640px"><thead><tr><th style="width:20%">Month</th><th class="r" style="width:16%">Total sales</th><th class="r" style="width:16%">Ad spend</th><th class="r" style="width:16%">Ad sales</th><th class="r" style="width:16%">ACoS</th><th class="r" style="width:16%">TACoS</th></tr></thead><tbody>';
+    M.forEach(function(x){ h += '<tr><th scope="row">' + mlabel(x.k) + '</th><td class="r">' + money(x.ts, cu) + '</td><td class="r">' + money(x.sp, cu) + '</td><td class="r">' + money(x.asl, cu) + '</td><td class="r">' + pct(x.acos) + '</td><td class="r">' + pct(x.tacos) + "</td></tr>"; });
+    h += "</tbody></table></div>";
+  }
+  var revs = reviewsFor(a, row, L), g = groupPages(L);
+  h += '<h2 class="h">Reports for this account</h2><div class="reps">';
+  h += '<button class="rep" data-page="review"' + (revs.length ? "" : " disabled") + "><b>Monthly Review</b><span>" + (revs.length ? mlabel(revs[0].month) : "Not run") + "</span></button>";
+  GROUPS.forEach(function(x){ var ps = g[x[0]]; if (x[0] === "other" && !ps.length) return;
+    h += '<button class="rep" data-page="' + (ps.length ? esc(ps[0].key) : "") + '"' + (ps.length ? "" : " disabled") + "><b>" + esc(x[1]) + "</b><span>" + (ps.length ? esc(ps.map(function(p){ return p.label; }).join(", ")) : "Not run") + "</span></button>"; });
+  h += "</div>";
+  h += '<div class="foot">' + esc(plabel()) + ". Sales and ads from the Performance Overview. Targets from the XPS PPC Alerts Master Sheet" + (S.tgt && S.tgt.asOf ? ", read " + esc(S.tgt.asOf) : "") + ".</div>";
+  head(a.name + " \u00b7 " + row.mlab, "Overview", "KPIs against the targets in the XPS PPC Alerts Master Sheet", "");
+  showNative(h);
+}
+function renderAcctPage(a, row, L){
+  var r = S.route, base = "../accounts/" + a.slug + "/", scope = a.name + " \u00b7 " + row.mlab;
+  var tools = function(file){ return '<a class="btn" target="_blank" rel="noopener" href="' + esc(base + file) + '">Open page alone \u2197</a><a class="btn dk" target="_blank" rel="noopener" href="' + esc(base + file.replace(/\.html$/, ".pdf")) + '">PDF</a>'; };
+  if (r.page === "overview") return renderOverview(a, row, L);
+  if (r.page === "review"){
+    var revs = reviewsFor(a, row, L), cur = revs.filter(function(x){ return x.month === r.month; })[0] || revs[0];
+    if (!cur){ head(scope, "Monthly Review", "", ""); return showNative('<div class="empty"><b>No monthly review has been run for ' + esc(a.name) + " " + esc(row.mlab) + " yet</b><span>It appears here after the next monthly run.</span></div>"); }
+    head(scope, "Monthly Review \u00b7 " + mlabel(cur.month), cur.note && cur.note !== "Monthly Account Review" ? cur.note : "",
+      '<select id="revMonth" aria-label="Review month">' + revs.map(function(x){ return '<option value="' + x.month + '"' + (x === cur ? " selected" : "") + ">" + mlabel(x.month) + "</option>"; }).join("") + "</select>" + tools(cur.file));
+    return showFrame(base + cur.file);
+  }
+  var pg = (L.pages || []).filter(function(p){ return p.key === r.page; })[0];
+  if (!pg){ head(scope, "Not run", "", ""); return showNative('<div class="empty"><b>This report has not been run for ' + esc(a.name) + " yet</b><span>Pick another report in the menu.</span></div>"); }
+  head(scope, pg.label, pg.note && pg.note !== pg.label ? pg.note : "", tools(pg.file));
+  showFrame(base + pg.file);
+}
+function render(){
+  var r = S.route; if (r.kind === "acct") S.last = r.slug;
+  document.body.classList.toggle("navoff", !!S.navoff);
+  if (S.metaText) $("meta").textContent = S.metaText + " \u00b7 internal, XP team only";
+  var a = acctOf();
+  if (r.kind === "all"){
+    renderNav(a ? S.links[a.slug] : null);
+    if (a && !S.links[a.slug]) loadLinks(a.slug).then(function(){ if (S.route === r) renderNav(S.links[a.slug]); });
+    var def = ALL.filter(function(x){ return x[0] === r.page; })[0];
+    if (r.page === "accounts") return renderAccounts();
+    head(ftext() ? "All accounts \u00b7 " + ftext() : "All accounts", def[1], def[2], '<a class="btn" target="_blank" rel="noopener" href="' + def[3] + '">Open page alone \u2197</a>');
+    return showFrame(def[3]);
+  }
+  var row = rowOf(a, r.mk);
+  if (!S.links[a.slug]){ renderNav(null); head(a.name + " \u00b7 " + row.mlab, "Loading", "", ""); }
+  loadLinks(a.slug).then(function(L){ if (S.route !== r) return; renderNav(L); renderAcctPage(a, row, L); });
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function(ev){
+  var t = ev.target.closest("button"); if (!t || t.disabled) return; var d = t.dataset;
+  if (t.id === "tog"){ S.navoff = !S.navoff; return render(); }
+  if (t.id === "acctBtn"){ S.panel = !S.panel; renderNav(acctOf() ? S.links[acctOf().slug] : null); if (S.panel) $("fQ").focus(); return; }
+  if (d.all) return go({kind:"all", page:d.all});
+  if (d.view){ S.view = d.view; return render(); }
+  if (d.grp){ var a0 = acctOf(), has = t.classList.contains("open"); S.open[d.grp] = !has; return renderNav(a0 ? S.links[a0.slug] : null); }
+  if (d.slug) return pickAcct(d.slug, "overview", d.mk);
+  if (d.mk){ var a = acctOf(); if (!a) return; return go({kind:"acct", slug:a.slug, mk:d.mk, page:S.route.kind === "acct" ? S.route.page : "overview", month:""}); }
+  if (d.page){ var b = acctOf(); if (!b) return; return go({kind:"acct", slug:b.slug, mk:S.route.kind === "acct" ? S.route.mk : b.rows[0].key, page:d.page, month:""}); }
+});
+document.addEventListener("change", function(ev){
+  var t = ev.target;
+  if (t.id === "fAm"){ S.f.am = t.value; return render(); }
+  if (t.id === "fPpc"){ S.f.ppc = t.value; return render(); }
+  if (t.id === "fInactive"){ S.f.inactive = t.checked; return render(); }
+  if (t.id === "revMonth") return go({kind:"acct", slug:S.route.slug, mk:S.route.mk, page:"review", month:t.value});
+});
+$("fQ").addEventListener("input", function(){ S.f.q = this.value; renderAcctList(); });
+$("frame").addEventListener("load", frameLoaded);
+window.addEventListener("popstate", function(){ S.route = readHash(); render(); });
+window.addEventListener("hashchange", function(){ var n = readHash(); if (hashOf(n) !== hashOf(S.route)){ S.route = n; render(); } });
+
+/* ---------- start ---------- */
+if (window.matchMedia("(max-width:860px)").matches) S.navoff = true;
+Promise.all([getText("index.html"), getText("performance.html").catch(function(){ return ""; })]).then(function(x){
+  parseIndex(x[0]); S.perf = jsonAfter(x[1], "window.PERF"); S.tgt = jsonAfter(x[1], "window.TGT"); joinPerf();
+  S.route = readHash(); render();
+}).catch(function(e){ head("", "The hub could not load", String(e && e.message || e), ""); });
+})();
+</script>
+</body>
+</html>
