@@ -3,8 +3,8 @@
   "client": "inglesina",
   "slug": "inglesina-77b5c745",
   "marketplace": "US",
-  "updated": "2026-12-08T16:10:58+00:00",
-  "updated_date": "2026-12-08",
+  "updated": "2026-12-24T15:11:36+00:00",
+  "updated_date": "2026-12-24",
   "items": [
     {
       "key": "drive_folder",
@@ -76,6 +76,22 @@
       "kind": "page",
       "status": "placeholder",
       "section": "amc"
+    },
+    {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 24, 2026 \u00b7 Baby Highchairs: brand vs category, buy box, vendor sales trend, inventory snapshot, recommendations",
+      "kind": "page",
+      "section": "category"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 24, 2026 \u00b7 8 ASINs: written-copy AI scorecard, content, retail readiness, search visibility, market position \u00b7 live page not read (Amazon blocked the browser)",
+      "kind": "page",
+      "section": "category"
     }
   ],
   "names": {
@@ -131,6 +147,22 @@
       "kind": "page",
       "status": "placeholder",
       "section": "amc"
+    },
+    {
+      "key": "category-review",
+      "file": "category-review.html",
+      "label": "Category Review",
+      "note": "Dec 24, 2026 \u00b7 Baby Highchairs: brand vs category, buy box, vendor sales trend, inventory snapshot, recommendations",
+      "kind": "page",
+      "section": "category"
+    },
+    {
+      "key": "listing-review",
+      "file": "listing-review.html",
+      "label": "Listing Review",
+      "note": "Dec 24, 2026 \u00b7 8 ASINs: written-copy AI scorecard, content, retail readiness, search visibility, market position \u00b7 live page not read (Amazon blocked the browser)",
+      "kind": "page",
+      "section": "category"
     }
   ]
 }
