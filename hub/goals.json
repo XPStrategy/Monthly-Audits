@@ -1,0 +1,159 @@
+{
+ "_note": "Account goals from the account team's Slack replies, for the Objective line on each account Overview (hub/app.html). One entry per account, keyed by the accounts/ folder name without its 8-hex suffix. Use goal for one line, or stores for one line per store. This page is public: leave out internal-only goals, client contact names and unannounced plans. Add an entry only when the team has stated the goal. Targets still come from the alerts master sheet.",
+ "askedOn": "2026-12-24",
+ "asked": [
+  "advanced-bionutritionals",
+  "altun",
+  "badass-moto",
+  "benexia",
+  "boroux",
+  "cosmo-technologies",
+  "displate",
+  "inglesina",
+  "joes-trend",
+  "kensingtonvalleytrading",
+  "leading-choice-products",
+  "md-buildingproducts",
+  "nature-blends",
+  "nutrivein",
+  "savongoods",
+  "shinewater",
+  "sidekick",
+  "skysailconsumer",
+  "smart-cookie",
+  "southerndental",
+  "spring-mount-supply",
+  "steam-clip",
+  "trailheads-apparel",
+  "turmskin",
+  "ultimate-footwear",
+  "ultimate-washer",
+  "versa-group"
+ ],
+ "goals": {
+  "altun": {
+   "stores": [
+    [
+     "Zesty Snackz",
+     "Maintain sales and improve profitability with ACoS under 50% and ad spend within $3,000/month, scaling only when inventory is back in stock."
+    ],
+    [
+     "Tizon Sazon",
+     "Put profitability first: hold sales at $120K+/month and bring ACoS under 33% (ROAS 3x)."
+    ],
+    [
+     "GlanceLED",
+     "Grow V2 sales profitably at ROAS 3.3 or higher, ACoS under 30% with TACoS under 16%."
+    ]
+   ],
+   "by": "Maria",
+   "on": "2026-12-28"
+  },
+  "boroux": {
+   "goal": "ACoS under 15% while increasing sales.",
+   "by": "Raahim",
+   "on": "2026-12-28"
+  },
+  "cosmo-technologies": {
+   "goal": "CPA of $30 now, $15 from January 1. No fixed target, as it changes weekly.",
+   "by": "Ahmed",
+   "on": "2026-12-24"
+  },
+  "displate": {
+   "goal": "15% TACoS, 30% ACoS.",
+   "by": "Ahmed",
+   "on": "2026-12-24"
+  },
+  "inglesina": {
+   "stores": [
+    [
+     "ANB Baby",
+     "Scale Quid³ stroller sales with ACoS under 10%, building gradually toward $15K/month ad spend."
+    ],
+    [
+     "Inglesina Vendor Central",
+     "No specific targets yet, just a sales push."
+    ]
+   ],
+   "by": "Maria",
+   "on": "2026-12-28"
+  },
+  "nutrivein": {
+   "goal": "No specific goal, but bring the account under 70% ACoS.",
+   "by": "Ahmed",
+   "on": "2026-12-24"
+  },
+  "savongoods": {
+   "goal": "Reach 5+ sales/day profitably with TACoS under 29% and ACoS under 39%, on a $40/day ad budget.",
+   "by": "Maria",
+   "on": "2026-12-28"
+  },
+  "shinewater": {
+   "stores": [
+    [
+     "Seller Central",
+     "Grow toward $100K/month without losing money, with TACoS under 10%, ACoS under 25% and a $6,000/month ad cap."
+    ],
+    [
+     "Walmart",
+     "Keep spend controlled and bring ACoS under 80%."
+    ],
+    [
+     "HEB",
+     "Grow Kids 8-pack sales with ACoS under 40%."
+    ]
+   ],
+   "by": "Maria",
+   "on": "2026-12-28"
+  },
+  "southerndental": {
+   "stores": [
+    [
+     "Walmart",
+     "Raise ad spend to $1,500-$2,000 a week and keep ROAS at 3 or higher while growing sales."
+    ]
+   ],
+   "partial": "Amazon: not set yet.",
+   "by": "Raahim",
+   "on": "2026-12-28"
+  },
+  "spring-mount-supply": {
+   "goal": "Maximize sales with minimal ad spend, keeping ACoS under 12%.",
+   "by": "Maria",
+   "on": "2026-12-28"
+  },
+  "steam-clip": {
+   "goal": "Grow sales within a $700/month ad budget, with no client ACoS or TACoS target set.",
+   "by": "Maria",
+   "on": "2026-12-28"
+  },
+  "turmskin": {
+   "goal": "No hijackers on the listing, and maintain or increase sales at 15% TACoS.",
+   "by": "Raahim",
+   "on": "2026-12-28"
+  },
+  "ultimate-footwear": {
+   "goal": "Grow sales with TACoS under 11%.",
+   "by": "Ahmed",
+   "on": "2026-12-24"
+  },
+  "versa-group": {
+   "stores": [
+    [
+     "Seller Central",
+     "Grow profitably with ACoS under 20% and TACoS under 10%, while meeting the client’s ACoS limit for each parent listing."
+    ],
+    [
+     "Vendor Central",
+     "Keep ACoS at or under 25%, focusing spend on in-stock Nautica styles."
+    ],
+    [
+     "Walmart",
+     "Grow sales on the new U.S. Polo Regular Fit listings with ACoS at 15–20%."
+    ]
+   ],
+   "by": "Maria",
+   "on": "2026-12-28"
+  }
+ }
+}

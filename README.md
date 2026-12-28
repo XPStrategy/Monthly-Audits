@@ -223,3 +223,9 @@ Lead time is a fixed 30 days for every account (we do not know each client's); m
 3. `python3 tools/build_inventory_forecast.py accounts/<client>/inventory/data-YYYY-MM.json out.html --chrome-from accounts/advanced-bionutritionals-77c9bffa/repeat-purchase.html`
 4. `python3 tools/add_linkbar.py --repo . --client <slug> out.html`, then
    `python3 tools/publish_monthly.py page --repo . --client <slug> --brand "<Brand>" --key inventory-forecast --label "Inventory Forecast" --file out.html --note "..."`
+
+## Account goals (Objective line, Month to date and Last full month)
+
+`hub/goals.json` holds each account's goal from the team's Slack replies, by account folder name without its suffix. `goal` is one line,
+`stores` is one line per store. It is public, so internal-only goals, client contact names and unannounced plans stay out. The numbers
+and colors still use the alerts master sheet's targets, not these goals.

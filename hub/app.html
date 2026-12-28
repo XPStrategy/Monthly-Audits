@@ -424,6 +424,15 @@ function renderAccounts(){
   head(ftext() ? "All accounts \u00b7 " + ftext() : "All accounts", "Account list", ALL[0][2], '<a class="btn" target="_blank" rel="noopener" href="index.html?classic">Classic table \u2197</a>');
   showNative(h);
 }
+function goalLine(a){                               // team goals from goals.json; stores = one line per store
+  var k = a.slug.replace(/-[0-9a-f]{8}$/, ""), G = S.goals || {}, g = G.goals && G.goals[k], day = function(d){ return dlabel(d) + ", " + d.slice(0,4); };
+  if (g && (g.goal || g.stores)){
+    var t = g.goal ? esc(g.goal) : g.stores.map(function(x){ return "<div><b>" + esc(x[0]) + ":</b> " + esc(x[1]) + "</div>"; }).join("");
+    return '<div class="kv"><span class="k">Objective</span><span class="v">' + t + (g.partial ? '<div class="sub">' + esc(g.partial) + "</div>" : "") + (g.by ? '<div class="sub">' + esc(g.by + (g.on ? ", " + day(g.on) : "")) + "</div>" : "") + "</span></div>";
+  }
+  var asked = (G.asked || []).indexOf(k) >= 0 && G.askedOn;
+  return '<div class="kv"><span class="k">Objective</span><span class="v bad">' + esc(asked ? "Not set. Asked the team on " + day(G.askedOn) + "." : "Not set.") + "</span></div>";
+}
 function AS_through(){ return window.AccountStatus ? window.AccountStatus.through() : ""; }
 function overviewTabs(has, on){                     // Account status first, then the two periods
   var b = function(k, label, sel){ return '<button data-view="' + k + '" aria-pressed="' + sel + '" class="' + (sel ? "on" : "") + '">' + label + "</button>"; };
@@ -456,7 +465,7 @@ function renderOverview(a, row, L){
     h += "</tbody></table></div>";
   } else h += '<div class="kv"><span class="v bad">No account-level ACoS or TACoS target in the master sheet for this account and marketplace.</span></div>';
   var kv = function(k, v, cls){ return '<div class="kv"><span class="k">' + k + '</span><span class="v ' + (cls || "") + '">' + v + "</span></div>"; };
-  h += kv("Objective", "Not set. The master sheet has no objective field yet.", "bad") + kv("ASIN-level targets", t.asin ? t.asin + " with their own target" : "None") +
+  h += goalLine(a) + kv("ASIN-level targets", t.asin ? t.asin + " with their own target" : "None") +
        kv("Spend cap", t.cap && t.cap.length ? esc(t.cap.join(", ")) : "Not set") + kv("CPA target", t.cpa && t.cpa.length ? esc(t.cpa.join(", ")) : "Not set");
   (t.notes || []).forEach(function(n){ h += kv("Note", esc(n), "n"); });
   h += '</section><section class="card sm" style="flex:1 1 300px"><h2>Account setup</h2>' + kv("AM", esc(a.am || "\u2014")) + kv("PPC", esc(a.ppc.join(", ") || "\u2014")) + kv(a.subs ? "Amazon accounts" : "Marketplaces", esc(a.rows.map(function(x){ return x.mlab; }).join(" \u00b7 "))) + kv("Status", a.st === "active" ? "Current account" : "Inactive") + (row.note ? kv("Hub note", esc(row.note), "n") : "");
@@ -547,7 +556,8 @@ window.addEventListener("hashchange", function(){ var n = readHash(); if (hashOf
 
 /* ---------- start ---------- */
 if (window.matchMedia("(max-width:860px)").matches) S.navoff = true;
-Promise.all([getText("index.html"), getText("performance.html").catch(function(){ return ""; }), window.AccountStatus ? window.AccountStatus.ready : null]).then(function(x){
+Promise.all([getText("index.html"), getText("performance.html").catch(function(){ return ""; }), window.AccountStatus ? window.AccountStatus.ready : null, getText("goals.json").catch(function(){ return "{}"; })]).then(function(x){
+  try { S.goals = JSON.parse(x[3]); } catch (e) { S.goals = {}; }
   parseIndex(x[0]); S.perf = jsonAfter(x[1], "window.PERF"); S.tgt = jsonAfter(x[1], "window.TGT"); joinPerf();
   S.route = readHash(); render();
 }).catch(function(e){ head("", "The hub could not load", String(e && e.message || e), ""); });
