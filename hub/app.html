@@ -173,6 +173,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;background:#fff;bor
   <iframe id="frame" title="Report" hidden></iframe>
 </main>
 </div>
+<script src="account-status.js"></script>
 <script>
 (function(){
 "use strict";
@@ -190,7 +191,7 @@ var CHEV = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" f
 
 /* ---------- state ---------- */
 var S = {rows:[], accts:[], bySlug:{}, secs:{}, perf:null, tgt:null, links:{}, f:{am:"",ppc:"",inactive:false,q:""},
-         route:{kind:"all",page:"accounts"}, open:{}, panel:false, view:"mtd"};
+         route:{kind:"all",page:"accounts"}, open:{}, panel:false, view:"mtd", status:true};   // status = the Account status tab of the Overview, shown first
 var $ = function(id){ return document.getElementById(id); };
 function esc(x){ return String(x == null ? "" : x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function money(v, cur){ if (v == null || isNaN(v)) return "\u2014"; cur = (cur || "$").trim(); var a = Math.abs(v);
@@ -409,9 +410,18 @@ function renderAccounts(){
   head(ftext() ? "All accounts \u00b7 " + ftext() : "All accounts", "Account list", ALL[0][2], '<a class="btn" target="_blank" rel="noopener" href="index.html?classic">Classic table \u2197</a>');
   showNative(h);
 }
+function overviewTabs(has, on){                     // Account status first, then the two periods
+  var b = function(k, label, sel){ return '<button data-view="' + k + '" aria-pressed="' + sel + '" class="' + (sel ? "on" : "") + '">' + label + "</button>"; };
+  return '<div class="seg" role="group" aria-label="Overview">' + (has ? b("status", "Account status", on) : "") + b("mtd", "Month to date", !on && S.view === "mtd") + b("month", "Last full month", !on && S.view === "month") + "</div>";
+}
 function renderOverview(a, row, L){
+  var AS = window.AccountStatus, has = !!AS && AS.has(a.slug, row), on = has && S.status;
+  if (on){
+    head(a.name + " \u00b7 " + row.mlab, "Overview", "Target, what needs attention and what moved, through " + AS.through(), "");
+    showNative(""); return AS.render($("native"), a.slug, row, overviewTabs(has, true));
+  }
   var p = period(row), c = p[0], b = p[1], cu = row.p ? row.p.cur : "$", t = row.t || {};
-  var h = '<div class="seg" role="group" aria-label="Period"><button data-view="mtd" class="' + (S.view === "mtd" ? "on" : "") + '">Month to date</button><button data-view="month" class="' + (S.view === "month" ? "on" : "") + '">Last full month</button></div>';
+  var h = overviewTabs(has, false);
   if (row.sub && row.p) h += '<div class="hint">These numbers are all ' + esc(a.name) + " accounts combined. The Performance Overview has one " + esc(a.name) + " row, not one per account.</div>";
   else if (row.sub) h += '<div class="hint">The Performance Overview has one combined ' + esc(a.name) + " row, shown on " + esc(a.rows[0].mlab) + ". " + esc(row.mlab) + " has no row of its own yet.</div>";
   else if (!row.p || !row.p.s) h += '<div class="hint">No sales or ad data is connected for this account and marketplace on the Performance Overview yet.</div>';
@@ -475,6 +485,7 @@ function renderAcctPage(a, row, L){
 }
 function render(){
   var r = S.route; if (r.kind === "acct") S.last = r.slug;
+  if (window.AccountStatus) window.AccountStatus.leave();
   document.body.classList.toggle("navoff", !!S.navoff);
   if (S.metaText) $("meta").textContent = S.metaText + " \u00b7 internal, XP team only";
   var a = acctOf();
@@ -497,7 +508,8 @@ document.addEventListener("click", function(ev){
   if (t.id === "tog"){ S.navoff = !S.navoff; return render(); }
   if (t.id === "acctBtn"){ S.panel = !S.panel; renderNav(acctOf() ? S.links[acctOf().slug] : null); if (S.panel) $("fQ").focus(); return; }
   if (d.all) return go({kind:"all", page:d.all});
-  if (d.view){ S.view = d.view; return render(); }
+  if (d.view === "status"){ S.status = true; return render(); }
+  if (d.view){ S.view = d.view; if (S.route.kind === "acct") S.status = false; return render(); }
   if (d.grp){ var a0 = acctOf(), has = t.classList.contains("open"); S.open[d.grp] = !has; return renderNav(a0 ? S.links[a0.slug] : null); }
   if (d.slug) return pickAcct(d.slug, "overview", d.mk);
   if (d.mk){ var a = acctOf(); if (!a) return; return go({kind:"acct", slug:a.slug, mk:d.mk, page:S.route.kind === "acct" ? S.route.page : "overview", month:""}); }
@@ -517,7 +529,7 @@ window.addEventListener("hashchange", function(){ var n = readHash(); if (hashOf
 
 /* ---------- start ---------- */
 if (window.matchMedia("(max-width:860px)").matches) S.navoff = true;
-Promise.all([getText("index.html"), getText("performance.html").catch(function(){ return ""; })]).then(function(x){
+Promise.all([getText("index.html"), getText("performance.html").catch(function(){ return ""; }), window.AccountStatus ? window.AccountStatus.ready : null]).then(function(x){
   parseIndex(x[0]); S.perf = jsonAfter(x[1], "window.PERF"); S.tgt = jsonAfter(x[1], "window.TGT"); joinPerf();
   S.route = readHash(); render();
 }).catch(function(e){ head("", "The hub could not load", String(e && e.message || e), ""); });

@@ -158,6 +158,19 @@ pricing or credentials in a page or `links.json`. Raw MAP data stays in Drive.
 
 Settings → Pages → Source: Deploy from a branch, `main`, `/ (root)`. Needs a repo admin (CEO).
 
+## Account status (first tab of each account's Overview, from Dec 28, 2026)
+
+Opens on every active account before Month to date and Last full month: target met or not, what needs attention ranked by
+urgency, yesterday, products under the total (cost too high, too much stock, running out), trend, traffic.
+Every trigger is a draft and not approved yet.
+
+- `hub/account-status.js`: the tab. `hub/app.html` loads it and shows the tab only for accounts listed in `hub/status/index.json`.
+- `hub/status/<account>.json`: the numbers, open like the rest of the hub. Source: MerchantSpring, by store, data through the date shown.
+- Client sentiment, confirmed goals, profit, concerns and next steps are never written to these files. They can only be added as
+  `hub/status/client.enc.json`, locked. Never commit them in the clear.
+- MerchantSpring answers 0 for days it holds no ad data for, so ads are compared with last year only on days where both years have data.
+- The numbers change only when the files are rebuilt. The build runs outside this repo, because its inputs hold client notes.
+
 ## Weekly Changes (hub/changes.html)
 
 Password-protected page (for Tim and Abe): every account's Sponsored Products and Sponsored Brands changes over the
