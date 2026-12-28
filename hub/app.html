@@ -352,7 +352,8 @@ function showNative(html){ $("frame").hidden = true; $("frame").removeAttribute(
 function showFrame(src){
   var f = $("frame"); $("native").hidden = true; f.hidden = false;
   if (S.src === src){ syncFrame(); return; }
-  S.src = src; f.style.visibility = "hidden"; f.src = src;
+  S.src = src; f.style.visibility = "hidden";
+  try { f.contentWindow.location.replace(new URL(src, location.href).href); } catch (x) { f.src = src; }   // replace: the frame adds no step of its own to the Back button
 }
 function syncFrame(){                                // pass the sidebar filters to the hub page inside the frame
   var d; try { d = $("frame").contentDocument; } catch (x) { return; } if (!d || S.route.kind !== "all") return;
@@ -362,6 +363,12 @@ function syncFrame(){                                // pass the sidebar filters
     var v = ok ? p[1] : ""; if (el.value !== v){ el.value = v; el.dispatchEvent(new Event("change", {bubbles:true})); }
   });
 }
+function frameScroll(d, el){                         // scroll a framed page to one of its sections, clear of its sticky tab row
+  var w = d.defaultView, h = 0;
+  Array.prototype.forEach.call(d.querySelectorAll(".xph-stick, nav.tabs"), function(s){
+    var cs = w.getComputedStyle(s); if (cs.position === "sticky" && cs.display !== "none" && !s.contains(el)) h = Math.max(h, s.getBoundingClientRect().height); });
+  w.scrollTo({top: Math.max(0, el.getBoundingClientRect().top + w.pageYOffset - h - 12), behavior: "smooth"});
+}
 function frameLoaded(){
   var f = $("frame"), d; try { d = f.contentDocument; } catch (x) { d = null; }
   if (d && d.head){
@@ -370,6 +377,12 @@ function frameLoaded(){
       var a = ev.target.closest ? ev.target.closest("a[href]") : null; if (!a) return;
       var u; try { u = new URL(a.getAttribute("href"), d.location.href); } catch (x) { return; }
       if (u.origin !== location.origin) return;
+      if (u.pathname === d.location.pathname && u.search === d.location.search){    // a link inside the same page (section tabs, "Trends ->"): scroll there
+        var id = ""; try { id = decodeURIComponent(u.hash.slice(1)); } catch (x) {}
+        var tg = id ? d.getElementById(id) : null;
+        if (tg && tg.getClientRects().length){ ev.preventDefault(); frameScroll(d, tg); }
+        return;
+      }
       var m = /\/accounts\/([a-z0-9-]+-[0-9a-f]{8})\/([^\/?#]*)$/.exec(u.pathname);
       if (m && S.bySlug[m[1]]){
         var file = m[2] || "index.html"; if (!/\.html$/.test(file)) return;          // PDFs, CSVs and bulk files open as usual
@@ -454,11 +467,11 @@ function renderOverview(a, row, L){
     M.forEach(function(x){ h += '<tr><th scope="row">' + mlabel(x.k) + '</th><td class="r">' + money(x.ts, cu) + '</td><td class="r">' + money(x.sp, cu) + '</td><td class="r">' + money(x.asl, cu) + '</td><td class="r">' + pct(x.acos) + '</td><td class="r">' + pct(x.tacos) + "</td></tr>"; });
     h += "</tbody></table></div>";
   }
-  var revs = reviewsFor(a, row, L), g = groupPages(L);
+  var revs = reviewsFor(a, row, L), g = groupPages(L, row);
   h += '<h2 class="h">Reports for this account</h2><div class="reps">';
   h += '<button class="rep" data-page="review"' + (revs.length ? "" : " disabled") + "><b>Monthly Review</b><span>" + (revs.length ? mlabel(revs[0].month) : "Not run") + "</span></button>";
   GROUPS.forEach(function(x){ var ps = g[x[0]]; if (x[0] === "other" && !ps.length) return;
-    h += '<button class="rep" data-page="' + (ps.length ? esc(ps[0].key) : "") + '"' + (ps.length ? "" : " disabled") + "><b>" + esc(x[1]) + "</b><span>" + (ps.length ? esc(ps.map(function(p){ return p.label; }).join(", ")) : "Not run") + "</span></button>"; });
+    h += '<button class="rep" data-page="' + (ps.length ? esc(ps[0].key) : "") + '"' + (ps.length ? "" : " disabled") + "><b>" + esc(x[1]) + "</b><span>" + (ps.length ? esc(ps.map(function(p){ return p.label; }).join(", ")) : a.fl && a.fl[x[0]] ? "Not reviewed" : "Not run") + "</span></button>"; });
   h += "</div>";
   h += '<div class="foot">' + esc(plabel()) + ". Sales and ads from the Performance Overview. Targets from the XPS PPC Alerts Master Sheet" + (S.tgt && S.tgt.asOf ? ", read " + esc(S.tgt.asOf) : "") + ".</div>";
   head(a.name + " \u00b7 " + row.mlab, "Overview", "KPIs against the targets in the XPS PPC Alerts Master Sheet", "");
