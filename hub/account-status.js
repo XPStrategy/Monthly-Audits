@@ -1,7 +1,6 @@
 /* Account status: the first tab of the Overview in hub/app.html.
-   Numbers come from hub/status/<account>.json (open, like the rest of the hub). Client sentiment, confirmed goals, profit,
-   concerns and next steps are only in hub/status/client.enc.json, locked, and open with a password in the browser.
-   Built by the account status build (see README). The hub's data files never hold those parts in the clear. */
+   Everything comes from hub/status/<account>.json, which anyone with the link can read. Client sentiment, concerns and next steps
+   are reviewed line by line before they are written there (see README). */
 window.AccountStatus = (() => {
 "use strict";
 const CSS = `.av{--soft:#f3f2ee;font-size:14px}
@@ -78,13 +77,10 @@ const CSS = `.av{--soft:#f3f2ee;font-size:14px}
 @media(max-width:980px){.av .two,.av .eq{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.av .pb{grid-template-columns:minmax(0,1fr) auto}.av .pb>div:nth-child(2){grid-column:1/-1;grid-row:2}.av .five{grid-template-columns:repeat(3,minmax(0,1fr))}.av .grp{grid-template-columns:1fr 1fr}}
 .av .card h2{margin:0}
-.av .stores{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
-.av .lock form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.av .lock input{flex:1 1 160px;font-size:14px;padding:9px 10px;border:1px solid var(--bd);border-radius:6px;min-height:40px}
-.av .lock button{border:0;border-radius:6px;background:var(--ink);color:#fff;font-weight:600;padding:8px 16px;min-height:40px}`;
+.av .stores{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}`;
 const $=i=>document.getElementById(i),esc=x=>String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const get=async f=>{const r=await fetch("status/"+f,{cache:"no-cache"});if(!r.ok)throw new Error(f+" "+r.status);return r.json()};
-let D=null,CLIENT=null,CL=null,CUR=null,RESIZE=null,TURN=0;const FILES={},S={view:{},g:"cost",more:{}};
+let D=null,CL=null,CUR=null,RESIZE=null,TURN=0;const FILES={},S={view:{},g:"cost",more:{}};
 const SY={USD:"$",EUR:"€",GBP:"£",CAD:"C$",AUD:"A$"},MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const dash="–";
 const M=(v,c)=>{if(v==null)return dash;const a=Math.abs(v),s=v<0?"-":"";return s+(SY[c]||c+" ")+(a>=1e6?(a/1e6).toFixed(2)+"M":a>=1e4?(a/1e3).toFixed(1)+"k":Math.round(a).toLocaleString("en-US"))};
@@ -111,7 +107,7 @@ function goalCard(v){
 function pulseMini(a){
   const p=a.pulse||{},l=last(a),cs=(p.calls||[]).slice(0,8).reverse(),al=p.alerts,ns=(p.next_steps||[]),late=ns.filter(s=>s.due&&s.due<D.built).length;
   return `<div class="card"><h2>How does the client feel?</h2>${l?`<div class="verdict" style="font-size:26px"><span class="dot ${esc(l.level)}" style="width:18px;height:18px"></span>${esc(l.label)}</div><div>${esc(l.client_view)} <span class="mut">(${link(l.link,"call of "+dt(l.date)+", rated by "+l.am)})</span></div><div class="dots" aria-label="Sentiment of the last calls">${cs.map(c=>`<a href="${url(c.link)}" target="_blank" rel="noopener" title="${esc(c.label+": "+c.client_view)}"><span class="dot ${esc(c.level)}"></span>${dt(c.date)}</a>`).join("")}</div>`:`<div class="verdict none" style="font-size:26px">No call posted since Nov 1</div>`}
-  <div class="meas num" style="grid-template-columns:minmax(0,1fr) auto"><div>Open concerns</div><b>${open(a)}</b><div>Next steps not seen as done</div><b>${ns.length}${late?`, ${late} past due`:""}</b><div>Alerts since ${al?dt(al.since):"Dec 21"} with a reply</div><b>${al?al.with_reply+" of "+al.posts:dash}</b></div></div>`;
+  <div class="meas num" style="grid-template-columns:minmax(0,1fr) auto"><div>Open concerns</div><b>${open(a)}</b><div>Next steps not seen as done</div><b>${ns.length}</b></div></div>`;
 }
 function probs(v,a){
   const ps=v.problems,k=a.hub+v.key,all=S.more["p"+k],show=all?ps:ps.slice(0,6);
@@ -152,7 +148,7 @@ function profit(v){
 function client(a){
   const p=a.pulse||{},cs=(p.concerns||[]).slice().sort((x,y)=>(x.status==="open"?0:1)-(y.status==="open"?0:1)||(x.raised<y.raised?1:-1)),ns=p.next_steps||[],k="c"+a.hub,sc=S.more[k]?cs:cs.slice(0,6),sn={open:"no",answered:"yes",unclear:"close"};
   return `<div class="two eq"><div class="card"><div class="hd"><h2>Issues and concerns raised</h2><span class="mut sm">Since Nov 25</span></div>${cs.length?`<table><tbody>${sc.map(c=>`<tr><td><b style="font-weight:600">${esc(c.text)}</b><div class="mut sm">${c.by==="client"?"Client":"XP"}, ${dt(c.raised)}, ${link(c.link,c.source)}</div></td><td class="r"><span class="tag ${sn[c.status]||""}">${esc(c.status)}</span></td></tr>`).join("")}</tbody></table>${cs.length>6?`<button class="lnk" data-more="${esc(k)}">${S.more[k]?"Show fewer":"Show all "+cs.length}</button>`:""}`:'<p class="mut">None found in the calls channel or Slack.</p>'}</div>
-  <div class="card"><div class="hd"><h2>Next steps</h2><span class="mut sm">Agreed on calls or in Slack, not seen as done</span></div>${ns.length?`<table><tbody>${ns.map(s=>`<tr><td><b style="font-weight:600">${esc(s.step)}</b><div class="mut sm">Agreed ${dt(s.agreed)}, ${link(s.link,s.source)}</div></td><td class="r"><span class="tag">${esc(s.side==="Client"?"Client":s.owner||"XP")}</span><div class="sm ${s.due&&s.due<D.built?"no":"mut"}">${s.due?(s.due<D.built?"was due ":"due ")+dt(s.due):"no date"}</div></td></tr>`).join("")}</tbody></table>`:'<p class="mut">None found.</p>'}</div></div>`;
+  <div class="card"><div class="hd"><h2>Next steps</h2><span class="mut sm">Agreed on calls or in Slack, not seen as done</span></div>${ns.length?`<table><tbody>${ns.map(s=>`<tr><td><b style="font-weight:600">${esc(s.step)}</b><div class="mut sm">Agreed ${dt(s.agreed)}, ${link(s.link,s.source)}</div></td><td class="r"><span class="tag">${esc(s.side==="Client"?"Client":s.owner||"XP")}</span><div class="sm mut">${s.due?"due "+dt(s.due):"no date"}</div></td></tr>`).join("")}</tbody></table>`:'<p class="mut">None found.</p>'}</div></div>`;
 }
 function charts(v){
   const av=(i)=>v.days.map((_,k)=>{if(k<6)return null;const w=v.days.slice(k-6,k+1).map(x=>x[i]);return w.some(x=>x==null)?null:w.reduce((a,b)=>a+b,0)/7}),A=av(1),L=av(2),C=av(3),days=v.days.map(x=>x[0]);
@@ -166,23 +162,9 @@ function charts(v){
   const go=()=>{if(!$("avch"))return;draw($("avch"),[{d:L,c:"#a3a7b0",n:"Last year"},{d:A,c:"#111318",n:"This year"}],190);draw($("avcs"),[{d:C,c:"#c26a00",n:"Ad spend"}],80)};go();RESIZE=go;
 }
 
-/* ---------- the client part, behind a password ---------- */
-const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function unlock(pw){
-  const [K,B]=await Promise.all([get("key.json"),get("client.enc.json")]);
-  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
-  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(K.salt),iterations:K.iter,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
-  let pk;try{pk=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(K.iv)},k,b64(K.ct))}catch(e){throw new Error("password")}
-  const priv=await crypto.subtle.importKey("pkcs8",pk,{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"]);
-  const raw=await crypto.subtle.decrypt({name:"RSA-OAEP"},priv,b64(B.key)),dk=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
-  CLIENT=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(B.iv)},dk,b64(B.ct))));
-  try{sessionStorage.setItem("xpca",pw)}catch(e){}
-}
-const lockCard=()=>`<div class="card lock"><h2>Client, goal and profit</h2><p style="margin:8px 0 0">Client sentiment, confirmed goals, profit, concerns and next steps open with the Weekly Changes password.</p><form id="avlock"><input id="avpw" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password"><button>Open</button></form><div id="averr" class="no sm" role="alert" style="margin-top:6px"></div></div>`;
-
 function foot(v){
   const w=v?["y","d7","d30","mtd"].map(k=>v.per[k].label+": "+span(v.per[k].span)).join(". ")+". ":"";
-  return `<footer><p><b>Dates.</b> ${w}Data through ${dt(D.yesterday)}, ${D.yesterday.slice(0,4)}. Days follow Pacific time.</p><p><b>Sources.</b> Sales, ads and stock: MerchantSpring. Targets: XPS PPC Alerts Master Sheet, read ${dt(D.targetsAsOf)}.${CL?` Goals: team replies in Slack, read ${dt(CLIENT.goalsRead)}. Client sentiment: the AM's own rating of each call. Concerns and next steps: summarised by AI from the calls channel and the account's Slack channels, each linked to its source.`:""}</p><p><b>Last year's ads.</b> For some stores MerchantSpring has no ad data for part or all of last year. Those days are left out of every ad comparison, never counted as zero.</p><p><b>Draft rules.</b> "Close" means up to ${P(D.rules.close,0)} over the target. That, the cost, stock and "running out" limits and every trigger are proposals, not approved yet.</p></footer>`;
+  return `<footer><p><b>Dates.</b> ${w}Data through ${dt(D.yesterday)}, ${D.yesterday.slice(0,4)}. Days follow Pacific time.</p><p><b>Sources.</b> Sales, ads and stock: MerchantSpring. Targets: XPS PPC Alerts Master Sheet, read ${dt(D.targetsAsOf)}.${CL?` Goals: team replies in Slack, read ${dt(D.goalsRead)}. Client sentiment: the AM's own rating of each call. Concerns and next steps: summarised by AI from the calls channel and the account's Slack channels. Private points are left out.`:""}</p><p><b>Last year's ads.</b> For some stores MerchantSpring has no ad data for part or all of last year. Those days are left out of every ad comparison, never counted as zero.</p><p><b>Draft rules.</b> "Close" means up to ${P(D.rules.close,0)} over the target. That, the cost, stock and "running out" limits and every trigger are proposals, not approved yet.</p></footer>`;
 }
 
 /* ---------- which stores belong to the marketplace picked in the hub ---------- */
@@ -194,12 +176,11 @@ function stores(a,row){
 }
 function draw(){
   const {el,a,row,lead}=CUR,vs=stores(a,row),v0=vs.find(x=>x.key===S.view[a.hub+row.key])||vs.find(x=>!x.empty)||vs[0];
-  CL=CLIENT?CLIENT.accounts[a.hub]||{}:null;
-  const c=CL?{...a,pulse:CL.pulse}:a,v=v0&&CL&&CL.views&&CL.views[v0.key]?{...v0,...CL.views[v0.key]}:v0,locked=!CL&&D.client==="locked";
+  CL=a.pulse?a:null;const c=a,v=v0;
   let h=lead||"";
   if(vs.length>1)h+=`<div class="stores" role="group" aria-label="Store"><span class="mut sm">Store</span>${vs.map(x=>`<button class="pill${x===v0?" on":""}" data-av="${esc(x.key)}" aria-pressed="${x===v0}">${esc(x.label)}${x.empty?" (no sales)":""}</button>`).join("")}</div>`;
-  if(CL&&CL.flag)h+=`<div class="flag"><b>${esc(CL.flag.text)}</b> <span class="sm">${link(CL.flag.link,CL.flag.source)}, ${dt(CL.flag.date)}</span></div>`;
-  const side=CL?pulseMini(c):locked?lockCard():"";
+  if(a.flag)h+=`<div class="flag"><b>${esc(a.flag.text)}</b> <span class="sm">${link(a.flag.link,a.flag.source)}, ${dt(a.flag.date)}</span></div>`;
+  const side=CL?pulseMini(c):"";
   if(!v||v.empty)h+=`<div class="hint">${v?"This store shows no sales in the last 30 days.":"No store of this account is connected in MerchantSpring yet, so there are no numbers here."}</div>`+(side||"")+(CL?client(c):"")+foot(null);
   else h+=(side?`<div class="two">${goalCard(v)}${side}</div>`:goalCard(v))+probs(v,c)+yest(v)+prods(v,c)+trend(v)+(CL?`<div class="two eq">${traffic(v)}${profit(v)}</div>`+client(c):traffic(v))+foot(v);
   el.innerHTML=`<div class="av">${h}<div class="tip" id="avtip"></div></div>`;RESIZE=null;
@@ -208,19 +189,15 @@ function draw(){
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".av button");if(!t||!CUR)return;const d=t.dataset;
   if(d.av)S.view[CUR.a.hub+CUR.row.key]=d.av;else if(d.g)S.g=d.g;else if(d.more)S.more[d.more]=!S.more[d.more];else return;
   const y=CUR.el.scrollTop;draw();CUR.el.scrollTop=y});
-document.addEventListener("submit",async e=>{if(e.target.id!=="avlock")return;e.preventDefault();$("averr").textContent="Opening…";
-  try{await unlock($("avpw").value);draw()}catch(x){const n=$("averr");if(n)n.textContent=x.message==="password"?"Wrong password. Try again.":"These parts could not be loaded. Try again later."}});
 addEventListener("resize",()=>{if(RESIZE&&$("avch"))RESIZE()});
 
 return {
-  ready:get("index.json").then(async j=>{D=j;const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
-    if(D.client==="locked"){let s=null;try{s=sessionStorage.getItem("xpca")}catch(e){}if(s)await unlock(s).catch(()=>{})}}).catch(()=>{D=null}),
-  has:(slug,row)=>!!(D&&D.accounts[slug]&&(D.accounts[slug].includes(row.mk)||(D.client==="locked"&&!D.accounts[slug].length))),
+  ready:get("index.json").then(j=>{D=j;const st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st)}).catch(()=>{D=null}),
+  has:(slug,row)=>!!(D&&D.accounts[slug]&&(D.accounts[slug].includes(row.mk)||!D.accounts[slug].length)),
   through:()=>D?dt(D.yesterday):"",
   async render(el,slug,row,lead){const t=++TURN;if(!FILES[slug])FILES[slug]=get(slug+".json");
     try{const j=await FILES[slug];if(t!==TURN)return;CUR={el,a:{...j,hub:slug},row,lead};draw()}
     catch(e){delete FILES[slug];if(t===TURN)el.innerHTML=(lead||"")+'<div class="hint">The account status could not be loaded. Reload the page to try again.</div>'}},
-  leave(){TURN++;CUR=null;RESIZE=null},
-  preview(c){CLIENT=c}
+  leave(){TURN++;CUR=null;RESIZE=null}
 };
 })();

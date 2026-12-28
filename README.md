@@ -166,8 +166,9 @@ Every trigger is a draft and not approved yet.
 
 - `hub/account-status.js`: the tab. `hub/app.html` loads it and shows the tab only for accounts listed in `hub/status/index.json`.
 - `hub/status/<account>.json`: the numbers, open like the rest of the hub. Source: MerchantSpring, by store, data through the date shown.
-- Client sentiment, confirmed goals, profit, concerns and next steps are never written to these files. They can only be added as
-  `hub/status/client.enc.json`, locked. Never commit them in the clear.
+- Client sentiment, goals, profit, concerns and next steps are in the same files with no password (decided Dec 28, 2026), so anyone
+  with the link can read them. Only lines reviewed for a public page are written: no client contact names, no unannounced launches,
+  no confidential or legal matters, no call recording links. A new line stays out until someone has reviewed it.
 - MerchantSpring answers 0 for days it holds no ad data for, so ads are compared with last year only on days where both years have data.
 - The numbers change only when the files are rebuilt. The build runs outside this repo, because its inputs hold client notes.
 
