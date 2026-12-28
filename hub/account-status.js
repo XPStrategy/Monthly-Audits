@@ -102,15 +102,27 @@ function goalCard(v){
   ${g.vs_sheet&&/^Differs/.test(g.vs_sheet)?`<div class="close sm">The master sheet still says otherwise. ${esc(g.vs_sheet)}.</div>`:""}
   ${g.inferred?`<div class="mut sm" style="margin-top:6px">Seen elsewhere, not confirmed: ${esc(g.inferred)} (${link(g.inferred_link,g.inferred_source)})</div>`:""}
   ${g.measures.length?`<div class="meas num">${g.measures.map(m=>`<div>${esc(m.name)}</div><div><b>${m.growth?G(m.cur):P(m.cur)}</b> <span class="mut">${m.growth?"goal: growth":"target "+P(m.target,0)}</span></div><div><span class="tag ${m.st}">${V[m.st]}</span></div>`).join("")}</div>`:""}
-  <div class="five num">${five.map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b><span>${f[2]}</span></div>`).join("")}</div><div class="mut sm" style="margin-top:6px">Month to date</div></div>`;
+  <div class="five num">${five.map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b><span>${f[2]}</span></div>`).join("")}</div><div class="mut sm" style="margin-top:6px">Month to date, ${span(v.per.mtd.span)}</div></div>`;
 }
 function pulseMini(a){
   const p=a.pulse||{},l=last(a),cs=(p.calls||[]).slice(0,8).reverse(),al=p.alerts,ns=(p.next_steps||[]),late=ns.filter(s=>s.due&&s.due<D.built).length;
   return `<div class="card"><h2>How does the client feel?</h2>${l?`<div class="verdict" style="font-size:26px"><span class="dot ${esc(l.level)}" style="width:18px;height:18px"></span>${esc(l.label)}</div><div>${esc(l.client_view)} <span class="mut">(${link(l.link,"call of "+dt(l.date)+", rated by "+l.am)})</span></div><div class="dots" aria-label="Sentiment of the last calls">${cs.map(c=>`<span class="call" title="${esc(c.label+": "+c.client_view)}"><span class="dot ${esc(c.level)}"></span>${dt(c.date)}</span>`).join("")}</div>`:`<div class="verdict none" style="font-size:26px">No call posted since Nov 1</div>`}
   <div class="meas num" style="grid-template-columns:minmax(0,1fr) auto"><div>Open concerns</div><b>${open(a)}</b><div>Next steps not seen as done</div><b>${ns.length}</b></div></div>`;
 }
+/* Two draft triggers are read more exactly here, from numbers already in the file, until the build does it:
+   - "Conversion dropped" with sessions up 30% or more and orders within 15% is extra traffic, not fewer buyers.
+   - "Yesterday's sales broke" with the day itself within 10% of the last 4 same weekdays fired on the season factor alone: weekly review. */
+function reread(v){
+  const d=v.per.d7,q=d&&d.cur,b=d&&d.prior,y=v.yd;
+  return v.problems.map(p=>{
+    if(p.what==="Conversion dropped"&&q&&b&&q.ses&&b.ses&&q.o&&b.o&&q.ses/b.ses-1>=.3&&q.o/b.o-1>-.15)
+      return {...p,what:"Traffic jumped, orders did not follow",detail:`Sessions ${N(q.ses)} over 7 days against ${N(b.ses)} the week before (${G(chg(q.ses,b.ses))}); orders ${N(q.o)} against ${N(b.o)}. Conversion reads ${P(q.conv)} against ${P(b.conv)} because of the extra sessions.`,rule:p.rule+". Reworded: sessions up 30% or more with orders within 15%"};
+    if(p.what==="Yesterday's sales broke"&&y&&y.chg!=null&&y.adj!=null&&y.chg>-.1)
+      return {...p,l:5,detail:`${G(y.chg)} against the last 4 same weekdays; ${p.detail}, going by last year's ${G(y.season)} on the same dates`,rule:p.rule+". Moved down because the day itself is within 10% of the last 4 same weekdays"};
+    return p}).map((p,i)=>[p,i]).sort((x,z)=>x[0].l-z[0].l||x[1]-z[1]).map(x=>x[0]);
+}
 function probs(v,a){
-  const ps=v.problems,k=a.hub+v.key,all=S.more["p"+k],show=all?ps:ps.slice(0,6);
+  const ps=reread(v),k=a.hub+v.key,all=S.more["p"+k],show=all?ps:ps.slice(0,6);
   return `<div class="card"><div class="hd"><h2>${ps.length?"What needs attention, most urgent first":"Nothing reached a trigger"}</h2><span class="mut sm">Draft triggers, not approved yet</span></div>${show.map(p=>`<div class="pb"><div><span class="tag l${p.l}">${esc(D.levels[p.l])}</span></div><div><b>${esc(p.what)}</b><div>${esc(p.detail)}</div><div class="mut sm">Trigger: ${esc(p.rule)}</div></div><div class="r"><b>${p.money?M(p.money,v.cur):""}</b></div></div>`).join("")}${ps.length>6?`<button class="lnk" data-more="p${esc(k)}">${all?"Show fewer":"Show all "+ps.length}</button>`:""}</div>`;
 }
 function yest(v){
@@ -119,7 +131,8 @@ function yest(v){
   return `<div class="two"><div class="card"><div class="hd"><h2>Yesterday, by product</h2><span class="mut sm">Biggest moves in money, against the daily average of the 6 days before</span></div>${mv.length?`<div class="scroll"><table style="min-width:520px"><thead><tr><th>Product</th><th class="r">Yesterday</th><th class="r">Daily average</th><th class="r">Change</th><th class="r">Ad spend</th></tr></thead><tbody>${mv.map(p=>`<tr><td>${pn(p)}</td><td class="r">${M(p.sy,c)}</td><td class="r">${M(p.avg6,c)}</td><td class="r"><b>${DM(p.sy-p.avg6,c)}</b><div class="mut sm">${G(chg(p.sy,p.avg6))}</div></td><td class="r">${M(p.spy,c)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mut">${v.vendor?"Vendor Central gives product numbers by period, not for one day.":"No product-level numbers for yesterday."}</p>`}${cov!=null&&mv.length&&cov<.9?`<div class="mut sm">Products listed cover ${P(cov,0)} of yesterday's sales. The rest is not in the product feed yet or sits in smaller products.</div>`:""}</div>
   <div class="card"><h2>Yesterday, whole account</h2>${v.late?'<div class="close sm">The latest day for this store can arrive incomplete, so it raises no alert.</div>':""}<div class="big" style="margin-top:6px">${M(y.s,c)}</div><div class="meas num" style="grid-template-columns:minmax(0,1fr) auto"><div>Against the last 4 same weekdays (${M(y.base,c)})</div><b>${G(y.chg)}</b><div>What last year did on the same dates</div><b>${y.season==null?"no usable data":G(y.season)}</b><div>What is left after the season</div><b>${y.adj==null?dash:G(y.adj)}</b><div>Same date last year</div><b>${y.ly?M(y.ly,c):dash}</b><div>Ad spend (4 same weekdays: ${M(y.base_sp,c)})</div><b>${M(y.sp,c)}</b></div></div></div>`;
 }
-const pn=p=>`${/^[A-Z0-9]{10}$/.test(p.asin||"")&&p.mk==="US"?`<a href="https://www.amazon.com/dp/${esc(p.asin)}" target="_blank" rel="noopener">${esc(p.t.length>78?p.t.slice(0,76)+"…":p.t)}</a>`:esc(p.t.length>78?p.t.slice(0,76)+"…":p.t)}<div class="mut sm">${p.n>1?p.n+" sizes or variants":esc(p.asin||"")}</div>`;
+const pt=p=>{const t=(p.t||"").trim()||p.asin||"No title in the feed";return esc(t.length>78?t.slice(0,76)+"…":t)};
+const pn=p=>`${/^[A-Z0-9]{10}$/.test(p.asin||"")&&p.mk==="US"?`<a href="https://www.amazon.com/dp/${esc(p.asin)}" target="_blank" rel="noopener">${pt(p)}</a>`:pt(p)}<div class="mut sm">${p.n>1?p.n+" sizes or variants":esc(p.asin||"")}</div>`;
 function prods(v,a){
   const p=v.prod,c=v.cur;if(!p)return `<div class="card"><h2>Products under the total</h2><p class="mut">Product-level numbers were not pulled for this store.</p></div>`;
   const B=[["cost","Cost too high",`${M(p.groups.cost.money,c)} over target in 7 days`],["stock","Too much stock",`${M(p.groups.stock.money,c)} beyond ${D.rules.stock_days} days, at selling price`],["low","Running out",`${M(p.groups.low.money,c)} of daily sales at risk`],["fine","Doing fine",`${M(p.groups.fine.money,c)} of sales in 7 days`]];
@@ -128,6 +141,7 @@ function prods(v,a){
   const no={cost:p.target?"No product is over the target with enough spend to judge.":"This store has no target, so no product can be judged on cost.",stock:v.no_stock?"Stock isn't counted here: the quantities in the feed are placeholders.":p.vendor?"Vendor stock isn't in this feed.":"No product holds too much stock.",low:"No product that matters is running out.",fine:"Nothing here."};
   return `<div class="card"><div class="hd"><h2>Products under the total</h2><span class="mut sm">${p.total} products${p.basis?`, judged on ${p.basis} against ${P(p.target,0)}`:""}</span></div><div class="grp">${B.map(b=>`<button data-g="${b[0]}" class="${S.g===b[0]?"on":""}" aria-pressed="${S.g===b[0]}">${b[1]}<b>${p.groups[b[0]].n}</b><span class="mut sm">${p.groups[b[0]].n?b[2]:""}</span></button>`).join("")}</div>
   ${rs.length?`<div class="scroll"><table style="min-width:900px"><thead><tr><th>Product</th><th class="r">Sales, 7 days</th><th class="r">7 days before</th><th class="r">Ad spend</th><th class="r">TACoS</th><th class="r">ACoS</th><th class="r">Over target</th><th class="r">Stock</th><th class="r">Days left</th><th class="r">Sales, 30 days</th><th class="r">Last year</th></tr></thead><tbody>${sh.map(x=>`<tr><td>${pn(x)}</td><td class="r">${M(x.s7,c)}</td><td class="r">${M(x.ps7,c)}</td><td class="r">${M(x.sp7,c)}</td><td class="r">${P(x.tac7)}</td><td class="r">${P(x.ac7)}</td><td class="r"><b>${x.over!=null?M(x.over,c):dash}</b></td><td class="r">${N(x.q)}</td><td class="r">${x.cover7==null?(x.q?"no sales":dash):N(x.cover7)}</td><td class="r">${M(x.s30,c)}</td><td class="r">${x.ly30?M(x.ly30,c):dash}</td></tr>`).join("")}</tbody></table></div>${rs.length>8?`<button class="lnk" data-more="${esc(k)}">${S.more[k]?"Show fewer":"Show all "+rs.length+" listed"}</button>`:""}`:`<p class="mut">${no[S.g]}</p>`}
+  ${!v.no_stock&&!p.vendor&&p.stock!=="fba"?`<div class="close sm" style="margin-bottom:4px">Stock is the listing quantity in MerchantSpring: merchant-fulfilled offers are added to FBA units. Where a product has both, Too much stock is overstated and Running out can be missed. FBA cover is in the Inventory Forecast.</div>`:""}
   <div class="mut sm">Sizes and variants with the same title are added together, because the feed has no parent ASIN. Days left uses the speed of the last 7 days and leaves out units on the way.${p.cov7!=null&&p.cov7<.9?` These products cover ${P(p.cov7,0)} of the last 7 days' sales; the rest sits in smaller products.`:""}</div></div>`;
 }
 function trend(v){
@@ -180,6 +194,8 @@ function draw(){
   CL=a.pulse?a:null;const c=a,v=v0;
   let h=lead||"";
   if(vs.length>1)h+=`<div class="stores" role="group" aria-label="Store"><span class="mut sm">Store</span>${vs.map(x=>`<button class="pill${x===v0?" on":""}" data-av="${esc(x.key)}" aria-pressed="${x===v0}">${esc(x.label)}${x.empty?" (no sales)":""}</button>`).join("")}</div>`;
+  const old=Math.round((new Date(new Date().toDateString())-new Date(D.built+"T00:00:00"))/864e5);
+  if(old>=2)h+=`<div class="hint"><b>These numbers stop at ${dt(D.yesterday)}.</b> The Account status files were last built ${dt(D.built)}, ${old} days ago.</div>`;
   if(a.flag)h+=`<div class="flag"><b>${esc(a.flag.text)}</b> <span class="sm">${link(a.flag.link,a.flag.source)}, ${dt(a.flag.date)}</span></div>`;
   const side=CL?pulseMini(c):"";
   if(!v||v.empty)h+=`<div class="hint">${v?"This store shows no sales in the last 30 days.":"No store of this account is connected in MerchantSpring yet, so there are no numbers here."}</div>`+(side||"")+(CL?client(c):"")+foot(null);

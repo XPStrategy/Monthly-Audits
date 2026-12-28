@@ -113,6 +113,14 @@ its value. Weeks and months that change source are listed as NOTE lines when PC 
 than 2%. The full rebuild below (`build_performance.py` from 24 weeks / 24 months of MerchantSpring files) still works
 if the page ever needs to be rebuilt from scratch.
 
+Known limit of the PC pull: its Sponsored Brands report (Ads API v3 `sbCampaigns`) leaves out legacy single-ad-group
+campaigns, so SB spend can be missing (Dec 1 to 21, 2026: Smart Cookie CA 893 on the PC, 1,486 in MerchantSpring, 1,490 in
+Amazon's own reports; TrailHeads US 1.8% short). Rows outside the US also have MerchantSpring ads from the per-store calls:
+when the PC total is more than 2% under MerchantSpring the refresh keeps MerchantSpring and prints a NOTE. US rows have no
+second source in the refresh; a `getAdvertisingByChannels` call (all stores, one call per window) is the check to add.
+Badass Moto is now connected in MerchantSpring (US 120889857, CA 49283444, UK 121025127) but its rows still come from
+Marketplace Ad Pros, whose UK sales include VAT; moving the three rows needs a history re-pull.
+
 **MerchantSpring API option (no Claude tokens for the pull).** The XP PC pulls MerchantSpring through its API every Tuesday 6:00
 (`pc/xp_performance/`, installed at `C:\XP\xp_performance`, same pattern as `xp_change_audit` and `xp_budget_bot`);
 the publish step only builds, checks and pushes:
@@ -171,6 +179,17 @@ Every trigger is a draft and not approved yet.
   no confidential or legal matters, no call recording links. A new line stays out until someone has reviewed it.
 - MerchantSpring answers 0 for days it holds no ad data for, so ads are compared with last year only on days where both years have data.
 - The numbers change only when the files are rebuilt. The build runs outside this repo, because its inputs hold client notes.
+- When the files are two or more days old the tab says so at the top (built date and the day the numbers stop).
+- Stock is MerchantSpring's listing quantity, FBA and merchant-fulfilled (FBM) offers added together, so the tab warns that
+  Too much stock can be overstated and Running out missed (Advanced Bionutritionals, Dec 28, 2026: 55,694 units in the file,
+  15,148 at FBA). The warning goes away when the build counts `fulfillmentChannel == "FBA"` rows only and sets `prod.stock`
+  to `"fba"` in the view.
+- Two draft triggers are read more exactly in the tab (`reread` in `hub/account-status.js`) from numbers already in the file:
+  "Conversion dropped" with sessions up 30% or more and orders within 15% shows as "Traffic jumped, orders did not follow";
+  "Yesterday's sales broke" with the day itself within 10% of the last 4 same weekdays moves down to Weekly review.
+  Drop `reread` once the build applies the same rules.
+- The hub's top bar and the Overview tabs show the date each source runs to (Performance Overview and Account status are
+  refreshed on different days, so their "month to date" differ).
 
 ## Weekly Changes (hub/changes.html)
 

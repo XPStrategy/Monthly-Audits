@@ -10,6 +10,10 @@ Everything else is read back from the current page and kept as is.
 Sources
   Ad Spend / Ad Sales: the XP PC's Amazon Ads API pull, history\\ads_daily.json (pc/xp_performance/ads_pull.py).
       A period is taken from the PC only when every day of it is in that file; otherwise the page keeps its value.
+      Rows outside the US also have MerchantSpring ads (the per-store calls below): when the PC total is more than
+      2% under MerchantSpring the row keeps MerchantSpring, because the PC's Sponsored Brands report (v3 sbCampaigns)
+      leaves out legacy single-ad-group campaigns (checked Dec 28, 2026: Smart Cookie CA 893 on the PC, 1,486 in
+      MerchantSpring, 1,490 in Amazon's own reports).
   Total Sales: MerchantSpring getSalesByChannels, three calls for all stores (USD, ex tax, Vendor = orderedRevenue):
       ch_week.json (cur = last week, prior = week before), ch_month.json (cur = last full month, prior = month before),
       ch_mtd.json (cur = month to date, prior = same days of the month before). Saved as returned ({"rows": [...]}).
@@ -304,9 +308,14 @@ def main():
                 if rid in pc and client not in PARTIAL_PC:        # non-US row whose ads the PC pulls: ads from the PC
                     pcv = pc_sum(pc.get(rid), a_, b_)
                     if pcv:
+                        # The PC's Sponsored Brands report (Ads API v3 sbCampaigns) leaves out legacy single-ad-group
+                        # campaigns, so its total can run short. More than 2% under MerchantSpring: keep MerchantSpring.
+                        short = bool(sp) and (sp - pcv[0]) / sp > 0.02
                         if sp and abs(pcv[0] - sp) / sp > 0.02:
-                            notes.append(f"{name} {k_out}: PC ad spend {pcv[0]:,.2f} vs MerchantSpring {sp:,.2f} ({(pcv[0] - sp) / sp:+.1%})")
-                        sp, asl = pcv
+                            notes.append(f"{name} {k_out}: PC ad spend {pcv[0]:,.2f} vs MerchantSpring {sp:,.2f} ({(pcv[0] - sp) / sp:+.1%})"
+                                         + ("; kept MerchantSpring (PC pull short, legacy Sponsored Brands campaigns)" if short else ""))
+                        if not short:
+                            sp, asl = pcv
                 if (prev or {}).get("sp") is None and not sp and not asl:
                     sp = asl = None                                # no ad data for this row yet: keep showing -
             else:

@@ -184,7 +184,7 @@ var ALL = [["accounts","Account list","All accounts with their latest KPIs again
            ["changes","Weekly Changes","Changes over the last 7 days and work sessions over the last 30 days. Password protected","changes.html"],
            ["t12","T12 Overview","Black Friday and Cyber Monday event against the two years before","t12.html"]];
 var GROUPS = [["amc","AMC"],["category","Category & SEO"],["inventory","Inventory"],["other","Other"]];
-var EMBED_CSS = ".xph-hero,.tabs-top,.linkbar{display:none!important}.xph-stick{top:0!important}";
+var EMBED_CSS = ".xph-hero,.tabs-top,.linkbar{display:none!important}.xph-stick{top:0!important}nav.tabs{flex-wrap:wrap!important}";
 var MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var WORD = {ok:"on target",warn:"over target",bad:"30%+ over target",none:"no target",nodata:"no data",mixed:"targets differ by channel"};
 var CHEV = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -258,6 +258,7 @@ function period(r){                                  // current and comparison v
   if (S.view === "mtd" && r.p.s.MTD) return [r.p.s.MTD.cur, r.p.s.MTD.prior];
   var M = {}; (r.p.s.M || []).forEach(function(x){ M[x.k] = x; }); return [M[S.perf.month] || null, M[S.perf.prev] || null];
 }
+function mtdTo(){ return S.perf && S.perf.mtd ? " (to " + dlabel(S.perf.mtd.end) + ")" : ""; }
 function plabel(){ if (!S.perf) return ""; var m = S.perf.mtd;
   return S.view === "mtd" ? "Month to date, " + dlabel(m.start) + " to " + dlabel(m.end) + ", against " + dlabel(m.pstart) + " to " + dlabel(m.pend) : mlabel(S.perf.month) + " against " + mlabel(S.perf.prev); }
 
@@ -275,7 +276,7 @@ function readHash(){
   if (p[0] === "all" && ALL.some(function(x){ return x[0] === p[1]; })) return {kind:"all", page:p[1]};
   return {kind:"all", page:"accounts"};
 }
-function go(r){ S.route = r; S.panel = false; var h = hashOf(r); if (location.hash !== h) history.pushState(null, "", h); render(); }
+function go(r){ S.route = r; S.panel = false; if (window.matchMedia("(max-width:860px)").matches) S.navoff = true; var h = hashOf(r); if (location.hash !== h) history.pushState(null, "", h); render(); }
 function pickAcct(slug, page, mk){ var a = S.bySlug[slug]; if (!a) return;
   var keep = S.route.kind === "acct" && S.route.slug === slug ? S.route.mk : a.rows[0].key;
   go({kind:"acct", slug:slug, mk:mk || keep, page:page || "overview", month:""}); }
@@ -405,7 +406,7 @@ function renderAccounts(){
   var rows = teamRows(), cur = S.route.kind === "acct" ? S.route.slug : S.last, order = [], bySec = {};
   rows.forEach(function(r){ var k = r.st === "active" ? r.sec : "INACTIVE"; if (!bySec[k]){ bySec[k] = []; order.push(k); } bySec[k].push(r); });
   var h = '<div class="hint">Every account stays listed here, whichever account is picked in the sidebar. The AM and PPC filters narrow the list. Click an account name to pick it and open its overview.</div>';
-  h += '<div class="seg" role="group" aria-label="Period"><button data-view="mtd" class="' + (S.view === "mtd" ? "on" : "") + '">Month to date</button><button data-view="month" class="' + (S.view === "month" ? "on" : "") + '">Last full month</button></div>';
+  h += '<div class="seg" role="group" aria-label="Period"><button data-view="mtd" class="' + (S.view === "mtd" ? "on" : "") + '">Month to date' + mtdTo() + '</button><button data-view="month" class="' + (S.view === "month" ? "on" : "") + '">Last full month</button></div>';
   h += '<div class="tw"><table class="t" style="min-width:900px"><thead><tr><th style="width:24%">Account</th><th style="width:7%">Market</th><th style="width:9%">AM</th><th style="width:14%">PPC</th><th class="r" style="width:10%">Total sales</th><th class="r" style="width:10%">Ad spend</th><th class="r" style="width:13%">ACoS</th><th class="r" style="width:13%">TACoS</th></tr></thead><tbody>';
   order.forEach(function(k){
     h += '<tr class="sec"><td colspan="8">' + esc(S.secs[k] || k) + " \u00b7 " + bySec[k].length + "</td></tr>";
@@ -423,9 +424,10 @@ function renderAccounts(){
   head(ftext() ? "All accounts \u00b7 " + ftext() : "All accounts", "Account list", ALL[0][2], '<a class="btn" target="_blank" rel="noopener" href="index.html?classic">Classic table \u2197</a>');
   showNative(h);
 }
+function AS_through(){ return window.AccountStatus ? window.AccountStatus.through() : ""; }
 function overviewTabs(has, on){                     // Account status first, then the two periods
   var b = function(k, label, sel){ return '<button data-view="' + k + '" aria-pressed="' + sel + '" class="' + (sel ? "on" : "") + '">' + label + "</button>"; };
-  return '<div class="seg" role="group" aria-label="Overview">' + (has ? b("status", "Account status", on) : "") + b("mtd", "Month to date", !on && S.view === "mtd") + b("month", "Last full month", !on && S.view === "month") + "</div>";
+  return '<div class="seg" role="group" aria-label="Overview">' + (has ? b("status", "Account status (to " + AS_through() + ")", on) : "") + b("mtd", "Month to date" + mtdTo(), !on && S.view === "mtd") + b("month", "Last full month", !on && S.view === "month") + "</div>";
 }
 function renderOverview(a, row, L){
   var AS = window.AccountStatus, has = !!AS && AS.has(a.slug, row), on = has && S.status;
@@ -500,7 +502,10 @@ function render(){
   var r = S.route; if (r.kind === "acct") S.last = r.slug;
   if (window.AccountStatus) window.AccountStatus.leave();
   document.body.classList.toggle("navoff", !!S.navoff);
-  if (S.metaText) $("meta").textContent = S.metaText + " \u00b7 internal, XP team only";
+  var AS0 = window.AccountStatus, thru = [];
+  if (S.perf && S.perf.mtd) thru.push("Performance Overview through " + dlabel(S.perf.mtd.end));
+  if (AS0 && AS0.through()) thru.push("Account status through " + AS0.through());
+  if (thru.length || S.metaText) $("meta").textContent = (thru.length ? thru.join(" \u00b7 ") : S.metaText) + " \u00b7 internal, XP team only";
   var a = acctOf();
   if (r.kind === "all"){
     renderNav(a ? S.links[a.slug] : null);
