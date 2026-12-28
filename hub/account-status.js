@@ -58,7 +58,7 @@ const CSS = `.av{--soft:#f3f2ee;font-size:14px}
 .av .grp b{display:block;font-size:20px;color:var(--ink)}
 .av .lnk{border:0;background:none;padding:8px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:36px}
 .av .dots{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
-.av .dots a{display:block;text-align:center;font-size:12px;text-decoration:none;color:var(--mut)}
+.av .dots .call{display:block;text-align:center;font-size:12px;text-decoration:none;color:var(--mut)}
 .av .dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px;background:var(--bd)}
 .av .dot.green{background:var(--ok)}
 .av .dot.yellow{background:#e0a100;border-radius:3px}
@@ -106,7 +106,7 @@ function goalCard(v){
 }
 function pulseMini(a){
   const p=a.pulse||{},l=last(a),cs=(p.calls||[]).slice(0,8).reverse(),al=p.alerts,ns=(p.next_steps||[]),late=ns.filter(s=>s.due&&s.due<D.built).length;
-  return `<div class="card"><h2>How does the client feel?</h2>${l?`<div class="verdict" style="font-size:26px"><span class="dot ${esc(l.level)}" style="width:18px;height:18px"></span>${esc(l.label)}</div><div>${esc(l.client_view)} <span class="mut">(${link(l.link,"call of "+dt(l.date)+", rated by "+l.am)})</span></div><div class="dots" aria-label="Sentiment of the last calls">${cs.map(c=>`<a href="${url(c.link)}" target="_blank" rel="noopener" title="${esc(c.label+": "+c.client_view)}"><span class="dot ${esc(c.level)}"></span>${dt(c.date)}</a>`).join("")}</div>`:`<div class="verdict none" style="font-size:26px">No call posted since Nov 1</div>`}
+  return `<div class="card"><h2>How does the client feel?</h2>${l?`<div class="verdict" style="font-size:26px"><span class="dot ${esc(l.level)}" style="width:18px;height:18px"></span>${esc(l.label)}</div><div>${esc(l.client_view)} <span class="mut">(${link(l.link,"call of "+dt(l.date)+", rated by "+l.am)})</span></div><div class="dots" aria-label="Sentiment of the last calls">${cs.map(c=>`<span class="call" title="${esc(c.label+": "+c.client_view)}"><span class="dot ${esc(c.level)}"></span>${dt(c.date)}</span>`).join("")}</div>`:`<div class="verdict none" style="font-size:26px">No call posted since Nov 1</div>`}
   <div class="meas num" style="grid-template-columns:minmax(0,1fr) auto"><div>Open concerns</div><b>${open(a)}</b><div>Next steps not seen as done</div><b>${ns.length}</b></div></div>`;
 }
 function probs(v,a){
