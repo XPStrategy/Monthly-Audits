@@ -228,4 +228,8 @@ Lead time is a fixed 30 days for every account (we do not know each client's); m
 
 `hub/goals.json` holds each account's goal from the team's Slack replies, by account folder name without its suffix. `goal` is one line,
 `stores` is one line per store. It is public, so internal-only goals, client contact names and unannounced plans stay out. The numbers
-and colors still use the alerts master sheet's targets, not these goals.
+and colors on those two pages still use the alerts master sheet's targets, not these goals.
+
+The Account status tab does use the goals (from Dec 29, 2026): where the team gave one, it replaces the sheet's targets for that store, for the
+verdict, the ACoS and TACoS alerts and the products judged on cost. "Grow", "increase" or "push" sales is measured as sales against the same
+dates last year. Monthly budgets and sales goals are counted by days passed. An account with a goal per store has no goal for the total.
