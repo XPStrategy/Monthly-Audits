@@ -32,6 +32,12 @@ NAME_TO_CLIENT = {
     "Smart Cookie": "smart-cookie", "Spring Mount": "spring-mount-supply", "Steam Clip": "steam-clip",
     "TrailHeads": "trailheads-apparel", "TurmSkin": "turmskin", "Ultimate Footwear": "ultimate-footwear",
     "Ultimate Washer": "ultimate-washer", "VersaGroup": "versa-group",
+    "Altun Enterprises": "altun", "Sidekick": "sidekick", "Benexia": "benexia",
+}
+
+# Clients with accounts the pull cannot read: shown on the page so partial numbers are not taken as the whole client.
+PARTIAL = {
+    "altun": "Zesty Snackz only. GlanceLED and Tizon Sazon run on the client's own login, which this pull cannot read.",
 }
 
 CSS = """
@@ -154,6 +160,7 @@ function detail(r){
     + '<button class="dl" data-csv="'+esc(r.t.client)+'">Download CSV</button><button class="dl" data-print="'+esc(r.t.client)+'">Print / save PDF</button></div></div>';
   var dp = (a.automation||[]).map(function(s){ return esc(s.name)+' ('+(s.state==="ENABLED"?"on":"paused")+(s.campaigns?', '+s.campaigns.toLocaleString()+' campaigns':'')+(s.since?', since '+nice(s.since):'')+')'; });
   var notes = [];
+  if (r.t.part) notes.push('<b>Partly covered:</b> '+esc(r.t.part));
   if (dp.length) notes.push('<b>Ad Labs dayparting:</b> '+dp.join('; ')+'. Hourly bid changes from it are counted as automated.');
   if (a.days.some(function(d){ return d.x; })) notes.push('<b>*</b> Heavy day: keyword / target changes were counted, not itemised (a + means Amazon stopped counting at 10,000, so the real number is higher). Campaign, budget, placement, ad group, ad and negative changes are always itemised.');
   if (a.missing_days) notes.push(a.missing_days+' day(s) of this window were not pulled yet.');
@@ -178,7 +185,7 @@ function shown(){
 function render(){
   var rs = shown(), h = "";
   rs.forEach(function(r){ var id = r.t.client, o = !!open[id], v = function(x){ return r.a && !r.a.error ? x : '<span class="na">&ndash;</span>'; };
-    h += '<tr class="acc'+(o?" open":"")+'" data-id="'+esc(id)+'"><td><span class="car">&#9656;</span><b>'+esc(r.t.brand)+'</b><div class="who">'+esc([r.t.am ? "AM "+r.t.am : "", r.t.ppc.length ? "PPC "+r.t.ppc.join(", ") : ""].filter(Boolean).join(" \u00b7 "))+'</div></td>'
+    h += '<tr class="acc'+(o?" open":"")+'" data-id="'+esc(id)+'"><td><span class="car">&#9656;</span><b>'+esc(r.t.brand)+'</b>'+(r.t.part && r.a ? ' <span class="na">(partly covered)</span>' : '')+'<div class="who">'+esc([r.t.am ? "AM "+r.t.am : "", r.t.ppc.length ? "PPC "+r.t.ppc.join(", ") : ""].filter(Boolean).join(" \u00b7 "))+'</div></td>'
       + '<td><span class="stp '+r.flag[0]+'">'+r.flag[1]+'</span></td><td>'+v(r.s7)+'</td><td>'+v(r.sAll+'<div class="who">'+r.bulk+' bulk &middot; '+r.hand+' hand</div>')+'</td><td>'+v(r.active)+'</td><td>'+v(r.last ? nice(r.last) : "&ndash;")+'</td><td>'+v((r.c7||0).toLocaleString())+'</td><td>'+v((r.tot||0).toLocaleString())+'</td><td>'+v((r.auto||0).toLocaleString()+(r.dp?' <span class="kind m">dayparting</span>':''))+'</td></tr>';
     if (o) h += '<tr class="det" data-id="'+esc(id)+'"><td colspan="9">'+detail(r)+'</td></tr>';
   });
@@ -303,7 +310,8 @@ def build(repo):
     team_rows = []
     for r in M.rows(repo):
         client = r["slug"].rsplit("-", 1)[0]
-        team_rows.append({"client": client, "brand": r["brand"], "am": r["am"], "ppc": r["ppc"], "status": r["status"]})
+        team_rows.append({"client": client, "brand": r["brand"], "am": r["am"], "ppc": r["ppc"], "status": r["status"],
+                          **({"part": PARTIAL[client]} if client in PARTIAL else {})})
     p = os.path.join(repo, "hub", "changes.html")
     open(p, "w").write(page(team_rows, date.today().isoformat()))
     return p
